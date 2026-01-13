@@ -1,0 +1,167 @@
+import { NextRequest, NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+
+// GET - Fetch orders for admin panel
+export async function GET(request: NextRequest) {
+    try {
+        const { searchParams } = new URL(request.url);
+        const tenantId = searchParams.get("tenantId");
+
+        if (!tenantId) {
+            return NextResponse.json(
+                { error: "Tenant ID is required" },
+                { status: 400 }
+            );
+        }
+
+        const orders = await prisma.order.findMany({
+            where: { tenantId },
+            include: {
+                customer: true,
+                items: {
+                    include: {
+                        product: {
+                            include: {
+                                images: true
+                            }
+                        }
+                    }
+                },
+                shippingAddress: true,
+            },
+            orderBy: { createdAt: "desc" },
+        });
+
+        // Map to include customer info at order level for easier access
+        const ordersWithCustomerInfo = orders.map(order => ({
+            ...order,
+            customerName: order.customer?.name,
+            customerEmail: order.customer?.email,
+            customerPhone: order.customer?.phone,
+        }));
+
+        return NextResponse.json({
+            success: true,
+            orders: ordersWithCustomerInfo,
+        });
+    } catch (error: any) {
+        console.error("Error fetching orders:", error);
+        return NextResponse.json(
+            { error: error.message || "Failed to fetch orders" },
+            { status: 500 }
+        );
+    }
+}
+
+// POST - Create new order
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json();
+        const {
+            tenantId,
+            customerName,
+            customerEmail,
+            customerPhone,
+            shippingAddress,
+            items,
+            total,
+            paymentMethod,
+        } = body;
+
+        if (!tenantId || !customerEmail || !items || items.length === 0) {
+            return NextResponse.json(
+                { error: "Missing required fields" },
+                { status: 400 }
+            );
+        }
+
+        // Normalize email
+        const normalizedEmail = customerEmail.toLowerCase().trim();
+
+        // Create or update customer (upsert based on tenantId and email unique constraint)
+        const customer = await prisma.customer.upsert({
+            where: {
+                tenantId_email: {
+                    tenantId,
+                    email: normalizedEmail,
+                }
+            },
+            update: {
+                name: customerName || undefined,
+                phone: customerPhone || undefined,
+            },
+            create: {
+                tenantId,
+                email: normalizedEmail,
+                name: customerName || "Guest",
+                phone: customerPhone,
+            },
+        });
+
+        // Parse shipping address (assuming format: "address, city, state zipCode")
+        const addressParts = shippingAddress?.split(',') || [];
+        const address1 = addressParts[0]?.trim() || "Not provided";
+        const city = addressParts[1]?.trim() || "Not provided";
+        const stateZip = addressParts[2]?.trim() || "";
+        const [state, zipCode] = stateZip.split(' ').filter(Boolean);
+
+        // Create shipping address
+        const shippingAddr = await prisma.address.create({
+            data: {
+                customerId: customer.id,
+                fullName: customerName || "Guest",
+                phone: customerPhone || "",
+                address1: address1,
+                address2: null,
+                city: city,
+                state: state || "Not provided",
+                zipCode: zipCode || "000000",
+                country: "India",
+                isDefault: false,
+            },
+        });
+
+        // Create order
+        const order = await prisma.order.create({
+            data: {
+                orderNumber: `ORD-${Date.now()}`,
+                tenantId,
+                customerId: customer.id,
+                status: "PENDING",
+                total: parseFloat(total),
+                subtotal: parseFloat(total),
+                shippingAddressId: shippingAddr.id,
+                paymentMethod: paymentMethod || "COD",
+                paymentStatus: "PENDING",
+                items: {
+                    create: items.map((item: any) => ({
+                        productId: item.productId,
+                        productName: item.name,
+                        quantity: item.quantity,
+                        price: item.price,
+                        total: item.price * item.quantity,
+                    })),
+                },
+            },
+            include: {
+                items: {
+                    include: { product: true },
+                },
+                customer: true,
+                shippingAddress: true,
+            },
+        });
+
+        return NextResponse.json({
+            success: true,
+            order,
+            message: "Order created successfully",
+        });
+    } catch (error: any) {
+        console.error("Error creating order:", error);
+        return NextResponse.json(
+            { error: error.message || "Failed to create order" },
+            { status: 500 }
+        );
+    }
+}

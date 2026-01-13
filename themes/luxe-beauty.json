@@ -1,0 +1,59 @@
+{
+    "siteSettings": {
+        "siteName": "LUXE Beauty",
+        "logo": {
+            "text": "LUXE"
+        },
+        "theme": {
+            "colors": {
+                "primary": "#000000",
+                "secondary": "#ffffff",
+                "accent": "#f5f5f5"
+            },
+            "fonts": {
+                "heading": "Jost",
+                "body": "Poppins"
+            }
+        },
+        "currency": {
+            "code": "INR",
+            "symbol": "₹"
+        }
+    },
+    "seo": {
+        "global": {
+            "defaultTitle": "LUXE Beauty | Premium Cosmetics & Skincare",
+            "defaultDescription": "Discover premium, cruelty-free cosmetics and skincare"
+        }
+    },
+    "sections": [
+        {
+            "type": "hero-banner",
+            "id": "hero-1",
+            "enabled": true,
+            "title": "Unleash Your Inner Glow",
+            "subtitle": "New Collection",
+            "description": "Discover our premium range of cruelty-free cosmetics",
+            "cta": {
+                "text": "Shop Now",
+                "href": "/shop"
+            }
+        },
+        {
+            "type": "category-strip",
+            "id": "categories-1",
+            "enabled": true,
+            "title": "Shop by Category"
+        },
+        {
+            "type": "product-grid",
+            "id": "best-sellers",
+            "enabled": true,
+            "title": "Best Sellers",
+            "subtitle": "Our most-loved products",
+            "dataSource": "cms",
+            "filter": "featured",
+            "limit": 8
+        }
+    ]
+}

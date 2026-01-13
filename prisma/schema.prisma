@@ -1,0 +1,629 @@
+// ============================================
+// E-COMMERCE SAAS - PRISMA SCHEMA
+// Multi-Tenant Architecture with SQLite
+// ============================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// GLOBAL CONFIGURATION
+// ============================================
+
+model SystemSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String   // Value or JSON string
+  group     String   @default("general") // ai, security, mail, etc.
+  label     String?
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+// ============================================
+// 1. TENANT MANAGEMENT
+// ============================================
+
+model Tenant {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  domain      String?  @unique
+  
+  // Branding
+  logo        String?
+  primaryColor String  @default("#61B482")
+  
+  // Business Information
+  businessType String?  // "retail", "wholesale", "services", "marketplace"
+  taxId       String?   // Tax ID / VAT / GST number
+  
+  // Location & Regional Settings
+  country     String   @default("United States")
+  currency    String   @default("USD")
+  language    String   @default("en")
+  timezone    String   @default("UTC")
+  
+  // Business Address
+  addressLine1 String?
+  addressLine2 String?
+  city        String?
+  state       String?
+  zipCode     String?
+  latitude    Float?
+  longitude   Float?
+  
+  // Contact Information
+  email       String?
+  phone       String?
+  website     String?
+  
+  // Business Hours (stored as JSON string)
+  businessHours String? // JSON: {"monday": {"open": "09:00", "close": "18:00"}, ...}
+  
+  // Theme (just store the ID, no relation)
+  activeThemeId String?
+  
+  // Status
+  isActive    Boolean  @default(true)
+  taxIncluded Boolean  @default(true)
+  plan        String   @default("free") // free, starter, pro, enterprise
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  users       User[]
+  customers   Customer[]
+  categories  Category[]
+  products    Product[]
+  orders      Order[]
+  pages       Page[]
+  banners     Banner[]
+  themes      TenantTheme[]
+  trackingNumbers TrackingNumber[]
+  
+  // Normalized Settings Relations
+  paymentMethods PaymentMethod[]
+  shippingConfig ShippingConfig?
+  shippingZones  ShippingZone[]
+  taxRates       TaxRate[]
+  
+  @@map("tenants")
+}
+
+// ============================================
+// 1.1 SETTINGS - NORMALIZED
+// ============================================
+
+model PaymentMethod {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  provider  String   // "stripe", "cod", "upi"
+  isEnabled Boolean  @default(false)
+  apiKey    String?
+  publicKey String?
+  config    String?  // JSON string for provider-specific meta
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, provider])
+  @@map("payment_methods")
+}
+
+model ShippingConfig {
+  id              String   @id @default(uuid())
+  tenantId        String   @unique
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  freeThreshold   Float    @default(0)
+  baseRate        Float    @default(0)
+  
+  updatedAt       DateTime @updatedAt
+  @@map("shipping_configs")
+}
+
+model ShippingZone {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  name        String   // "Domestic", "International"
+  countries   String   // "US,CA,GB" (CSV for simplicity/reporting)
+  status      String   @default("active")
+  
+  createdAt   DateTime @default(now())
+  @@map("shipping_zones")
+}
+
+model TaxRate {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  country     String
+  taxType     String   // "GST", "VAT"
+  rate        Float    // 18.0
+  isActive    Boolean  @default(true)
+  
+  updatedAt   DateTime @updatedAt
+  @@map("tax_rates")
+}
+
+// ============================================
+// 2. THEME MANAGEMENT
+// ============================================
+
+model Theme {
+  id          String   @id @default(uuid())
+  
+  name        String   @unique
+  slug        String   @unique
+  version     String   @default("1.0.0")
+  description String?
+  thumbnail   String?
+  category    String?  // "grocery", "fashion", "electronics"
+  
+  // Theme Configuration (JSON)
+  configJson  String   // Store as JSON string in SQLite
+  
+  isPremium   Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  tenants     TenantTheme[]
+  
+  @@map("themes")
+}
+
+model TenantTheme {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  themeId   String
+  theme     Theme    @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  
+  // Custom overrides (JSON)
+  customConfig String?
+  
+  isActive  Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([tenantId, themeId])
+  @@map("tenant_themes")
+}
+
+// ============================================
+// 3. USER MANAGEMENT
+// ============================================
+
+
+model User {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  email     String
+  password  String
+  name      String?
+  phone     String?
+  avatar    String?
+  
+  role      UserRole @default(TENANT_ADMIN)
+  status    String   @default("active") // active, inactive, suspended
+  
+  emailVerified Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([tenantId, email])
+  @@map("users")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  TENANT_ADMIN
+}
+
+// Customer Model - Separate from Admin Users
+model Customer {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  email     String
+  name      String?
+  phone     String?
+  
+  status    String   @default("active") // active, inactive, suspended
+  
+  emailVerified Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  addresses Address[]
+  orders    Order[]
+  wishlist  Wishlist[]
+  cartItems CartItem[]
+  reviews   Review[]
+  
+  @@unique([tenantId, email])
+  @@map("customers")
+}
+
+model Address {
+  id         String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  fullName  String
+  phone     String
+  address1  String
+  address2  String?
+  city      String
+  state     String
+  zipCode   String
+  country   String  @default("India")
+  
+  isDefault Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  
+  orders    Order[]
+  
+  @@map("addresses")
+}
+
+
+// ============================================
+// 4. PRODUCT CATALOG
+// ============================================
+
+model Category {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  name      String
+  slug      String
+  description String?
+  image     String?
+  icon      String?
+  
+  parentId  String?
+  parent    Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Category[] @relation("CategoryHierarchy")
+  
+  displayOrder Int     @default(0)
+  isActive     Boolean @default(true)
+  isFeatured   Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  products  Product[]
+  
+  @@unique([tenantId, slug])
+  @@map("categories")
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  name        String
+  slug        String
+  description String?
+  shortDesc   String?
+  
+  // Pricing
+  price       Float
+  comparePrice Float?
+  costPrice   Float?
+  
+  // Inventory
+  sku         String?
+  stock       Int      @default(0)
+  trackInventory Boolean @default(true)
+  
+  // Category
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  
+  // SEO
+  metaTitle   String?
+  metaDesc    String?
+  
+  // Status
+  status      String   @default("draft") // draft, published, archived
+  isActive    Boolean  @default(true)
+  isFeatured  Boolean  @default(false)
+  tags        String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  images      ProductImage[]
+  orderItems  OrderItem[]
+  wishlist    Wishlist[]
+  cartItems   CartItem[]
+  variants    ProductVariant[]
+  reviews     Review[]
+  
+  @@unique([tenantId, slug])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String  @id @default(uuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  url       String
+  alt       String?
+  position  Int     @default(0)
+  isPrimary Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  
+  @@map("product_images")
+}
+
+model ProductVariant {
+  id        String  @id @default(uuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  name      String
+  sku       String?
+  price     Float?
+  stock     Int     @default(0)
+  
+  // Attributes stored as JSON string
+  attributes String  @default("{}")
+  
+  isActive  Boolean @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("product_variants")
+}
+
+// ============================================
+// 5. SHOPPING CART & WISHLIST
+// ============================================
+
+model CartItem {
+  id        String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  quantity  Int      @default(1)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([customerId, productId])
+  @@map("cart_items")
+}
+
+model Wishlist {
+  id        String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  
+  @@unique([customerId, productId])
+  @@map("wishlist")
+}
+
+// ============================================
+// 6. ORDER MANAGEMENT
+// ============================================
+
+model Order {
+  id          String      @id @default(uuid())
+  tenantId    String
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  customerId  String
+  customer    Customer    @relation(fields: [customerId], references: [id])
+  
+  orderNumber String      @unique
+  
+  // Pricing
+  subtotal    Float
+  tax         Float       @default(0)
+  shipping    Float       @default(0)
+  discount    Float       @default(0)
+  total       Float
+  
+  // Status
+  status      OrderStatus @default(PENDING)
+  paymentStatus PaymentStatus @default(PENDING)
+  
+  // Payment & Shipping
+  paymentMethod String?     // "card", "upi", "cod"
+  trackingNumber String?
+  
+  // Shipping Address
+  shippingAddressId String
+  shippingAddress   Address @relation(fields: [shippingAddressId], references: [id])
+  
+  notes       String?
+  
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  // Relations
+  items       OrderItem[]
+  trackingNumbers TrackingNumber[]
+  
+  @@map("orders")
+}
+
+model TrackingNumber {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  orderId     String   @unique
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  // Tracking number format: {prefix}-{sequence}-{year}
+  trackingNumber String @unique
+  prefix      String   @default("TRACK") // Customizable per tenant
+  sequence    Int      // Auto-incrementing per tenant
+  year        Int      // Year of generation
+  
+  // Courier details
+  courier     String?  // e.g., "FedEx", "DHL", "India Post"
+  courierTrackingId String? // Actual courier tracking ID if different
+  
+  // Status
+  status      String   @default("GENERATED") // GENERATED, ASSIGNED, IN_TRANSIT, DELIVERED
+  
+  // Metadata
+  generatedBy String?  // User ID who generated
+  generatedAt DateTime @default(now())
+  assignedAt  DateTime?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("tracking_numbers")
+  @@index([tenantId, sequence])
+  @@index([tenantId, year])
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  
+  productName String
+  quantity  Int
+  price     Float
+  total     Float
+  
+  createdAt DateTime @default(now())
+  
+  @@map("order_items")
+}
+
+// ============================================
+// 7. REVIEWS & RATINGS
+// ============================================
+
+model Review {
+  id        String  @id @default(uuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  rating    Int     // 1-5
+  title     String?
+  content   String?
+  
+  isVerified Boolean @default(false)
+  isApproved Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("reviews")
+}
+
+// ============================================
+// 8. CMS & CONTENT
+// ============================================
+
+model Banner {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  title     String
+  subtitle  String?
+  image     String
+  link      String?
+  
+  position  Int      @default(0)
+  isActive  Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("banners")
+}
+
+model Page {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  title     String
+  slug      String
+  content   String   // Page builder JSON as string
+  
+  metaTitle String?
+  metaDesc  String?
+  
+  isActive  Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([tenantId, slug])
+  @@map("pages")
+}
