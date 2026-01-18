@@ -7,9 +7,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   experimental: {
-    // Suppress hydration mismatch warnings
+    // Increase body size limit for large image uploads
     serverActions: {
-      bodySizeLimit: '2mb',
+      bodySizeLimit: '10mb',
     },
   },
 };

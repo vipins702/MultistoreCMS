@@ -104,9 +104,37 @@ export async function POST(request: NextRequest) {
                     },
                 });
                 console.log(`✅ Created TenantTheme relationship for theme: ${selectedTheme}`);
+
+                // ✅ Auto-initialize default 'Home' page
+                await prisma.page.create({
+                    data: {
+                        tenantId: tenant.id,
+                        title: "Home",
+                        slug: "home",
+                        isActive: true,
+                        content: JSON.stringify({
+                            sections: [
+                                {
+                                    id: `hero-${Date.now()}`,
+                                    type: "hero",
+                                    enabled: true,
+                                    settings: {
+                                        slides: [{
+                                            title: `Welcome to ${tenant.name}`,
+                                            subtitle: "Experience premium commerce redefined.",
+                                            image: ""
+                                        }]
+                                    }
+                                }
+                            ]
+                        })
+                    }
+                });
+                console.log(`✅ Initialized default Home page for tenant: ${tenant.id}`);
+
             } catch (error) {
-                console.error("Warning: Could not create TenantTheme relationship:", error);
-                // Don't fail the whole request if theme relationship fails
+                console.error("Warning: Could not initialize tenant resources:", error);
+                // Don't fail the whole request
             }
         }
 

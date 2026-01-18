@@ -20,8 +20,23 @@ export default function AdminDashboard() {
     useEffect(() => {
         if (selectedTenantId) {
             loadStats();
+        } else {
+            setLoading(false);
         }
     }, [selectedTenantId]);
+
+    // Show message if no tenant selected
+    if (!selectedTenantId) {
+        return (
+            <div className="flex items-center justify-center h-96">
+                <div className="text-center p-12 bg-white rounded-3xl border border-slate-100 shadow-lg max-w-md">
+                    <div className="text-6xl mb-6">🏪</div>
+                    <h2 className="text-2xl font-black text-slate-800 mb-3">Select a Store</h2>
+                    <p className="text-slate-500 font-medium">Please select a store from the dropdown above to view your dashboard analytics and stats.</p>
+                </div>
+            </div>
+        );
+    }
 
     const loadStats = async () => {
         if (!selectedTenantId) return;
@@ -182,138 +197,88 @@ export default function AdminDashboard() {
     }
 
     return (
-        <div className="space-y-8">
-            {/* Welcome Banner */}
-            <div className="relative overflow-hidden rounded-3xl gradient-primary p-12 text-white shadow-card-hover fade-in">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl" />
-                <div className="absolute bottom-0 left-0 w-80 h-80 bg-black/10 rounded-full blur-3xl" />
-                <div className="relative z-10">
-                    <div className="flex items-center gap-4 mb-4">
-                        <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl">
-                            👋
-                        </div>
-                        <div>
-                            <h1 className="text-3xl font-800 mb-1">Welcome Back, Admin!</h1>
-                            <p className="text-indigo-100 font-500 text-base">Here's what's happening with your store today</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                {statCards.map((stat, idx) => (
+        <div className="space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+            {/* Neural Pulse Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                {statCards.map((stat, i) => (
                     <div
-                        key={idx}
-                        className="group bg-white rounded-2xl p-6 border border-slate-200 shadow-card card-hover fade-in"
-                        style={{ animationDelay: `${idx * 0.1}s` }}
+                        key={i}
+                        className="group p-10 card-2026 flex flex-col gap-6"
                     >
-                        <div className="flex items-start justify-between mb-6">
-                            <div className={`w-12 h-12 rounded-xl ${stat.gradient} flex items-center justify-center text-white shadow-icon icon-scale transition-all`}>
+                        <div className="flex items-center justify-between">
+                            <div className={`w-14 h-14 rounded-2xl ${stat.gradient} flex items-center justify-center text-white shadow-glow transition-transform group-hover:scale-110 group-hover:rotate-6`}>
                                 {stat.icon}
                             </div>
-                            <span className={`px-3 py-1 rounded-lg text-xs font-700 uppercase tracking-wide ${stat.changePositive
-                                ? 'bg-emerald-50 text-emerald-600'
-                                : 'bg-rose-50 text-rose-600'
-                                }`}>
+                            <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm animate-pulse-slow">
                                 {stat.change}
                             </span>
                         </div>
-                        <p className="text-sm font-600 text-slate-500 uppercase tracking-wide mb-2">{stat.title}</p>
-                        <p className="text-3xl font-800 text-slate-800">{stat.value}</p>
+                        <div>
+                            <p className="text-xs font-black text-[var(--admin-text-secondary)] uppercase tracking-widest mb-1.5">{stat.title}</p>
+                            <h3 className="text-4xl font-black text-[var(--admin-text-primary)] tracking-tighter tabular-nums drop-shadow-sm">{stat.value}</h3>
+                        </div>
                     </div>
                 ))}
             </div>
 
-            {/* Quick Actions */}
-            <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-card">
-                <h2 className="text-xl font-800 text-slate-800 mb-6 uppercase tracking-tight">Quick Actions</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                    {quickActions.map((action, idx) => (
-                        <Link
-                            key={idx}
-                            href={action.href}
-                            className="group relative flex items-center gap-4 p-5 rounded-xl border-2 border-slate-200 hover:border-indigo-300 transition-all gradient-border bg-white"
-                        >
-                            <div className={`w-11 h-11 rounded-lg ${action.gradient} flex items-center justify-center text-white shadow-sm icon-scale`}>
-                                {action.icon}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                {/* Advanced Operational View */}
+                <div className="lg:col-span-2 card-2026 p-10">
+                    <div className="flex items-center justify-between mb-12">
+                        <div className="flex items-center gap-6">
+                            <div className="w-1.5 h-10 bg-[var(--admin-primary)] rounded-full shadow-glow" />
+                            <div>
+                                <h3 className="text-3xl font-black text-[var(--admin-text-primary)] tracking-tighter">Growth Matrix</h3>
+                                <p className="text-xs text-[var(--admin-text-secondary)] font-bold uppercase tracking-widest mt-1">Real-time Performance Synchronizer</p>
                             </div>
-                            <span className="font-700 text-sm text-slate-700 group-hover:text-indigo-600 transition-colors">{action.name}</span>
-                        </Link>
-                    ))}
-                </div>
-            </div>
-
-            {/* Recent Activity Grid */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-                {/* Recent Orders */}
-                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-card">
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-xl font-800 text-slate-800 uppercase tracking-tight">Recent Orders</h2>
-                        <Link href="/admin/orders" className="text-sm font-700 text-indigo-600 hover:text-indigo-700 uppercase tracking-wide flex items-center gap-1">
-                            View All
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                            </svg>
-                        </Link>
+                        </div>
+                        <div className="flex gap-2">
+                            {['24h', '7d', '30d'].map(p => (
+                                <button key={p} className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border border-[var(--admin-border)] text-[var(--admin-text-secondary)] hover:text-[var(--admin-primary)] hover:bg-[var(--admin-border)] transition-all">
+                                    {p}
+                                </button>
+                            ))}
+                        </div>
                     </div>
-                    <div className="space-y-3">
-                        {recentOrders.length > 0 ? (
-                            recentOrders.map((order, i) => (
-                                <div key={order.id} className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors">
-                                    <div className="w-11 h-11 rounded-lg gradient-blue flex items-center justify-center text-white font-800 text-sm shadow-sm">
-                                        #{i + 1}
-                                    </div>
-                                    <div className="flex-1">
-                                        <p className="font-700 text-slate-800 text-sm">Order #{order.orderNumber || order.id.substring(0, 8).toUpperCase()}</p>
-                                        <p className="text-xs text-slate-500 font-500 mt-0.5">{order.items?.length || 0} items • ${order.total?.toFixed(2)}</p>
-                                    </div>
-                                    <span className="px-3 py-1 rounded-lg text-xs font-700 bg-emerald-50 text-emerald-600 uppercase">
-                                        {order.status}
-                                    </span>
-                                </div>
-                            ))
-                        ) : (
-                            <div className="text-center py-8">
-                                <p className="text-slate-400 font-500">No orders yet</p>
-                            </div>
-                        )}
+                    <div className="h-96 w-full flex items-center justify-center bg-[var(--admin-bg-base)] bg-opacity-50 rounded-[2.5rem] border-2 border-dashed border-[var(--admin-border)] group cursor-crosshair">
+                        <div className="text-center">
+                            <div className="text-6xl mb-6 opacity-20 filter grayscale blur-[1px] group-hover:blur-0 group-hover:grayscale-0 transition-all duration-700">📽️</div>
+                            <p className="text-xs text-[var(--admin-text-muted)] font-black uppercase tracking-[0.3em]">Holographic Projections Calibrating...</p>
+                        </div>
                     </div>
                 </div>
 
-                {/* Top Products */}
-                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-card">
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-xl font-800 text-slate-800 uppercase tracking-tight">Top Products</h2>
-                        <Link href="/admin/products" className="text-sm font-700 text-indigo-600 hover:text-indigo-700 uppercase tracking-wide flex items-center gap-1">
-                            View All
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                            </svg>
-                        </Link>
-                    </div>
-                    <div className="space-y-3">
-                        {topProducts.length > 0 ? (
-                            topProducts.map((product, i) => {
-                                const primaryImage = product.images?.find((img: any) => img.isPrimary) || product.images?.[0];
-                                return (
-                                    <div key={product.id} className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors">
-                                        <div className="w-11 h-11 rounded-lg gradient-purple flex items-center justify-center text-2xl shadow-sm">
-                                            {primaryImage?.url || '🏷️'}
-                                        </div>
-                                        <div className="flex-1">
-                                            <p className="font-700 text-slate-800 text-sm">{product.name}</p>
-                                            <p className="text-xs text-slate-500 font-500 mt-0.5">{product.category?.name || 'Uncategorized'}</p>
-                                        </div>
-                                        <span className="text-base font-800 text-slate-800">${product.price?.toFixed(2)}</span>
+                <div className="space-y-10">
+                    <div className="card-2026 p-10">
+                        <h3 className="text-2xl font-black text-[var(--admin-text-primary)] tracking-tighter mb-8 px-2">Rapid Transit</h3>
+                        <div className="space-y-3">
+                            {quickActions.map((action, i) => (
+                                <Link
+                                    key={i}
+                                    href={action.href}
+                                    className="group flex items-center justify-between p-6 bg-[var(--admin-bg-base)] hover:bg-[var(--admin-text-primary)] rounded-2xl border border-transparent hover:border-[var(--admin-text-primary)] transition-all duration-500"
+                                >
+                                    <div className="flex items-center gap-5">
+                                        <span className="text-2xl group-hover:scale-125 transition-transform duration-500">{action.icon}</span>
+                                        <span className="font-800 text-[var(--admin-text-primary)] group-hover:text-[var(--admin-bg-base)] transition-colors">{action.name}</span>
                                     </div>
-                                );
-                            })
-                        ) : (
-                            <div className="text-center py-8">
-                                <p className="text-slate-400 font-500">No products yet</p>
-                            </div>
-                        )}
+                                    <span className="text-slate-300 group-hover:text-indigo-400 group-hover:translate-x-2 transition-all">→</span>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.1),transparent_50%)]" />
+                        <div className="relative z-10">
+                            <h3 className="text-xl font-black tracking-tight mb-3">Neural Analytics</h3>
+                            <p className="text-indigo-100 text-sm font-medium leading-relaxed mb-6">
+                                AI-driven forecasting suggests an 18% surge in fashion categories this weekend.
+                            </p>
+                            <button className="w-full py-3 bg-white text-indigo-700 font-bold rounded-xl text-sm hover:bg-indigo-50 transition-all">
+                                Deploy Predictions
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

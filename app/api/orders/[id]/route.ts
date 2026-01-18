@@ -8,7 +8,7 @@ export async function PATCH(
     try {
         const { id } = await params;
         const body = await request.json();
-        const { status, trackingNumber, paymentMethod } = body;
+        const { status, trackingNumber, paymentMethod, paymentStatus } = body;
 
         // Get the current order to find tenantId
         const existingOrder = await prisma.order.findUnique({
@@ -65,6 +65,29 @@ export async function PATCH(
             }
         }
 
+        // Restore stock when order is cancelled (only if not already cancelled)
+        if (status === "CANCELLED" && existingOrder.status !== "CANCELLED") {
+            // Get order items to restore stock
+            const orderWithItems = await prisma.order.findUnique({
+                where: { id },
+                include: { items: true }
+            });
+
+            if (orderWithItems?.items) {
+                for (const item of orderWithItems.items) {
+                    await prisma.product.update({
+                        where: { id: item.productId },
+                        data: {
+                            stock: {
+                                increment: item.quantity
+                            }
+                        }
+                    });
+                }
+                console.log(`📦 [Order] Stock restored for ${orderWithItems.items.length} products - Order CANCELLED`);
+            }
+        }
+
         // Update order
         const order = await prisma.order.update({
             where: { id },
@@ -72,6 +95,7 @@ export async function PATCH(
                 ...(status && { status }),
                 ...(updatedTrackingNumber !== undefined && { trackingNumber: updatedTrackingNumber }),
                 ...(paymentMethod && { paymentMethod }),
+                ...(paymentStatus && { paymentStatus }),
                 updatedAt: new Date(),
             },
             include: {

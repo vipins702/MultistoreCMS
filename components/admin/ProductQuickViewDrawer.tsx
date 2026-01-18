@@ -72,11 +72,16 @@ export default function ProductQuickViewDrawer({ product, tenant, isOpen, onClos
                                             <div className="space-y-4">
                                                 <div className="aspect-square bg-slate-50 rounded-2xl overflow-hidden border border-slate-200">
                                                     {product.images?.[selectedImage]?.url ? (
-                                                        product.images[selectedImage].url.startsWith('http') ? (
+                                                        (product.images[selectedImage].url.startsWith('http') ||
+                                                            product.images[selectedImage].url.startsWith('data:') ||
+                                                            product.images[selectedImage].url.startsWith('/')) ? (
                                                             <img
                                                                 src={product.images[selectedImage].url}
                                                                 alt={product.name}
                                                                 className="w-full h-full object-cover"
+                                                                onError={(e) => {
+                                                                    (e.target as HTMLImageElement).style.display = 'none';
+                                                                }}
                                                             />
                                                         ) : (
                                                             <div className="w-full h-full flex items-center justify-center text-8xl">
@@ -102,7 +107,7 @@ export default function ProductQuickViewDrawer({ product, tenant, isOpen, onClos
                                                                     : 'ring-2 ring-slate-200 hover:ring-slate-300'
                                                                     }`}
                                                             >
-                                                                {image.url.startsWith('http') ? (
+                                                                {(image.url.startsWith('http') || image.url.startsWith('data:') || image.url.startsWith('/')) ? (
                                                                     <img src={image.url} alt="" className="w-full h-full object-cover" />
                                                                 ) : (
                                                                     <div className="w-full h-full bg-slate-50 flex items-center justify-center text-2xl">

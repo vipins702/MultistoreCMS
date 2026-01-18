@@ -37,9 +37,15 @@ model Tenant {
   slug        String   @unique
   domain      String?  @unique
   
-  // Branding
+  // Branding - Storefront
   logo        String?
   primaryColor String  @default("#61B482")
+  
+  // Branding - CMS Whitelabeling
+  adminTheme  String?  @default("light") // light, dark, obsidian, glass
+  adminPrimaryColor String? @default("#6366f1")
+  adminFont   String?  @default("Inter")
+  adminLogo   String?  // Different logo for admin if needed
   
   // Business Information
   businessType String?  // "retail", "wholesale", "services", "marketplace"
@@ -95,6 +101,13 @@ model Tenant {
   shippingConfig ShippingConfig?
   shippingZones  ShippingZone[]
   taxRates       TaxRate[]
+  auditLogs      AuditLog[]
+  themeSnapshots ThemeSnapshot[]
+
+  // AI Relations
+  aiPromptTemplates AIPromptTemplate[]
+  aiStyleReferences AIStyleReference[]
+  aiLogs            AILog[]
   
   @@map("tenants")
 }
@@ -185,6 +198,7 @@ model Theme {
   
   // Relations
   tenants     TenantTheme[]
+  snapshots   ThemeSnapshot[]
   
   @@map("themes")
 }
@@ -232,6 +246,13 @@ model User {
   
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  
+  auditLogs      AuditLog[]
+  createdSnapshots ThemeSnapshot[] @relation("SnapshotCreator")
+
+  aiLogs            AILog[]
+  aiPromptTemplates AIPromptTemplate[]
+  aiStyleReferences AIStyleReference[]
   
   @@unique([tenantId, email])
   @@map("users")
@@ -626,4 +647,167 @@ model Page {
   
   @@unique([tenantId, slug])
   @@map("pages")
+}
+// ============================================
+// 9. LOGGING & VERSIONING
+// ============================================
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  tenantId    String?  // NULL for global platform actions
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  // Actor Info (for unauthenticated or customer actions)
+  actorType   String   @default("user") // user, customer, system
+  actorEmail  String?
+  
+  action      String   // CREATE, UPDATE, DELETE, LOGIN, ACTIVATE_THEME, etc.
+  entityType  String   // Product, Order, Theme, Tenant, etc.
+  entityId    String?
+  
+  content     String?  // Descriptive text: "Update product 'Nike Shoes' price to $99"
+  metadata    String?  // JSON string for technical diffs or state
+  
+  ipAddress   String?
+  userAgent   String?
+  
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([entityType, entityId])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+model ThemeSnapshot {
+  id          String   @id @default(uuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  themeId     String
+  theme       Theme    @relation(fields: [themeId], references: [id])
+  
+  name        String?  // "Before Holiday Sale", "Backup 2024-01-01"
+  configJson  String   // Snapshot of the theme settings
+  
+  createdBy   String?
+  createdByUser User?  @relation("SnapshotCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId, themeId])
+  @@map("theme_snapshots")
+}
+
+// ============================================
+// AI/LLM MODELS MANAGEMENT
+// ============================================
+
+model LLMModel {
+  id          String   @id @default(uuid())
+  provider    String   // 'google', 'openai', 'anthropic', 'mistral', etc.
+  modelId     String   // 'gemini-1.5-pro', 'gpt-4', 'claude-3-opus', etc.
+  displayName String   // Human-readable name
+  category    String   // 'text', 'vision', 'image', 'embedding'
+  contextWindow Int?   // Max tokens for context
+  maxOutput   Int?     // Max output tokens
+  costPer1kInput Float? // Cost per 1K input tokens
+  costPer1kOutput Float? // Cost per 1K output tokens
+  isActive    Boolean  @default(true)
+  isDefault   Boolean  @default(false)
+  features    String?  // JSON array of features
+  metadata    String?  // Additional JSON metadata
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([provider, modelId])
+  @@map("llm_models")
+}
+
+// AI STUDIO TEMPLATES - CONFIGURABLE
+model AIPromptTemplate {
+  id          String   @id @default(uuid())
+  
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  name        String   // "Luxury Front View"
+  description String?
+  coverImage  String?
+  referenceImage String? // Stores the Style/Model image to reuse
+  configJson  String   @default("{}") // Stores flags like { useProduct: true }
+  promptText  String   @default("")
+  category    String   @default("product-view") // product-view, lifestyle, social
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([userId])
+  @@map("ai_prompt_templates")
+}
+
+// STYLE REFERENCE GALLERY - COVER IMAGES
+model AIStyleReference {
+  id          String   @id @default(uuid())
+
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  name        String   // "Minimalist Marble"
+  imageUrl    String   // URL to reference image
+  category    String   @default("background") // background, pose, lighting
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([userId])
+  @@map("ai_style_references")
+}
+
+// ============================================
+// LOGGING
+// ============================================
+
+model AILog {
+  id          String   @id @default(uuid())
+  
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  traceId     String?  
+  endpoint    String   // e.g. "studio"
+  model       String?  // e.g. "gemini-1.5-flash"
+  prompt      String?  // Store text prompt (maybe truncated if huge)
+  inputTokens Int?
+  outputTokens Int?
+  status      String   // "SUCCESS", "FAILED"
+  error       String?
+  latencyMs   Int?
+  
+  response    String?  // Truncated text response or short summary
+  metadata    String?  // JSON string for extra context (e.g. { imageUrl: "..." })
+  
+  maxOutput   Int?     // Snapshot of max tokens setting used
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([tenantId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([status])
+  @@map("ai_logs")
 }

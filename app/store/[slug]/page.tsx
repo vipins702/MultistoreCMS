@@ -61,6 +61,7 @@ export default async function StorePage({ params }: StorePageProps) {
             theme={theme}
             products={products}
             categories={categories}
+            customConfig={activeTenantTheme?.customConfig}
         />
     );
 }

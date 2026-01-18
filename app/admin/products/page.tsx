@@ -159,113 +159,138 @@ export default function AdminProductsPage() {
     return (
         <>
             <div className="space-y-8">
-                {/* Header */}
-                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-card">
-                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                        <div>
-                            <h1 className="text-3xl font-800 text-slate-800 mb-2">Products Catalog</h1>
-                            <p className="text-sm text-slate-500 font-500">
-                                {filteredProducts.length} products {selectedProducts.size > 0 && `• ${selectedProducts.size} selected`}
-                            </p>
-                        </div>
+                {/* Premium Header */}
+                <div className="relative overflow-hidden rounded-[2rem] border border-[var(--border-light)] bg-[var(--bg-secondary)] shadow-xl">
+                    {/* Gradient Accent */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent-primary)]/10 via-transparent to-[var(--accent-secondary)]/5" />
 
-                        <div className="flex items-center gap-3">
-                            {/* Add Product Button */}
+                    <div className="relative p-10">
+                        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+                            <div className="flex items-center gap-6">
+                                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-secondary)] flex items-center justify-center shadow-lg shadow-[var(--accent-primary)]/30">
+                                    <span className="text-4xl">📦</span>
+                                </div>
+                                <div>
+                                    <h1 className="text-4xl font-black tracking-tight text-[var(--text-primary)] mb-2">Product Catalog</h1>
+                                    <div className="flex items-center gap-4">
+                                        <span className="px-3 py-1 rounded-full bg-[var(--accent-success)]/10 text-[var(--accent-success)] text-xs font-bold uppercase tracking-wider">
+                                            {filteredProducts.length} Products
+                                        </span>
+                                        {selectedProducts.size > 0 && (
+                                            <span className="px-3 py-1 rounded-full bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] text-xs font-bold uppercase tracking-wider animate-pulse">
+                                                {selectedProducts.size} Selected
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
                             <Link
                                 href="/admin/products/new"
-                                className="px-5 py-2.5 gradient-primary text-white font-700 rounded-xl shadow-primary btn-hover text-sm flex items-center gap-2"
+                                className="group relative px-8 py-4 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] text-white font-bold rounded-2xl shadow-lg shadow-[var(--accent-primary)]/30 hover:shadow-xl hover:shadow-[var(--accent-primary)]/40 transition-all duration-300 hover:-translate-y-1 flex items-center gap-3 overflow-hidden"
                             >
-                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                <svg className="w-5 h-5 relative" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
                                 </svg>
-                                Add Product
+                                <span className="relative">Add Product</span>
                             </Link>
                         </div>
                     </div>
+                </div>
 
-                    {/* Search & Filters */}
-                    <div className="mt-6 flex flex-col lg:flex-row gap-4">
-                        {/* Search */}
-                        <div className="flex-1">
-                            <div className="relative">
-                                <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                                <input
-                                    type="text"
-                                    placeholder="Search products by name or category..."
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-500 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                                />
-                            </div>
-                        </div>
-
-                        {/* View Mode Toggle */}
-                        <div className="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
-                            <button
-                                onClick={() => setViewMode('grid')}
-                                className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm' : 'text-slate-400'
-                                    }`}
-                            >
-                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                                </svg>
-                            </button>
-                            <button
-                                onClick={() => setViewMode('list')}
-                                className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white shadow-sm' : 'text-slate-400'
-                                    }`}
-                            >
-                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                                </svg>
-                            </button>
-                        </div>
-
-                        {/* Filter */}
-                        <div className="flex gap-2">
-                            {['ALL', 'ACTIVE', 'INACTIVE'].map((f) => (
-                                <button
-                                    key={f}
-                                    onClick={() => setFilter(f)}
-                                    className={`px-4 py-2 rounded-xl font-700 text-xs uppercase tracking-wide transition-all ${filter === f
-                                        ? 'bg-indigo-600 text-white shadow-primary'
-                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                        }`}
-                                >
-                                    {f}
-                                </button>
-                            ))}
+                {/* Search & Filters Bar */}
+                <div className="flex flex-col lg:flex-row gap-4">
+                    {/* Search */}
+                    <div className="flex-1 relative group">
+                        <div className="absolute inset-0 bg-gradient-to-r from-[var(--accent-primary)]/20 to-[var(--accent-secondary)]/20 rounded-2xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity" />
+                        <div className="relative flex items-center bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-2xl overflow-hidden shadow-sm group-focus-within:border-[var(--accent-primary)] transition-colors">
+                            <svg className="w-5 h-5 text-[var(--text-muted)] ml-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input
+                                type="text"
+                                placeholder="Search products by name..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full px-4 py-4 bg-transparent border-none outline-none text-[var(--text-primary)] placeholder:text-[var(--text-muted)] font-medium"
+                            />
                         </div>
                     </div>
 
-                    {/* Bulk Actions */}
-                    {selectedProducts.size > 0 && (
-                        <div className="mt-4 p-4 bg-indigo-50 rounded-xl border border-indigo-200 flex items-center justify-between">
-                            <p className="text-sm font-700 text-indigo-900">
-                                {selectedProducts.size} product{selectedProducts.size > 1 ? 's' : ''} selected
-                            </p>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={handleBulkDelete}
-                                    className="px-4 py-2 bg-rose-600 text-white rounded-lg font-700 text-xs hover:bg-rose-700 transition-colors flex items-center gap-2"
-                                >
-                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                    Delete Selected
-                                </button>
-                                <button
-                                    onClick={() => setSelectedProducts(new Set())}
-                                    className="px-4 py-2 bg-white text-slate-700 rounded-lg font-700 text-xs hover:bg-slate-100 transition-colors border border-slate-200"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                    {/* View Mode Toggle */}
+                    <div className="flex items-center bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-2xl p-1.5 shadow-sm">
+                        <button
+                            onClick={() => setViewMode('grid')}
+                            className={`p-3 rounded-xl transition-all ${viewMode === 'grid'
+                                ? 'bg-[var(--accent-primary)] text-white shadow-lg'
+                                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                                }`}
+                        >
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                        </button>
+                        <button
+                            onClick={() => setViewMode('list')}
+                            className={`p-3 rounded-xl transition-all ${viewMode === 'list'
+                                ? 'bg-[var(--accent-primary)] text-white shadow-lg'
+                                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                                }`}
+                        >
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    {/* Filter Pills */}
+                    <div className="flex gap-2">
+                        {['ALL', 'ACTIVE', 'INACTIVE'].map((f) => (
+                            <button
+                                key={f}
+                                onClick={() => setFilter(f)}
+                                className={`px-5 py-3 rounded-2xl font-bold text-xs uppercase tracking-wider transition-all ${filter === f
+                                    ? 'bg-[var(--accent-primary)] text-white shadow-lg shadow-[var(--accent-primary)]/30'
+                                    : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--border-light)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
+                                    }`}
+                            >
+                                {f}
+                            </button>
+                        ))}
+                    </div>
                 </div>
+
+                {/* Bulk Actions */}
+                {selectedProducts.size > 0 && (
+                    <div className="p-6 bg-gradient-to-r from-[var(--accent-primary)]/10 to-[var(--accent-secondary)]/10 border border-[var(--accent-primary)]/20 rounded-2xl flex items-center justify-between backdrop-blur-sm">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center text-white font-black text-lg shadow-lg">
+                                {selectedProducts.size}
+                            </div>
+                            <p className="text-[var(--text-primary)] font-bold">
+                                product{selectedProducts.size > 1 ? 's' : ''} selected
+                            </p>
+                        </div>
+                        <div className="flex gap-3">
+                            <button
+                                onClick={handleBulkDelete}
+                                className="px-5 py-3 bg-[var(--accent-danger)] text-white rounded-xl font-bold text-sm hover:shadow-lg hover:shadow-[var(--accent-danger)]/30 transition-all flex items-center gap-2"
+                            >
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                Delete Selected
+                            </button>
+                            <button
+                                onClick={() => setSelectedProducts(new Set())}
+                                className="px-5 py-3 bg-[var(--bg-secondary)] text-[var(--text-secondary)] rounded-xl font-bold text-sm border border-[var(--border-light)] hover:bg-[var(--bg-tertiary)] transition-colors"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 {/* Products */}
                 {filteredProducts.length === 0 ? (
@@ -307,11 +332,14 @@ export default function AdminProductsPage() {
 
                                     <div className="aspect-square bg-slate-50 relative overflow-hidden cursor-pointer" onClick={() => handleQuickView(product)}>
                                         {primaryImage?.url ? (
-                                            primaryImage.url.startsWith('http') ? (
+                                            (primaryImage.url.startsWith('http') || primaryImage.url.startsWith('data:') || primaryImage.url.startsWith('/')) ? (
                                                 <img
                                                     src={primaryImage.url}
                                                     alt={product.name}
                                                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                                    onError={(e) => {
+                                                        (e.target as HTMLImageElement).src = '/placeholder-product.png';
+                                                    }}
                                                 />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center text-8xl group-hover:scale-125 transition-transform duration-500">
@@ -425,8 +453,15 @@ export default function AdminProductsPage() {
 
                                         <div className="w-24 h-24 bg-slate-50 rounded-xl overflow-hidden flex-shrink-0 cursor-pointer" onClick={() => handleQuickView(product)}>
                                             {primaryImage?.url ? (
-                                                primaryImage.url.startsWith('http') ? (
-                                                    <img src={primaryImage.url} alt={product.name} className="w-full h-full object-cover" />
+                                                (primaryImage.url.startsWith('http') || primaryImage.url.startsWith('data:') || primaryImage.url.startsWith('/')) ? (
+                                                    <img
+                                                        src={primaryImage.url}
+                                                        alt={product.name}
+                                                        className="w-full h-full object-cover"
+                                                        onError={(e) => {
+                                                            (e.target as HTMLImageElement).src = '/placeholder-product.png';
+                                                        }}
+                                                    />
                                                 ) : (
                                                     <div className="w-full h-full flex items-center justify-center text-5xl">{primaryImage.url}</div>
                                                 )
@@ -510,7 +545,8 @@ export default function AdminProductsPage() {
                 onClose={() => {
                     setIsDrawerOpen(false);
                     setSelectedProduct(null);
-                }}
+                }
+                }
             />
 
             {/* Delete Confirmation Modal */}

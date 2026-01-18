@@ -90,8 +90,8 @@ export default function AdminThemesPage() {
                         <div
                             key={theme.id}
                             className={`group bg-white rounded-[2.5rem] border-2 transition-all duration-500 overflow-hidden relative shadow-xl shadow-slate-200/40 ${theme.id === selectedThemeId
-                                    ? 'border-indigo-500 scale-[1.02]'
-                                    : 'border-slate-50 hover:border-slate-200'
+                                ? 'border-indigo-500 scale-[1.02]'
+                                : 'border-slate-50 hover:border-slate-200'
                                 }`}
                         >
                             <div className="aspect-[4/3] bg-slate-100 relative overflow-hidden">
@@ -115,9 +115,12 @@ export default function AdminThemesPage() {
 
                                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
                                     <div className="flex gap-3 w-full">
-                                        <button className="flex-1 py-3 bg-white text-slate-900 font-800 rounded-xl text-sm shadow-xl transition-all hover:scale-105">
-                                            Live Preview
-                                        </button>
+                                        <Link
+                                            href={`/admin/builder`}
+                                            className="flex-1 py-3 bg-white text-slate-900 font-800 rounded-xl text-sm shadow-xl transition-all hover:scale-105 text-center"
+                                        >
+                                            Open Visual Editor
+                                        </Link>
                                         <button className="px-4 py-3 bg-indigo-500 text-white rounded-xl shadow-xl transition-all hover:scale-105">
                                             ⚙️
                                         </button>
@@ -170,7 +173,7 @@ export default function AdminThemesPage() {
                             Change colors, typography, layout sections and more. Preview your changes in real-time before going live.
                         </p>
                         <div className="flex flex-wrap gap-4">
-                            <Link href="/admin/settings/theme" className="px-10 py-5 bg-indigo-500 text-white font-900 rounded-2xl shadow-xl shadow-indigo-500/25 hover:bg-indigo-400 transition-all flex items-center gap-3">
+                            <Link href="/admin/builder" className="px-10 py-5 bg-indigo-500 text-white font-900 rounded-2xl shadow-xl shadow-indigo-500/25 hover:bg-indigo-400 transition-all flex items-center gap-3">
                                 <span>🎨</span> Open Visual Editor
                             </Link>
                             <button className="px-10 py-5 bg-white/10 text-white font-900 rounded-2xl hover:bg-white/20 transition-all flex items-center gap-3">

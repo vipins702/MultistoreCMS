@@ -178,7 +178,7 @@ export default function PaymentSettingsPage() {
                     <button
                         onClick={handleSave}
                         disabled={saving}
-                        className="px-12 py-5 bg-slate-900 text-white font-900 rounded-[1.5rem] shadow-2xl hover:bg-slate-800 transition-all flex items-center gap-3 disabled:opacity-50"
+                        className="btn-primary flex items-center gap-3"
                     >
                         {saving ? "Deploying..." : <><span>🛡️</span> Secure Save Settings</>}
                     </button>

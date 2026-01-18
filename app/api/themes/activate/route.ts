@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { recordLog } from "@/lib/logger";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
     try {
@@ -55,6 +58,19 @@ export async function POST(request: NextRequest) {
                 themeId: { not: themeId }
             },
             data: { isActive: false }
+        });
+
+        const session = await getServerSession(authOptions);
+
+        // 4. Log the action
+        await recordLog({
+            tenantId,
+            userId: session?.user?.id,
+            action: "ACTIVATE_THEME",
+            entityType: "Theme",
+            entityId: themeId,
+            content: `Activated theme: ${theme.name}`,
+            metadata: { themeSlug: theme.slug }
         });
 
         return NextResponse.json({

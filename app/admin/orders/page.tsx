@@ -42,13 +42,13 @@ export default function AdminOrdersPage() {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case "PENDING": return "bg-amber-50 text-amber-600 border-amber-200";
-            case "CONFIRMED": return "bg-blue-50 text-blue-600 border-blue-200";
-            case "PROCESSING": return "bg-indigo-50 text-indigo-600 border-indigo-200";
-            case "SHIPPED": return "bg-emerald-50 text-emerald-600 border-emerald-200";
-            case "DELIVERED": return "bg-green-50 text-green-600 border-green-200";
-            case "CANCELLED": return "bg-rose-50 text-rose-600 border-rose-200";
-            default: return "bg-gray-50 text-gray-600 border-gray-200";
+            case "PENDING": return "bg-amber-500/20 text-amber-400 border-amber-500/30";
+            case "CONFIRMED": return "bg-blue-500/20 text-blue-400 border-blue-500/30";
+            case "PROCESSING": return "bg-indigo-500/20 text-indigo-400 border-indigo-500/30";
+            case "SHIPPED": return "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
+            case "DELIVERED": return "bg-green-500/20 text-green-400 border-green-500/30";
+            case "CANCELLED": return "bg-rose-500/20 text-rose-400 border-rose-500/30";
+            default: return "bg-gray-500/20 text-gray-400 border-gray-500/30";
         }
     };
 
@@ -60,8 +60,15 @@ export default function AdminOrdersPage() {
         return (
             <div className="flex items-center justify-center h-96">
                 <div className="text-center">
-                    <div className="w-16 h-16 border-4 border-gray-200 border-t-purple-600 rounded-full animate-spin mx-auto mb-4" />
-                    <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">Loading Orders...</p>
+                    <div className="relative w-20 h-20 mx-auto mb-6">
+                        <div className="absolute inset-0 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 animate-spin" style={{
+                            mask: 'linear-gradient(transparent 30%, black 70%)',
+                            WebkitMask: 'linear-gradient(transparent 30%, black 70%)'
+                        }} />
+                        <div className="absolute inset-2 rounded-full bg-[var(--bg-primary)]" />
+                        <div className="absolute inset-0 flex items-center justify-center text-2xl">📦</div>
+                    </div>
+                    <p className="text-sm font-bold text-[var(--text-muted)] uppercase tracking-widest animate-pulse">Loading Orders...</p>
                 </div>
             </div>
         );
@@ -70,11 +77,11 @@ export default function AdminOrdersPage() {
     return (
         <div className="space-y-8">
             {/* Header with Filters */}
-            <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
+            <div className="magic-card-glass p-8">
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                     <div>
-                        <h1 className="text-3xl font-black text-gray-900 mb-2 tracking-tight">Orders Management</h1>
-                        <p className="text-sm text-gray-500 font-medium">
+                        <h1 className="text-3xl font-black text-[var(--text-primary)] mb-2 tracking-tight">Orders Management</h1>
+                        <p className="text-sm text-[var(--text-muted)] font-medium">
                             {filteredOrders.length} {filter === "ALL" ? "total" : filter.toLowerCase()} orders
                         </p>
                     </div>
@@ -86,8 +93,8 @@ export default function AdminOrdersPage() {
                                 key={status}
                                 onClick={() => setFilter(status)}
                                 className={`px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all ${filter === status
-                                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg'
-                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/30'
+                                    : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] border border-[var(--border-light)]'
                                     }`}
                             >
                                 {status}
@@ -99,17 +106,17 @@ export default function AdminOrdersPage() {
 
             {/* Orders Grid */}
             {filteredOrders.length === 0 ? (
-                <div className="bg-white rounded-3xl p-20 border border-gray-100 text-center">
-                    <div className="text-8xl mb-6 opacity-20">📦</div>
-                    <h3 className="text-2xl font-black text-gray-900 mb-2">No Orders Found</h3>
-                    <p className="text-gray-500 font-medium">There are no {filter.toLowerCase()} orders at the moment.</p>
+                <div className="magic-card-glass p-20 text-center">
+                    <div className="text-8xl mb-6 opacity-30">📦</div>
+                    <h3 className="text-2xl font-black text-[var(--text-primary)] mb-2">No Orders Found</h3>
+                    <p className="text-[var(--text-muted)] font-medium">There are no {filter.toLowerCase()} orders at the moment.</p>
                 </div>
             ) : (
                 <div className="space-y-4">
                     {filteredOrders.map((order) => (
                         <div
                             key={order.id}
-                            className="bg-white rounded-3xl p-8 border border-gray-100 hover:shadow-xl transition-all duration-300 group"
+                            className="magic-card-glass p-8 hover:shadow-xl hover:shadow-purple-500/10 transition-all duration-300 group"
                         >
                             <div className="flex flex-col lg:flex-row gap-8">
                                 {/* Order Info */}
@@ -117,14 +124,14 @@ export default function AdminOrdersPage() {
                                     <div className="flex items-start justify-between">
                                         <div>
                                             <div className="flex items-center gap-4 mb-2">
-                                                <h3 className="text-2xl font-black text-gray-900 tracking-tight">
+                                                <h3 className="text-2xl font-black text-[var(--text-primary)] tracking-tight">
                                                     #{order.orderNumber || order.id.substring(0, 8).toUpperCase()}
                                                 </h3>
                                                 <span className={`px-4 py-1.5 rounded-full text-xs font-black uppercase border ${getStatusColor(order.status)}`}>
                                                     {order.status}
                                                 </span>
                                             </div>
-                                            <p className="text-sm text-gray-500 font-medium">
+                                            <p className="text-sm text-[var(--text-muted)] font-medium">
                                                 {new Date(order.createdAt).toLocaleDateString('en-US', {
                                                     month: 'long',
                                                     day: 'numeric',
@@ -135,45 +142,55 @@ export default function AdminOrdersPage() {
                                             </p>
                                         </div>
                                         <div className="text-right">
-                                            <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Total Amount</p>
-                                            <p className="text-3xl font-black text-gray-900">${order.total.toFixed(2)}</p>
+                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Total Amount</p>
+                                            <p className="text-3xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">₹{order.total.toFixed(2)}</p>
                                         </div>
                                     </div>
 
                                     {/* Customer Info */}
                                     <div className="flex flex-wrap gap-x-8 gap-y-4">
                                         <div>
-                                            <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Customer</p>
-                                            <p className="font-bold text-gray-900">{order.customerName || 'N/A'}</p>
+                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Customer</p>
+                                            <p className="font-bold text-[var(--text-primary)]">{order.customerName || 'N/A'}</p>
                                         </div>
                                         <div>
-                                            <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Email</p>
-                                            <p className="font-medium text-gray-700">{order.customerEmail || 'N/A'}</p>
+                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Email</p>
+                                            <p className="font-medium text-[var(--text-secondary)]">{order.customerEmail || 'N/A'}</p>
                                         </div>
                                         <div>
-                                            <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Phone</p>
-                                            <p className="font-medium text-gray-700">{order.customerPhone || 'N/A'}</p>
+                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Phone</p>
+                                            <p className="font-medium text-[var(--text-secondary)]">{order.customerPhone || 'N/A'}</p>
                                         </div>
                                         <div>
-                                            <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Payment</p>
-                                            <p className="font-bold text-gray-900">{order.paymentMethod || 'COD'}</p>
+                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Payment</p>
+                                            <p className="font-bold text-[var(--text-primary)]">{order.paymentMethod || 'COD'}</p>
                                         </div>
                                     </div>
 
                                     {/* Items Preview */}
                                     <div>
-                                        <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-3">Order Items</p>
+                                        <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-3">Order Items</p>
                                         <div className="flex flex-wrap gap-2">
                                             {order.items?.slice(0, 5).map((item: any, idx: number) => (
-                                                <div key={idx} className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-xl">
-                                                    <span className="text-xl">{item.product?.images?.[0]?.url || '📦'}</span>
-                                                    <span className="text-sm font-bold text-gray-700">{item.product?.name}</span>
-                                                    <span className="text-xs text-gray-400">×{item.quantity}</span>
+                                                <div key={idx} className="flex items-center gap-3 px-4 py-2 bg-[var(--bg-tertiary)] rounded-xl border border-[var(--border-light)]">
+                                                    {item.product?.images?.[0]?.url ? (
+                                                        <div className="w-10 h-10 rounded-lg overflow-hidden bg-[var(--bg-elevated)] shadow-sm flex-shrink-0">
+                                                            <img
+                                                                src={item.product.images[0].url}
+                                                                alt={item.productName || item.product?.name || 'Product'}
+                                                                className="w-full h-full object-cover"
+                                                            />
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-xl">📦</span>
+                                                    )}
+                                                    <span className="text-sm font-bold text-[var(--text-primary)]">{item.productName || item.product?.name || 'Product'}</span>
+                                                    <span className="text-xs text-[var(--text-muted)]">×{item.quantity}</span>
                                                 </div>
                                             ))}
                                             {(order.items?.length || 0) > 5 && (
-                                                <div className="px-4 py-2 bg-purple-50 rounded-xl">
-                                                    <span className="text-sm font-black text-purple-600">+{order.items.length - 5} more</span>
+                                                <div className="px-4 py-2 bg-purple-500/20 rounded-xl border border-purple-500/30">
+                                                    <span className="text-sm font-black text-purple-400">+{order.items.length - 5} more</span>
                                                 </div>
                                             )}
                                         </div>
@@ -184,14 +201,14 @@ export default function AdminOrdersPage() {
                                 <div className="flex flex-col gap-3">
                                     <Link
                                         href={`/admin/orders/${order.id}`}
-                                        className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-black rounded-xl text-center hover:shadow-lg transition-all text-sm"
+                                        className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-black rounded-xl text-center hover:shadow-lg hover:shadow-purple-500/30 hover:scale-105 transition-all text-sm"
                                     >
                                         View Details
                                     </Link>
-                                    <button className="px-6 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all text-sm">
+                                    <button className="px-6 py-3 bg-[var(--bg-tertiary)] text-[var(--text-primary)] font-bold rounded-xl hover:bg-[var(--bg-elevated)] transition-all text-sm border border-[var(--border-light)]">
                                         Update Status
                                     </button>
-                                    <button className="px-6 py-3 bg-emerald-50 text-emerald-600 font-bold rounded-xl hover:bg-emerald-100 transition-all text-sm">
+                                    <button className="px-6 py-3 bg-emerald-500/20 text-emerald-400 font-bold rounded-xl hover:bg-emerald-500/30 transition-all text-sm border border-emerald-500/30">
                                         Print Invoice
                                     </button>
                                 </div>

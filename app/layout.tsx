@@ -37,6 +37,12 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" />
+        {/* Font Awesome for theme icons */}
+        <link
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className={`${albertSans.variable} ${inter.variable} ${playfair.variable} font-sans antialiased`} suppressHydrationWarning>
         <AuthProvider>

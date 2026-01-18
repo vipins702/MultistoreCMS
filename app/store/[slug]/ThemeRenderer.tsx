@@ -15,33 +15,152 @@ import {
     Footer
 } from './components';
 
+// Healthcare Theme Components
+import {
+    TopInfoBar,
+    HealthcareHeader,
+    HealthcareHero,
+    TrustStrip,
+    HealthcareCategoryCards,
+    HealthcareProductGrid,
+    WhyChooseUs,
+    ComplianceSection,
+    GlobalExportSection,
+    QuoteForm,
+    HealthcareTestimonials,
+    HealthcareFooter
+} from './themes/healthcare';
+
+export function DynamicSectionRenderer({ section, tenant, products, categories, slug }: any) {
+    if (!section.enabled) return null;
+
+    switch (section.type) {
+        // ============ LUXE Theme Sections ============
+        case 'announcement':
+            return <AnnouncementBar key={section.id} config={section.settings} />;
+
+        case 'header':
+            return <Header key={section.id} config={section.settings} tenant={tenant} slug={slug} />;
+
+        case 'hero':
+            return <HeroSlider key={section.id} config={section.settings} />;
+
+        case 'categories':
+            return <CategoryStrip key={section.id} config={section.settings} categories={categories} slug={slug} />;
+
+        case 'products':
+            if (section.settings.layout === 'grid') {
+                return <ProductGrid key={section.id} config={section.settings} products={products} slug={slug} />;
+            } else if (section.settings.layout === 'slider') {
+                return <ProductSlider key={section.id} config={section.settings} products={products} slug={slug} />;
+            }
+            return null;
+
+        case 'banner':
+            return <PromoBanner key={section.id} config={section.settings} />;
+
+        case 'features':
+            return <Features key={section.id} config={section.settings} />;
+
+        case 'social':
+            return <SocialFeed key={section.id} config={section.settings} />;
+
+        case 'newsletter':
+            return <Newsletter key={section.id} config={section.settings} />;
+
+        case 'footer':
+            return <Footer key={section.id} config={section.settings} tenant={tenant} />;
+
+        // ============ Healthcare Theme Sections ============
+        case 'top-bar':
+            return <TopInfoBar key={section.id} config={section.settings} />;
+
+        case 'healthcare-header':
+            return <HealthcareHeader key={section.id} config={section.settings} tenant={tenant} slug={slug} />;
+
+        case 'hero-banner':
+            return <HealthcareHero key={section.id} config={section.settings} />;
+
+        case 'trust-strip':
+            return <TrustStrip key={section.id} config={section.settings} />;
+
+        case 'category-cards':
+            return <HealthcareCategoryCards key={section.id} config={section.settings} categories={categories} slug={slug} />;
+
+        case 'healthcare-products':
+            return <HealthcareProductGrid key={section.id} config={section.settings} products={products} slug={slug} />;
+
+        case 'why-choose-us':
+            return <WhyChooseUs key={section.id} config={section.settings} />;
+
+        case 'compliance':
+            return <ComplianceSection key={section.id} config={section.settings} />;
+
+        case 'global-export':
+            return <GlobalExportSection key={section.id} config={section.settings} />;
+
+        case 'quote-form':
+            return <QuoteForm key={section.id} config={section.settings} />;
+
+        case 'testimonials':
+            return <HealthcareTestimonials key={section.id} config={section.settings} />;
+
+        case 'healthcare-footer':
+            return <HealthcareFooter key={section.id} config={section.settings} tenant={tenant} />;
+
+        default:
+            console.warn(`Unknown section type: ${section.type}`);
+            return null;
+    }
+}
+
+
 interface ThemeRendererProps {
     tenant: any;
     theme: any;
     products?: any[];
     categories?: any[];
+    customConfig?: any; // Added customConfig prop
 }
 
-export default function ThemeRenderer({ tenant, theme, products = [], categories = [] }: ThemeRendererProps) {
+export default function ThemeRenderer({ tenant, theme, products = [], categories = [], customConfig }: ThemeRendererProps) {
     const [themeConfig, setThemeConfig] = useState<any>(null);
 
     useEffect(() => {
         if (theme?.configJson) {
             try {
-                const config = typeof theme.configJson === 'string'
+                // Parse base theme config
+                const baseConfig = typeof theme.configJson === 'string'
                     ? JSON.parse(theme.configJson)
                     : theme.configJson;
-                setThemeConfig(config);
+
+                // Parse custom tenant overrides
+                const overrides = typeof customConfig === 'string'
+                    ? JSON.parse(customConfig)
+                    : (customConfig || {});
+
+                // Deep merge strategy: 
+                // We merge sections, colors, fonts, etc.
+                const mergedConfig = {
+                    ...baseConfig,
+                    ...overrides,
+                    // Special handling for deep objects like colors and fonts
+                    colors: { ...(baseConfig.colors || {}), ...(overrides.colors || {}) },
+                    fonts: { ...(baseConfig.fonts || {}), ...(overrides.fonts || {}) },
+                    // sections should be replaced or merged based on ID?
+                    // For now, if overrides has sections, we use them (Visual Builder saves full sections list)
+                    sections: overrides.sections || baseConfig.sections || []
+                };
+
+                setThemeConfig(mergedConfig);
 
                 // Log for debugging
-                console.log('✅ Theme loaded:', theme.name);
-                console.log('📝 Fonts:', config.fonts);
-                console.log('🎨 Colors:', config.colors);
+                console.log('✅ Theme & Overrides Merged:', theme.name);
             } catch (error) {
-                console.error('Error parsing theme config:', error);
+                console.error('Error parsing theme configs:', error);
             }
         }
-    }, [theme]);
+    }, [theme, customConfig]);
 
     if (!themeConfig) {
         return <div className="min-h-screen flex items-center justify-center">
@@ -109,50 +228,16 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
             {/* Wrap all content in themed container */}
             <div className="luxe-theme">
                 {/* Render sections dynamically based on database config */}
-                {sections.map((section: any, index: number) => {
-                    if (!section.enabled) return null;
-
-                    switch (section.type) {
-                        case 'announcement':
-                            return <AnnouncementBar key={section.id} config={section.settings} />;
-
-                        case 'header':
-                            return <Header key={section.id} config={section.settings} tenant={tenant} slug={tenant.slug} />;
-
-                        case 'hero':
-                            return <HeroSlider key={section.id} config={section.settings} />;
-
-                        case 'categories':
-                            return <CategoryStrip key={section.id} config={section.settings} categories={categories} slug={tenant.slug} />;
-
-                        case 'products':
-                            if (section.settings.layout === 'grid') {
-                                return <ProductGrid key={section.id} config={section.settings} products={products} slug={tenant.slug} />;
-                            } else if (section.settings.layout === 'slider') {
-                                return <ProductSlider key={section.id} config={section.settings} products={products} slug={tenant.slug} />;
-                            }
-                            return null;
-
-                        case 'banner':
-                            return <PromoBanner key={section.id} config={section.settings} />;
-
-                        case 'features':
-                            return <Features key={section.id} config={section.settings} />;
-
-                        case 'social':
-                            return <SocialFeed key={section.id} config={section.settings} />;
-
-                        case 'newsletter':
-                            return <Newsletter key={section.id} config={section.settings} />;
-
-                        case 'footer':
-                            return <Footer key={section.id} config={section.settings} tenant={tenant} />;
-
-                        default:
-                            console.warn(`Unknown section type: ${section.type}`);
-                            return null;
-                    }
-                })}
+                {sections.map((section: any) => (
+                    <DynamicSectionRenderer
+                        key={section.id}
+                        section={section}
+                        tenant={tenant}
+                        products={products}
+                        categories={categories}
+                        slug={tenant.slug}
+                    />
+                ))}
             </div>
         </>
     );

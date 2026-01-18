@@ -64,6 +64,14 @@ export default function AdminSettingsPage() {
             href: "/admin/settings/staff",
             color: "bg-slate-50 text-slate-600",
             status: "2 Active"
+        },
+        {
+            title: "CMS Whitelabeling",
+            description: "Personalize your dashboard theme, brand colors, and font.",
+            icon: "💎",
+            href: "/admin/settings/whitelabel",
+            color: "bg-indigo-50 text-indigo-600",
+            status: "New"
         }
     ];
 

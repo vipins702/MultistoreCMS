@@ -152,6 +152,20 @@ export async function POST(request: NextRequest) {
             },
         });
 
+        // Reduce stock for each product
+        for (const item of items) {
+            await prisma.product.update({
+                where: { id: item.productId },
+                data: {
+                    stock: {
+                        decrement: item.quantity
+                    }
+                }
+            });
+        }
+
+        console.log(`📦 [Order] Stock reduced for ${items.length} products in order ${order.orderNumber}`);
+
         return NextResponse.json({
             success: true,
             order,

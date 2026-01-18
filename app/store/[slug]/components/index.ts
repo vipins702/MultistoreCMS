@@ -5,11 +5,37 @@ export { default as AnnouncementBar } from './AnnouncementBar';
 
 export function Header({ config, tenant, slug }: any) {
     return (
-        <header className= "sticky top-0 z-50 bg-white border-b" >
+        <header className= "sticky top-0 z-50 bg-white border-b shadow-sm" >
         <div className="max-w-7xl mx-auto px-4 py-4" >
-            <h1 className="text-2xl font-bold" > { config.logoText || tenant.name } </h1>
-                </div>
-                </header>
+            <div className="flex items-center justify-between" >
+                {/* Logo */ }
+                < a href = {`/store/${slug}`
+} className = "text-2xl font-bold hover:opacity-80 transition-opacity" >
+    { config.logoText || tenant.name }
+    </a>
+
+{/* Navigation */ }
+<nav className="hidden md:flex items-center gap-8" >
+    <a href={ `/store/${slug}` } className = "text-sm font-medium text-gray-700 hover:text-black transition-colors" >
+        Home
+        </a>
+        < a href = {`/store/${slug}/products`} className = "text-sm font-medium text-gray-700 hover:text-black transition-colors" >
+            Products
+            </a>
+            </nav>
+
+{/* Actions */ }
+<div className="flex items-center gap-4" >
+    <a href={ `/store/${slug}/products` } className = "md:hidden text-gray-700 hover:text-black" >
+                            🛍️
+</a>
+    < a href = {`/store/${slug}/cart`} className = "flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors text-sm font-medium" >
+                            🛒 Cart
+    </a>
+    </div>
+    </div>
+    </div>
+    </header>
     );
 }
 

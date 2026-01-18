@@ -174,7 +174,7 @@ export default function GeneralSettingsPage() {
                     <button
                         type="submit"
                         disabled={saving}
-                        className="px-12 py-5 bg-indigo-600 text-white font-900 rounded-[1.5rem] shadow-xl shadow-indigo-500/25 hover:bg-indigo-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3"
+                        className="btn-primary flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {saving ? (
                             <>

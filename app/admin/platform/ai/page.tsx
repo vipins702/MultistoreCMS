@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 const PROVIDERS = [
     {
@@ -10,8 +12,8 @@ const PROVIDERS = [
         color: 'from-blue-500 to-indigo-600',
         settings: [
             { key: 'GEMINI_API_KEY', value: '', label: 'Gemini API Key', type: 'password' },
-            { key: 'GEMINI_MODEL_TEXT', value: 'gemini-1.5-flash', label: 'Primary Text Model', type: 'text' },
-            { key: 'GEMINI_MODEL_VISION', value: 'gemini-1.5-flash', label: 'Primary Vision Model', type: 'text' },
+            { key: 'GEMINI_MODEL_TEXT', value: 'gemini-1.5-flash', label: 'Primary Text Model', type: 'model-select', provider: 'google', category: 'text' },
+            { key: 'GEMINI_MODEL_VISION', value: 'gemini-1.5-flash', label: 'Primary Vision Model', type: 'model-select', provider: 'google', category: 'vision' },
         ]
     },
     {
@@ -21,8 +23,8 @@ const PROVIDERS = [
         color: 'from-emerald-500 to-teal-600',
         settings: [
             { key: 'OPENAI_API_KEY', value: '', label: 'OpenAI API Key', type: 'password' },
-            { key: 'OPENAI_MODEL_TEXT', value: 'gpt-4o', label: 'Primary Text Model', type: 'text' },
-            { key: 'OPENAI_MODEL_IMAGE', value: 'dall-e-3', label: 'Image Model (DALL-E)', type: 'text' },
+            { key: 'OPENAI_MODEL_TEXT', value: 'gpt-4o', label: 'Primary Text Model', type: 'model-select', provider: 'openai', category: 'text' },
+            { key: 'OPENAI_MODEL_IMAGE', value: 'dall-e-3', label: 'Image Model (DALL-E)', type: 'model-select', provider: 'openai', category: 'image' },
         ]
     },
     {
@@ -32,7 +34,7 @@ const PROVIDERS = [
         color: 'from-orange-500 to-amber-600',
         settings: [
             { key: 'ANTHROPIC_API_KEY', value: '', label: 'Anthropic API Key', type: 'password' },
-            { key: 'ANTHROPIC_MODEL_TEXT', value: 'claude-3-5-sonnet-latest', label: 'Primary Text Model', type: 'text' },
+            { key: 'ANTHROPIC_MODEL_TEXT', value: 'claude-3-5-sonnet-20241022', label: 'Primary Text Model', type: 'model-select', provider: 'anthropic', category: 'text' },
         ]
     },
     {
@@ -48,18 +50,42 @@ const PROVIDERS = [
 ];
 
 export default function AIPlatformSettings() {
+    const { data: session, status } = useSession();
+    const router = useRouter();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [activeProvider, setActiveProvider] = useState('google');
-    // Flatten all settings for state management
     const [settings, setSettings] = useState<any[]>([]);
+    const [llmModels, setLlmModels] = useState<any[]>([]);
+
+    // Check if user is superadmin
+    useEffect(() => {
+        if (status === "loading") return;
+        if (!session || session.user?.role !== "SUPER_ADMIN") {
+            router.push("/admin");
+        }
+    }, [session, status, router]);
 
     useEffect(() => {
-        // Initialize state with template
-        const allSettings = PROVIDERS.flatMap(p => p.settings);
-        setSettings(allSettings);
-        loadSettings(allSettings);
-    }, []);
+        if (session?.user?.role === "SUPER_ADMIN") {
+            const allSettings = PROVIDERS.flatMap(p => p.settings);
+            setSettings(allSettings);
+            loadSettings(allSettings);
+            loadLLMModels();
+        }
+    }, [session]);
+
+    const loadLLMModels = async () => {
+        try {
+            const res = await fetch('/api/llm-models?activeOnly=true');
+            if (res.ok) {
+                const data = await res.json();
+                setLlmModels(data.models || []);
+            }
+        } catch (err) {
+            console.error("Failed to load LLM models:", err);
+        }
+    };
 
     const loadSettings = async (template: any[]) => {
         try {
@@ -105,7 +131,19 @@ export default function AIPlatformSettings() {
         setSettings(prev => prev.map(s => s.key === key ? { ...s, value } : s));
     };
 
-    if (loading) return <div className="p-10 text-center font-bold text-slate-400 animate-pulse">Synchronizing AI Node Lattice...</div>;
+    if (status === "loading" || loading) return <div className="p-10 text-center font-bold text-slate-400 animate-pulse">Synchronizing AI Node Lattice...</div>;
+
+    if (!session || session.user?.role !== "SUPER_ADMIN") {
+        return (
+            <div className="max-w-4xl mx-auto p-10 text-center">
+                <div className="card-2026 p-12">
+                    <div className="text-6xl mb-6">🔒</div>
+                    <h2 className="text-2xl font-bold text-slate-900 mb-4">Access Restricted</h2>
+                    <p className="text-slate-600">This page is only accessible to Super Administrators.</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="max-w-6xl mx-auto space-y-10 pb-20">
@@ -175,6 +213,28 @@ export default function AIPlatformSettings() {
                                                         Disabled
                                                     </button>
                                                 </div>
+                                            ) : item.type === 'model-select' ? (
+                                                <select
+                                                    value={item.value}
+                                                    onChange={(e) => updateValue(item.key, e.target.value)}
+                                                    className="w-full px-8 py-5 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-black text-slate-800 appearance-none cursor-pointer"
+                                                >
+                                                    {llmModels
+                                                        .filter(m => {
+                                                            if (m.provider !== fieldTemplate.provider) return false;
+                                                            // If looking for 'vision', also accept 'text' models (multimodal) and 'image' models
+                                                            if (fieldTemplate.category === 'vision') {
+                                                                return ['vision', 'text', 'image'].includes(m.category);
+                                                            }
+                                                            return m.category === fieldTemplate.category;
+                                                        })
+                                                        .map((model: any) => (
+                                                            <option key={model.modelId} value={model.modelId}>
+                                                                {model.displayName}
+                                                            </option>
+                                                        ))
+                                                    }
+                                                </select>
                                             ) : item.type === 'select' ? (
                                                 <select
                                                     value={item.value}

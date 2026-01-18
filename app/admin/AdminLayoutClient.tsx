@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import ToastProvider from "@/components/ToastProvider";
-import { TenantProvider } from "@/contexts/TenantContext";
+import { useTenant } from "@/contexts/TenantContext";
 import TenantSelector from "@/components/TenantSelector";
 
 interface AdminLayoutClientProps {
@@ -19,13 +19,21 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [showUserMenu, setShowUserMenu] = useState(false);
 
+    const { selectedTenantId, allTenants: contextTenants } = useTenant();
+    const selectedTenant = contextTenants.find(t => t.id === selectedTenantId) || allTenants.find(t => t.id === selectedTenantId);
+
+    // Dynamic Branding Logic
+    const adminPrimary = selectedTenant?.adminPrimaryColor || "#6366f1";
+    const adminTheme = selectedTenant?.adminTheme || "obsidian";
+
     // Show loading state
     if (status === "loading") {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-50">
-                <div className="text-center">
-                    <div className="w-16 h-16 border-4 border-slate-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4" />
-                    <p className="text-sm font-700 text-slate-400 uppercase tracking-wider">Loading...</p>
+            <div className={`min-h-screen flex items-center justify-center admin-theme-${adminTheme}`}>
+                <div className="pattern-bg" />
+                <div className="text-center relative z-10">
+                    <div className="w-24 h-24 border-[8px] border-[var(--admin-border)] border-t-[var(--admin-primary)] rounded-full animate-spin mx-auto mb-8 shadow-2xl" />
+                    <p className="text-[10px] font-900 text-[var(--admin-text-muted)] uppercase tracking-[0.4em] animate-pulse">Establishing Secure Neural Link...</p>
                 </div>
             </div>
         );
@@ -37,34 +45,38 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
 
     const menuItems = [
         {
-            category: "Overview",
+            category: "Intelligence",
             items: [
-                { name: "Dashboard", href: "/admin", icon: "🏠", gradient: "gradient-blue" },
-                { name: "Analytics", href: "/admin/analytics", icon: "📊", gradient: "gradient-purple" },
+                { name: "Dashboard", href: "/admin", icon: "🏠" },
+                { name: "AI Studio", href: "/admin/ai-studio", icon: "🪄" },
+                { name: "AI Logs", href: "/admin/ai-logs", icon: "🧠" },
+                { name: "Analytics", href: "/admin/analytics", icon: "📊" },
             ]
         },
         {
-            category: "Commerce",
+            category: "Operations",
             items: [
-                { name: "Products", href: "/admin/products", icon: "📦", gradient: "gradient-orange" },
-                { name: "AI Studio", href: "/admin/ai-studio", icon: "🪄", gradient: "gradient-primary" },
-                { name: "Categories", href: "/admin/categories", icon: "📁", gradient: "gradient-emerald" },
-                { name: "Orders", href: "/admin/orders", icon: "🛒", gradient: "gradient-purple" },
-                { name: "Customers", href: "/admin/customers", icon: "👥", gradient: "gradient-orange" },
+                { name: "Products", href: "/admin/products", icon: "📦" },
+                { name: "Categories", href: "/admin/categories", icon: "📁" },
+                { name: "Orders", href: "/admin/orders", icon: "🛒" },
+                { name: "Customers", href: "/admin/customers", icon: "👥" },
             ]
         },
         {
-            category: "Configuration",
+            category: "Experience",
             items: [
-                { name: "Themes", href: "/admin/themes", icon: "🎨", gradient: "gradient-purple" },
-                { name: "Settings", href: "/admin/settings", icon: "⚙️", gradient: "from-slate-400 to-slate-600" },
+                { id: 'themes', name: 'Theme Library', icon: '🎨', href: '/admin/themes' },
+                { id: 'builder', name: 'Visual Store Builder', icon: '✨', href: '/admin/builder' },
+                { id: 'pages', name: 'Pages & Content', icon: '📄', href: '/admin/pages' },
+                { name: "Activity Trail", href: "/admin/platform/activity", icon: "📜" },
+                { name: "Settings", href: "/admin/settings", icon: "⚙️" },
             ]
         },
         {
             category: "Platform",
             items: [
-                { name: "All Tenants", href: "/admin/tenants", icon: "🏢", gradient: "gradient-blue" },
-                { name: "AI Configuration", href: "/admin/platform/ai", icon: "🪄", gradient: "gradient-purple" },
+                { name: "All Tenants", href: "/admin/tenants", icon: "🏢" },
+                { name: "AI Configuration", href: "/admin/platform/ai", icon: "🪄" },
             ]
         }
     ];
@@ -75,139 +87,245 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
     };
 
     return (
-        <TenantProvider initialTenants={allTenants}>
-            <div className="min-h-screen pattern-bg">
-                {/* Sidebar */}
-                <aside className={`fixed left-0 top-0 h-screen bg-gradient-to-b from-white to-slate-50 border-r border-slate-200 transition-all duration-500 z-50 ${sidebarCollapsed ? 'w-20' : 'w-72'}`}>
-                    {/* Logo */}
-                    <div className="h-20 flex items-center justify-between px-6 border-b border-slate-200">
-                        {!sidebarCollapsed && (
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-icon">
-                                    <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h1 className="text-lg font-800 text-slate-800">MetaStore</h1>
-                                    <p className="text-[10px] text-slate-500 font-600 uppercase tracking-wider">CMS Panel</p>
-                                </div>
-                            </div>
-                        )}
-                        <button
-                            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                            className="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-all text-slate-600"
-                        >
-                            <span>{sidebarCollapsed ? "→" : "←"}</span>
-                        </button>
-                    </div>
+        <>
+            <style jsx global>{`
+                :root {
+                    --admin-primary: ${adminPrimary};
+                    --admin-primary-glow: ${adminPrimary}40;
+                }
+                
+                .admin-sidebar {
+                    background: var(--bg-glass);
+                    backdrop-filter: blur(40px) saturate(180%);
+                    border-right: 1px solid var(--border-light);
+                }
+                
+                .admin-sidebar::before {
+                    content: '';
+                    position: absolute;
+                    inset: 0;
+                    background: linear-gradient(180deg, 
+                        rgba(99, 102, 241, 0.05) 0%, 
+                        transparent 30%, 
+                        transparent 70%, 
+                        rgba(139, 92, 246, 0.03) 100%);
+                    pointer-events: none;
+                }
 
-                    {/* Navigation */}
-                    <nav className="p-4 space-y-6 overflow-y-auto h-[calc(100vh-10rem)]">
-                        {menuItems.map((section, idx) => {
-                            // Filter items based on role
-                            const visibleItems = section.items.filter(item => {
-                                if (item.name === "AI Configuration" || item.name === "All Tenants") {
-                                    return session?.user?.role === "SUPER_ADMIN";
-                                }
-                                return true;
-                            });
+                .sidebar-item-active {
+                    background: linear-gradient(135deg, var(--admin-primary) 0%, var(--accent-secondary) 100%) !important;
+                    color: white !important;
+                    box-shadow: 0 10px 40px -10px ${adminPrimary}, 0 0 0 1px rgba(255,255,255,0.1) inset;
+                    transform: scale(1.02) translateX(4px);
+                }
+                
+                .sidebar-item-active::before {
+                    content: '';
+                    position: absolute;
+                    left: 0;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    width: 4px;
+                    height: 60%;
+                    background: white;
+                    border-radius: 0 4px 4px 0;
+                    opacity: 0.8;
+                }
 
-                            if (visibleItems.length === 0) return null;
+                .sidebar-accent {
+                    background: linear-gradient(135deg, var(--admin-primary) 0%, var(--accent-secondary) 100%) !important;
+                    box-shadow: 0 8px 30px -8px var(--admin-primary-glow);
+                }
+                
+                .command-deck-header {
+                    background: var(--bg-glass);
+                    backdrop-filter: blur(40px) saturate(180%);
+                    border-bottom: 1px solid var(--border-light);
+                }
+                
+                .command-deck-header::before {
+                    content: '';
+                    position: absolute;
+                    inset: 0;
+                    background: linear-gradient(90deg, 
+                        rgba(99, 102, 241, 0.03) 0%, 
+                        transparent 50%, 
+                        rgba(139, 92, 246, 0.02) 100%);
+                    pointer-events: none;
+                }
+                
+                .sidebar-nav-item {
+                    position: relative;
+                    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                }
+                
+                .sidebar-nav-item:hover:not(.sidebar-item-active) {
+                    background: var(--bg-tertiary);
+                    transform: translateX(4px);
+                }
+                
+                .sidebar-nav-item::after {
+                    content: '';
+                    position: absolute;
+                    inset: 0;
+                    border-radius: inherit;
+                    background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.05) 100%);
+                    opacity: 0;
+                    transition: opacity 0.3s;
+                }
+                
+                .sidebar-nav-item:hover::after {
+                    opacity: 1;
+                }
+            `}</style>
 
-                            return (
-                                <div key={idx}>
-                                    {!sidebarCollapsed && (
-                                        <h3 className="text-[11px] font-700 text-slate-400 uppercase tracking-wider mb-3 px-3">{section.category}</h3>
-                                    )}
-                                    <div className="space-y-1">
-                                        {visibleItems.map((item) => (
-                                            <Link
-                                                key={item.href}
-                                                href={item.href}
-                                                className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${isActive(item.href) ? 'bg-indigo-50 text-indigo-600' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                                                    }`}
-                                            >
-                                                {isActive(item.href) && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 gradient-primary rounded-r" />}
-                                                <span className="text-2xl">{item.icon}</span>
-                                                {!sidebarCollapsed && <span className="font-600 text-sm">{item.name}</span>}
-                                            </Link>
-                                        ))}
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet" />
+
+            <div className={`min-h-screen admin-theme-${adminTheme} relative`}>
+                <div className="pattern-bg" />
+                <div className="relative z-10 min-h-screen">
+                    {/* Sidebar */}
+                    <aside className={`admin-sidebar fixed left-0 top-0 h-screen transition-all duration-700 z-50 ${sidebarCollapsed ? 'w-24' : 'w-80'}`}>
+                        {/* Brand Hologram */}
+                        <div className="h-32 flex items-center justify-between px-8">
+                            {!sidebarCollapsed && (
+                                <div className="flex items-center gap-5">
+                                    <div className="w-14 h-14 rounded-2xl sidebar-accent flex items-center justify-center shadow-2xl transition-luxury hover:rotate-12 cursor-pointer">
+                                        <span className="text-3xl">{selectedTenant?.adminLogo || "💎"}</span>
+                                    </div>
+                                    <div className="animate-in fade-in slide-in-from-left-4 duration-1000">
+                                        <h1 className="text-2xl font-black tracking-tighter text-[var(--admin-text-primary)] leading-none">
+                                            {selectedTenant?.name?.split(' ')[0] || "Meta"}
+                                            <span className="text-[var(--admin-text-muted)] font-400 ml-1">OS</span>
+                                        </h1>
+                                        <div className="flex items-center gap-1.5 mt-1.5">
+                                            <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_15px_#10b981] animate-pulse" />
+                                            <p className="text-[9px] text-[var(--admin-text-muted)] font-900 uppercase tracking-widest">Neural Linked</p>
+                                        </div>
                                     </div>
                                 </div>
-                            );
-                        })}
-                    </nav>
-                </aside>
+                            )}
+                            <button
+                                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                                className="w-12 h-12 rounded-2xl flex items-center justify-center transition-luxury hover:bg-[var(--admin-border)] text-[var(--admin-text-primary)]"
+                            >
+                                <span className="text-xl">{sidebarCollapsed ? "👉" : "👈"}</span>
+                            </button>
+                        </div>
 
-                {/* Main Content */}
-                <div className={`transition-all duration-500 ${sidebarCollapsed ? 'ml-20' : 'ml-72'}`}>
-                    {/* Top Bar */}
-                    <header className="h-20 glass border-b border-slate-200/50 sticky top-0 z-40">
-                        <div className="h-full px-8 flex items-center justify-between">
-                            <div>
-                                <h2 className="text-2xl font-800 text-slate-800">
-                                    {menuItems.flatMap(s => s.items).find(i => isActive(i.href))?.name || 'Dashboard'}
-                                </h2>
-                                <p className="text-xs text-slate-500 font-500 mt-0.5">Manage your store with precision</p>
+                        {/* Navigation Matrix */}
+                        <nav className="p-8 space-y-12 overflow-y-auto h-[calc(100vh-16rem)] custom-scrollbar">
+                            {menuItems.map((section, idx) => {
+                                const visibleItems = section.items.filter(item => {
+                                    if (item.name === "AI Configuration" || item.name === "All Tenants") {
+                                        return session?.user?.role === "SUPER_ADMIN";
+                                    }
+                                    return true;
+                                });
+
+                                if (visibleItems.length === 0) return null;
+
+                                return (
+                                    <div key={idx} className="animate-in fade-in slide-in-from-bottom-8 duration-1000" style={{ transitionDelay: `${idx * 150}ms` }}>
+                                        {!sidebarCollapsed && (
+                                            <h3 className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.4em] mb-6 px-6 opacity-60">
+                                                {section.category}
+                                            </h3>
+                                        )}
+                                        <div className="space-y-3">
+                                            {visibleItems.map((item) => (
+                                                <Link
+                                                    key={item.href}
+                                                    href={item.href}
+                                                    className={`sidebar-nav-item group relative flex items-center gap-5 px-6 py-4 rounded-2xl ${isActive(item.href)
+                                                        ? 'sidebar-item-active'
+                                                        : `text-[var(--text-secondary)] hover:text-[var(--text-primary)]`
+                                                        }`}
+                                                >
+                                                    <span className={`text-2xl transition-all duration-300 ${isActive(item.href) ? 'scale-110' : 'grayscale group-hover:grayscale-0 group-hover:scale-110'}`}>
+                                                        {item.icon}
+                                                    </span>
+                                                    {!sidebarCollapsed && <span className="font-semibold text-sm tracking-tight">{item.name}</span>}
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </nav>
+                    </aside>
+
+                    {/* Command Deck */}
+                    <div className={`transition-all duration-1000 ${sidebarCollapsed ? 'ml-24' : 'ml-80'}`}>
+                        {/* Premium Header */}
+                        <header className="h-20 sticky top-0 z-40 px-8 flex items-center justify-between command-deck-header">
+                            <div className="flex items-center gap-8">
+                                <div>
+                                    <h1 className="text-2xl font-black tracking-tight text-[var(--admin-text-primary)] leading-none">
+                                        {menuItems.flatMap(s => s.items).find(i => isActive(i.href))?.name || 'Dashboard'}
+                                    </h1>
+                                    <p className="text-xs text-[var(--text-muted)] font-medium mt-1">
+                                        Manage your store efficiently
+                                    </p>
+                                </div>
                             </div>
 
                             <div className="flex items-center gap-4">
-                                {/* Tenant Selector */}
                                 <TenantSelector />
 
-                                {/* View Store */}
                                 <Link
                                     href="/"
-                                    className="px-5 py-2.5 gradient-primary text-white font-700 rounded-xl shadow-primary btn-hover text-sm flex items-center gap-2"
+                                    className="btn-primary text-sm py-2 px-4"
                                 >
-                                    <span>🌐</span>
-                                    View Platform
+                                    Live Store
                                 </Link>
 
-                                {/* User Menu */}
+                                <div className="h-8 w-px bg-[var(--admin-border)] opacity-50" />
+
+                                {/* User Profile */}
                                 <div className="relative">
                                     <button
                                         onClick={() => setShowUserMenu(!showUserMenu)}
-                                        className="flex items-center gap-3 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all"
+                                        className="flex items-center p-1 rounded-xl transition-all hover:bg-[var(--admin-border)]"
                                     >
-                                        <div className="text-right">
-                                            <p className="text-sm font-700 text-slate-800 leading-none">{session?.user?.name || 'User'}</p>
-                                            <p className="text-[10px] text-slate-500 font-600 uppercase mt-0.5">{session?.user?.role || 'Admin'}</p>
+                                        <div className="w-10 h-10 rounded-xl sidebar-accent flex items-center justify-center text-white font-bold text-lg shadow-md">
+                                            {session?.user?.name?.[0]}
                                         </div>
-                                        <span className={`transition-transform ${showUserMenu ? 'rotate-180' : ''}`}>▼</span>
                                     </button>
 
                                     {showUserMenu && (
-                                        <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-card-hover border border-slate-200 py-2 z-50">
-                                            <div className="px-4 py-3 border-b border-slate-100">
-                                                <p className="text-sm font-700 text-slate-800">{session?.user?.name}</p>
-                                                <p className="text-xs text-slate-500 font-500">{session?.user?.email}</p>
+                                        <div className="absolute right-0 mt-8 w-96 bg-[var(--admin-bg-surface)] rounded-[3rem] shadow-2xl border border-[var(--admin-border)] p-8 animate-in fade-in zoom-in-95 duration-700 z-50 backdrop-blur-3xl">
+                                            <div className="p-8 bg-[var(--admin-border)] rounded-[2rem] mb-8 bg-opacity-20">
+                                                <p className="text-2xl font-black text-[var(--admin-text-primary)] tracking-tight">{session?.user?.name}</p>
+                                                <p className="text-sm text-[var(--admin-text-muted)] font-700 mb-6">{session?.user?.email}</p>
+                                                <span className="px-5 py-2 bg-emerald-500 text-white rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl shadow-emerald-500/30">System Operator level 4</span>
                                             </div>
-                                            <div className="py-2">
+                                            <div className="space-y-3">
+                                                <button className="w-full px-6 py-5 text-left text-sm font-800 text-[var(--admin-text-secondary)] hover:text-[var(--admin-text-primary)] hover:bg-[var(--admin-border)] rounded-2xl transition-luxury flex items-center gap-5">
+                                                    <span>⚙️</span> Neural Configuration
+                                                </button>
                                                 <button
                                                     onClick={handleLogout}
-                                                    className="w-full px-4 py-2 text-left text-sm font-600 text-rose-600 hover:bg-rose-50 transition-colors flex items-center gap-2"
+                                                    className="w-full px-6 py-5 text-left text-sm font-800 text-rose-500 hover:bg-rose-500 hover:text-white rounded-2xl transition-luxury flex items-center gap-5"
                                                 >
-                                                    <span>🚪</span>
-                                                    Logout
+                                                    <span>🚪</span> De-Authorize Session
                                                 </button>
                                             </div>
                                         </div>
                                     )}
                                 </div>
                             </div>
-                        </div>
-                    </header>
+                        </header>
 
-                    {/* Page Content */}
-                    <main className="p-8">
-                        {children}
-                    </main>
+                        {/* Operational Matrix */}
+                        <main className="p-8 pt-8 min-h-[calc(100vh-8rem)]">
+                            {children}
+                        </main>
+                    </div>
+
+                    <ToastProvider />
                 </div>
-
-                <ToastProvider />
             </div>
-        </TenantProvider>
+        </>
     );
 }

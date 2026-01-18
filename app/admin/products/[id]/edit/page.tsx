@@ -261,14 +261,14 @@ export default function EditProductPage() {
                                     <div
                                         key={index}
                                         className={`group relative p-6 rounded-3xl border transition-all duration-500 ${index === 0
-                                                ? 'bg-gradient-to-br from-purple-50/50 to-pink-50/50 border-purple-100'
-                                                : 'bg-white border-gray-100 hover:border-purple-200'
+                                            ? 'bg-gradient-to-br from-purple-50/50 to-pink-50/50 border-purple-100'
+                                            : 'bg-white border-gray-100 hover:border-purple-200'
                                             }`}
                                     >
                                         {/* Image Preview Container */}
                                         <div className="aspect-square rounded-2xl overflow-hidden bg-white shadow-inner mb-6 relative group-hover:scale-[1.02] transition-transform duration-500">
                                             {image.url ? (
-                                                image.url.startsWith('http') ? (
+                                                (image.url.startsWith('http') || image.url.startsWith('data:')) ? (
                                                     <img
                                                         src={image.url}
                                                         alt="preview"
@@ -279,7 +279,7 @@ export default function EditProductPage() {
                                                         }}
                                                     />
                                                 ) : (
-                                                    <div className="w-full h-full flex items-center justify-center text-6xl select-none">{image.url}</div>
+                                                    <div className="w-full h-full flex items-center justify-center text-6xl select-none text-gray-300">🖼️</div>
                                                 )
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center text-gray-200 text-4xl font-black italic">EMPTY</div>

@@ -1,0 +1,516 @@
+{
+  "siteSettings": {
+    "siteName": "Healthcare Medical Supplies",
+    "logo": {
+      "text": "Equinox Healthcare",
+      "icon": "plus-circle"
+    },
+    "theme": {
+      "colors": {
+        "primary": "#0066B3",
+        "secondary": "#00A6A6",
+        "dark": "#003D6B",
+        "light": "#E8F4FC",
+        "accent": "#00B894"
+      },
+      "fonts": {
+        "heading": "Plus Jakarta Sans",
+        "body": "Inter"
+      }
+    },
+    "currency": {
+      "code": "INR",
+      "symbol": "₹"
+    }
+  },
+  "seo": {
+    "global": {
+      "defaultTitle": "Trusted Medical Disposables Manufacturer & Supplier",
+      "defaultDescription": "Consistent quality, dependable delivery, and competitive pricing for medical disposables. Serving healthcare professionals across 25+ countries."
+    }
+  },
+  "sections": [
+    {
+      "type": "top-bar",
+      "id": "top-bar-1",
+      "enabled": true,
+      "settings": {
+        "phone": "+91 98765 43210",
+        "email": "info@equinoxhealthcare.com",
+        "exportText": "Exporting to 25+ Countries",
+        "socialLinks": [
+          {
+            "platform": "linkedin",
+            "url": "#"
+          },
+          {
+            "platform": "twitter",
+            "url": "#"
+          },
+          {
+            "platform": "facebook",
+            "url": "#"
+          }
+        ]
+      }
+    },
+    {
+      "type": "healthcare-header",
+      "id": "header-1",
+      "enabled": true,
+      "settings": {
+        "logoText": "Equinox Healthcare",
+        "logoSubtext": "Pvt. Ltd.",
+        "navLinks": [
+          {
+            "label": "Home",
+            "href": "#"
+          },
+          {
+            "label": "Products",
+            "href": "#products",
+            "hasDropdown": true
+          },
+          {
+            "label": "Solutions",
+            "href": "#solutions"
+          },
+          {
+            "label": "About Us",
+            "href": "#about"
+          },
+          {
+            "label": "Quality & Compliance",
+            "href": "#quality"
+          },
+          {
+            "label": "Export",
+            "href": "#export"
+          },
+          {
+            "label": "Contact",
+            "href": "#contact"
+          }
+        ],
+        "ctaButton": {
+          "text": "Get Quote",
+          "href": "#solutions"
+        },
+        "showLogin": true
+      }
+    },
+    {
+      "type": "hero-banner",
+      "id": "hero-1",
+      "enabled": true,
+      "settings": {
+        "backgroundImage": "https://images.unsplash.com/photo-1631815588090-d4bfec5b1ccb?w=1920&h=1080&fit=crop",
+        "badge": "ISO 13485 Certified | WHO-GMP Compliant",
+        "title": "Your Trusted Partner in Healthcare Supplies",
+        "titleHighlight": "Healthcare Supplies",
+        "subtitle": "Consistent quality, dependable delivery, and competitive pricing for medical disposables. Serving healthcare professionals across 25+ countries with unwavering reliability.",
+        "primaryCta": {
+          "text": "Explore Products",
+          "href": "#products",
+          "icon": "box-open"
+        },
+        "secondaryCta": {
+          "text": "Request Bulk Quote",
+          "href": "#solutions",
+          "icon": "file-invoice"
+        },
+        "stats": [
+          {
+            "value": "15+",
+            "label": "Years Experience"
+          },
+          {
+            "value": "25+",
+            "label": "Countries Served"
+          },
+          {
+            "value": "500+",
+            "label": "Healthcare Partners"
+          },
+          {
+            "value": "50M+",
+            "label": "Units Delivered"
+          }
+        ]
+      }
+    },
+    {
+      "type": "trust-strip",
+      "id": "trust-1",
+      "enabled": true,
+      "settings": {
+        "items": [
+          {
+            "icon": "award",
+            "title": "Consistent Quality",
+            "subtitle": "Certified Standards",
+            "color": "blue"
+          },
+          {
+            "icon": "shipping-fast",
+            "title": "On-Time Delivery",
+            "subtitle": "99.5% Success Rate",
+            "color": "teal"
+          },
+          {
+            "icon": "tags",
+            "title": "Competitive Pricing",
+            "subtitle": "Best Value Guaranteed",
+            "color": "green"
+          },
+          {
+            "icon": "globe-americas",
+            "title": "Global Supply",
+            "subtitle": "Worldwide Shipping",
+            "color": "purple"
+          },
+          {
+            "icon": "heart",
+            "title": "Trusted Partner",
+            "subtitle": "500+ Institutions",
+            "color": "red"
+          }
+        ]
+      }
+    },
+    {
+      "type": "category-cards",
+      "id": "categories-1",
+      "enabled": true,
+      "settings": {
+        "title": "Medical Disposables Categories",
+        "subtitle": "Comprehensive range of high-quality medical disposables designed for healthcare professionals worldwide.",
+        "badge": "OUR PRODUCT RANGE",
+        "dataSource": "cms"
+      }
+    },
+    {
+      "type": "healthcare-products",
+      "id": "featured-products",
+      "enabled": true,
+      "settings": {
+        "title": "Best Selling Products",
+        "badge": "FEATURED PRODUCTS",
+        "layout": "grid",
+        "showFilters": true,
+        "filters": [
+          "All Products",
+          "Gloves",
+          "Masks",
+          "PPE"
+        ],
+        "dataSource": "cms",
+        "filter": "featured",
+        "limit": 8,
+        "showMOQ": true,
+        "showQuoteButton": true
+      }
+    },
+    {
+      "type": "why-choose-us",
+      "id": "about-1",
+      "enabled": true,
+      "settings": {
+        "badge": "WHY EQUINOX HEALTHCARE",
+        "title": "Your Reliable Partner in Healthcare Supplies",
+        "description": "With over 15 years of manufacturing excellence, Equinox Healthcare has established itself as a trusted name in medical disposables.",
+        "features": [
+          {
+            "icon": "shield-alt",
+            "title": "Strict Quality Control",
+            "description": "Every product undergoes rigorous testing and quality assurance to meet international healthcare standards.",
+            "color": "#0066B3"
+          },
+          {
+            "icon": "industry",
+            "title": "Scalable Manufacturing",
+            "description": "State-of-the-art facilities capable of handling orders from small clinics to large hospital networks.",
+            "color": "#00A6A6"
+          },
+          {
+            "icon": "certificate",
+            "title": "Export-Ready Standards",
+            "description": "ISO 13485, CE marked, FDA registered — meeting compliance requirements worldwide.",
+            "color": "#00B894"
+          },
+          {
+            "icon": "handshake",
+            "title": "Long-Term Partnerships",
+            "description": "We build lasting relationships with dedicated support, consistent supply, and transparent communication.",
+            "color": "#8b5cf6"
+          }
+        ],
+        "images": [
+          "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&h=500&fit=crop",
+          "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=300&fit=crop",
+          "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&h=300&fit=crop",
+          "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&h=500&fit=crop"
+        ]
+      }
+    },
+    {
+      "type": "compliance",
+      "id": "quality-1",
+      "enabled": true,
+      "settings": {
+        "badge": "QUALITY & COMPLIANCE",
+        "title": "Certified Excellence in Every Product",
+        "subtitle": "Our manufacturing processes and products meet the highest international quality standards.",
+        "certifications": [
+          {
+            "name": "ISO 13485:2016",
+            "description": "Medical Devices Quality Management",
+            "logo": "iso"
+          },
+          {
+            "name": "CE Marking",
+            "description": "European Conformity Standards",
+            "logo": "ce"
+          },
+          {
+            "name": "WHO-GMP",
+            "description": "Good Manufacturing Practice",
+            "logo": "who"
+          },
+          {
+            "name": "FDA Registered",
+            "description": "US Food & Drug Administration",
+            "logo": "fda"
+          }
+        ]
+      }
+    },
+    {
+      "type": "global-export",
+      "id": "export-1",
+      "enabled": true,
+      "settings": {
+        "badge": "GLOBAL REACH",
+        "title": "Trusted Exports Across",
+        "titleHighlight": "25+ Countries",
+        "description": "Equinox Healthcare serves healthcare institutions worldwide with seamless export logistics, proper documentation, and compliance with international regulations.",
+        "features": [
+          {
+            "icon": "file-contract",
+            "title": "Complete Documentation",
+            "description": "Certificates, test reports, and customs paperwork handled professionally."
+          },
+          {
+            "icon": "shipping-fast",
+            "title": "Reliable Logistics",
+            "description": "Partnered with leading freight forwarders for timely global delivery."
+          },
+          {
+            "icon": "globe",
+            "title": "Regulatory Compliance",
+            "description": "Products meet importing country's healthcare regulations."
+          },
+          {
+            "icon": "users",
+            "title": "Distributor Network",
+            "description": "Become our distribution partner in your region."
+          }
+        ],
+        "countries": [
+          "UAE",
+          "Saudi Arabia",
+          "Kenya",
+          "Nigeria",
+          "Germany",
+          "UK",
+          "Malaysia"
+        ],
+        "ctaButton": {
+          "text": "Become a Distributor",
+          "icon": "handshake"
+        }
+      }
+    },
+    {
+      "type": "quote-form",
+      "id": "solutions-1",
+      "enabled": true,
+      "settings": {
+        "badge": "REQUEST A QUOTE",
+        "title": "Get Custom Pricing for Bulk Orders",
+        "subtitle": "Fill out the form and our sales team will get back to you within 24 hours with competitive pricing.",
+        "productCategories": [
+          "Medical Gloves",
+          "Face Masks",
+          "Caps & Head Covers",
+          "Shoe Covers",
+          "Disposable Wear",
+          "Medical Waste Bags",
+          "Multiple Products"
+        ],
+        "benefits": [
+          {
+            "title": "Competitive B2B Pricing",
+            "description": "Volume-based discounts and flexible payment terms for regular buyers."
+          },
+          {
+            "title": "Dedicated Account Manager",
+            "description": "Personal support for order management and queries."
+          },
+          {
+            "title": "Custom Branding Available",
+            "description": "Private labeling and OEM services for qualified partners."
+          },
+          {
+            "title": "Sample Orders Welcome",
+            "description": "Evaluate quality before committing to bulk orders."
+          }
+        ],
+        "phone": "+91 98765 43210"
+      }
+    },
+    {
+      "type": "testimonials",
+      "id": "testimonials-1",
+      "enabled": true,
+      "settings": {
+        "badge": "TESTIMONIALS",
+        "title": "Trusted by Healthcare Leaders",
+        "items": [
+          {
+            "rating": 5,
+            "content": "Equinox Healthcare has been our primary supplier for medical disposables for over 5 years. Their consistency in quality and on-time delivery is remarkable.",
+            "author": "Ahmed Hassan",
+            "role": "Procurement Director, Dubai Medical Center",
+            "initials": "AH",
+            "color": "#0066B3"
+          },
+          {
+            "rating": 5,
+            "content": "The quality of their nitrile gloves and masks meets all European standards. Excellent documentation and support for import compliance.",
+            "author": "Dr. Sarah Mueller",
+            "role": "Hospital Administrator, Berlin Healthcare Group",
+            "initials": "SM",
+            "color": "#00A6A6"
+          },
+          {
+            "rating": 4.5,
+            "content": "As a distributor in East Africa, we appreciate their understanding of export requirements and flexible MOQ arrangements for emerging markets.",
+            "author": "James Okonkwo",
+            "role": "CEO, MedSupply Kenya Ltd.",
+            "initials": "JO",
+            "color": "#00B894"
+          }
+        ]
+      }
+    },
+    {
+      "type": "healthcare-footer",
+      "id": "footer-1",
+      "enabled": true,
+      "settings": {
+        "logoText": "Equinox Healthcare",
+        "logoSubtext": "Pvt. Ltd.",
+        "description": "A trusted manufacturer and exporter of premium medical disposables. Serving healthcare institutions worldwide with consistent quality and reliable supply.",
+        "columns": [
+          {
+            "title": "Quick Links",
+            "links": [
+              {
+                "label": "About Us",
+                "url": "#about"
+              },
+              {
+                "label": "Our Products",
+                "url": "#products"
+              },
+              {
+                "label": "Quality Assurance",
+                "url": "#quality"
+              },
+              {
+                "label": "Export & Distribution",
+                "url": "#export"
+              },
+              {
+                "label": "Careers",
+                "url": "#"
+              }
+            ]
+          },
+          {
+            "title": "Products",
+            "links": [
+              {
+                "label": "Medical Gloves",
+                "url": "#"
+              },
+              {
+                "label": "Face Masks",
+                "url": "#"
+              },
+              {
+                "label": "Caps & Head Covers",
+                "url": "#"
+              },
+              {
+                "label": "Shoe Covers",
+                "url": "#"
+              },
+              {
+                "label": "Disposable Wear",
+                "url": "#"
+              }
+            ]
+          }
+        ],
+        "contact": {
+          "address": "123 Industrial Area, Phase II\nNew Delhi, India - 110001",
+          "phone": "+91 98765 43210",
+          "email": "info@equinoxhealthcare.com",
+          "hours": "Mon - Sat: 9:00 AM - 6:00 PM"
+        },
+        "socialLinks": [
+          {
+            "platform": "linkedin",
+            "url": "#"
+          },
+          {
+            "platform": "twitter",
+            "url": "#"
+          },
+          {
+            "platform": "facebook",
+            "url": "#"
+          },
+          {
+            "platform": "youtube",
+            "url": "#"
+          }
+        ],
+        "certifications": [
+          "ISO 13485",
+          "CE Marked",
+          "WHO-GMP",
+          "FDA Registered",
+          "ASTM Standards"
+        ],
+        "copyright": "© 2024 Equinox Healthcare Pvt. Ltd. All rights reserved.",
+        "bottomLinks": [
+          {
+            "label": "Privacy Policy",
+            "url": "#"
+          },
+          {
+            "label": "Terms of Service",
+            "url": "#"
+          },
+          {
+            "label": "Cookie Policy",
+            "url": "#"
+          }
+        ]
+      }
+    }
+  ]
+}
