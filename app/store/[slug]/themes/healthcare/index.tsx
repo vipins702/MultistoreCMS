@@ -230,6 +230,12 @@ export function HealthcareHeader({ config, tenant, slug }: { config: any; tenant
 // HERO BANNER
 // =========================================
 export function HealthcareHero({ config }: { config: any }) {
+    // Calculate overlay opacity - default is 0.6 (60%), can be adjusted 0-1
+    const overlayOpacity = config?.overlayOpacity ?? 0.6;
+    const opacityHigh = overlayOpacity;
+    const opacityMid = overlayOpacity * 0.85;
+    const opacityLow = overlayOpacity * 0.7;
+
     return (
         <section className="relative min-h-[90vh] flex items-center">
             <div className="absolute inset-0">
@@ -240,7 +246,7 @@ export function HealthcareHero({ config }: { config: any }) {
                 />
                 <div
                     className="absolute inset-0"
-                    style={{ background: `linear-gradient(135deg, rgba(0, 61, 107, 0.85) 0%, rgba(0, 102, 179, 0.75) 50%, rgba(0, 166, 166, 0.65) 100%)` }}
+                    style={{ background: `linear-gradient(135deg, rgba(0, 61, 107, ${opacityHigh}) 0%, rgba(0, 102, 179, ${opacityMid}) 50%, rgba(0, 166, 166, ${opacityLow}) 100%)` }}
                 ></div>
             </div>
             <div className="relative max-w-7xl mx-auto px-4 py-20 lg:py-32">
@@ -419,8 +425,8 @@ export function HealthcareProductGrid({ config, products, slug }: { config: any;
                                     key={filter}
                                     onClick={() => setActiveFilter(filter)}
                                     className={`px-5 py-2 rounded-full font-medium text-sm transition ${activeFilter === filter
-                                            ? "bg-[#0066B3] text-white"
-                                            : "bg-gray-100 text-gray-600 hover:bg-blue-50"
+                                        ? "bg-[#0066B3] text-white"
+                                        : "bg-gray-100 text-gray-600 hover:bg-blue-50"
                                         }`}
                                 >
                                     {filter}

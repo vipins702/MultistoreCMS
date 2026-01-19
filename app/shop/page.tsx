@@ -171,7 +171,7 @@ export default async function ShopPage() {
                                             <div className="relative aspect-[3/4] bg-white rounded-[3.5rem] overflow-hidden shadow-sm group-hover:shadow-[0_32px_64px_-16px_rgba(0,0,0,0.12)] transition-all duration-700 p-4 border border-gray-100 flex items-center justify-center">
                                                 <div className="w-full h-full relative rounded-[2.8rem] overflow-hidden bg-gray-50/50 flex items-center justify-center">
                                                     {primaryImage?.url ? (
-                                                        primaryImage.url.startsWith('http') ? (
+                                                        primaryImage.url.startsWith('http') || primaryImage.url.startsWith('/') ? (
                                                             <img
                                                                 src={primaryImage.url}
                                                                 alt={product.name}

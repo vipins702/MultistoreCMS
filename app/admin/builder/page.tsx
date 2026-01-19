@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTenant } from "@/contexts/TenantContext";
 import ThemeRenderer from "@/app/store/[slug]/ThemeRenderer";
 import { showToast } from "@/components/ToastProvider";
@@ -41,6 +41,10 @@ function BuilderContent() {
     }, [selectedTenantId]);
 
     const loadConfig = async () => {
+        // Default values
+        const defaultColors = { primary: "#000000", secondary: "#ffffff", accent: "#f5f5f5", text: "#000000" };
+        const defaultFonts = { heading: "Jost", body: "Poppins" };
+
         try {
             setLoading(true);
 
@@ -59,8 +63,8 @@ function BuilderContent() {
                         const brandConfig = themeRes.ok ? (await themeRes.json()).config : {};
 
                         setConfig({
-                            colors: brandConfig?.colors || config.colors,
-                            fonts: brandConfig?.fonts || config.fonts,
+                            colors: { ...defaultColors, ...(brandConfig?.colors || {}) },
+                            fonts: { ...defaultFonts, ...(brandConfig?.fonts || {}) },
                             sections: pageSections
                         });
                     }
@@ -77,22 +81,37 @@ function BuilderContent() {
                             const themeData = await themeRes.json();
                             if (themeData.config) {
                                 setConfig({
-                                    ...themeData.config,
+                                    colors: { ...defaultColors, ...(themeData.config.colors || {}) },
+                                    fonts: { ...defaultFonts, ...(themeData.config.fonts || {}) },
                                     sections: themeData.config.sections || []
                                 });
                             } else {
                                 const baseConfig = JSON.parse(active.configJson || '{}');
                                 setConfig({
-                                    ...baseConfig,
+                                    colors: { ...defaultColors, ...(baseConfig.colors || {}) },
+                                    fonts: { ...defaultFonts, ...(baseConfig.fonts || {}) },
                                     sections: baseConfig.sections || []
                                 });
                             }
                         }
+                    } else {
+                        // No active theme, use defaults
+                        setConfig({
+                            colors: defaultColors,
+                            fonts: defaultFonts,
+                            sections: []
+                        });
                     }
                 }
             }
         } catch (err) {
             console.error("Failed to load builder config:", err);
+            // On error, ensure we have valid config
+            setConfig({
+                colors: defaultColors,
+                fonts: defaultFonts,
+                sections: []
+            });
         } finally {
             setLoading(false);
         }
@@ -246,11 +265,11 @@ function BuilderContent() {
                                                     <button onClick={(e) => { e.stopPropagation(); moveSection(idx, 'down'); }} className="text-[10px] hover:text-indigo-600">▼</button>
                                                 </div>
                                                 <span className="text-xl grayscale group-hover:grayscale-0 transition-all">
-                                                    {section.type === 'hero' ? '🎬' : section.type === 'header' ? '🔝' : section.type === 'footer' ? '🔚' : section.type === 'products' ? '📦' : '🧩'}
+                                                    {section.type === 'hero' ? '🎬' : section.type === 'hero-banner' ? '🏥' : section.type === 'header' ? '🔝' : section.type === 'healthcare-header' ? '🏥' : section.type === 'footer' ? '🔚' : section.type === 'products' ? '📦' : section.type === 'healthcare-products' ? '💊' : section.type === 'testimonials' ? '⭐' : section.type === 'quote-form' ? '📝' : '🧩'}
                                                 </span>
                                                 <div>
-                                                    <p className="font-800 text-slate-800 text-sm tracking-tight">{section.type.charAt(0).toUpperCase() + section.type.slice(1)}</p>
-                                                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{section.settings?.title || section.settings?.text || 'System Section'}</p>
+                                                    <p className="font-800 text-slate-800 text-sm tracking-tight">{section.type.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
+                                                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{section.settings?.title || section.settings?.logoText || section.settings?.text || 'Section'}</p>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-4">
@@ -272,35 +291,200 @@ function BuilderContent() {
                                         {/* Section Editor Controls */}
                                         {selectedSectionIdx === idx && (
                                             <div className="p-6 bg-slate-50 rounded-2xl border-2 border-indigo-100 animate-in fade-in slide-in-from-top-4 duration-300 space-y-6">
+                                                {/* LUXE Theme - Hero Slider */}
                                                 {section.type === 'hero' && (
                                                     <>
                                                         <EditorInput label="Hero Title" value={section.settings.slides?.[0]?.title} onChange={(v: string) => {
-                                                            const slides = [...section.settings.slides];
+                                                            const slides = [...(section.settings.slides || [{ title: '', subtitle: '', image: '' }])];
                                                             slides[0].title = v;
                                                             updateSection(idx, { slides });
                                                         }} />
                                                         <EditorInput label="Hero Subtitle" value={section.settings.slides?.[0]?.subtitle} onChange={(v: string) => {
-                                                            const slides = [...section.settings.slides];
+                                                            const slides = [...(section.settings.slides || [{ title: '', subtitle: '', image: '' }])];
                                                             slides[0].subtitle = v;
                                                             updateSection(idx, { slides });
                                                         }} />
-                                                        <EditorInput label="Image URL" value={section.settings.slides?.[0]?.image} onChange={(v: string) => {
-                                                            const slides = [...section.settings.slides];
-                                                            slides[0].image = v;
-                                                            updateSection(idx, { slides });
-                                                        }} />
+                                                        <ImageUploader
+                                                            label="Hero Image"
+                                                            value={section.settings.slides?.[0]?.image}
+                                                            tenantId={selectedTenantId}
+                                                            category="hero"
+                                                            onChange={(v: string) => {
+                                                                const slides = [...(section.settings.slides || [{ title: '', subtitle: '', image: '' }])];
+                                                                slides[0].image = v;
+                                                                updateSection(idx, { slides });
+                                                            }}
+                                                        />
                                                     </>
                                                 )}
+
+                                                {/* Healthcare Theme - Hero Banner */}
+                                                {section.type === 'hero-banner' && (
+                                                    <>
+                                                        <EditorInput label="Badge Text" value={section.settings.badge} onChange={(v: string) => updateSection(idx, { badge: v })} />
+                                                        <EditorInput label="Title" value={section.settings.title} onChange={(v: string) => updateSection(idx, { title: v })} />
+                                                        <EditorInput label="Title Highlight (colored text)" value={section.settings.titleHighlight} onChange={(v: string) => updateSection(idx, { titleHighlight: v })} />
+                                                        <EditorTextarea label="Subtitle/Description" value={section.settings.subtitle} onChange={(v: string) => updateSection(idx, { subtitle: v })} />
+                                                        <ImageUploader
+                                                            label="Background Image"
+                                                            value={section.settings.backgroundImage}
+                                                            tenantId={selectedTenantId}
+                                                            category="hero"
+                                                            onChange={(v: string) => updateSection(idx, { backgroundImage: v })}
+                                                        />
+                                                        {/* Overlay Opacity Control */}
+                                                        <div>
+                                                            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">
+                                                                Overlay Opacity: {Math.round((section.settings.overlayOpacity ?? 0.6) * 100)}%
+                                                            </label>
+                                                            <input
+                                                                type="range"
+                                                                min="0"
+                                                                max="100"
+                                                                value={(section.settings.overlayOpacity ?? 0.6) * 100}
+                                                                onChange={(e) => updateSection(idx, { overlayOpacity: parseInt(e.target.value) / 100 })}
+                                                                className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                                                            />
+                                                            <div className="flex justify-between text-[8px] text-slate-400 mt-1">
+                                                                <span>0% (Image visible)</span>
+                                                                <span>100% (Image hidden)</span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="grid grid-cols-2 gap-4">
+                                                            <EditorInput label="Primary CTA Text" value={section.settings.primaryCta?.text} onChange={(v: string) => updateSection(idx, { primaryCta: { ...section.settings.primaryCta, text: v } })} />
+                                                            <EditorInput label="Secondary CTA Text" value={section.settings.secondaryCta?.text} onChange={(v: string) => updateSection(idx, { secondaryCta: { ...section.settings.secondaryCta, text: v } })} />
+                                                        </div>
+                                                    </>
+                                                )}
+
+                                                {/* LUXE Header */}
                                                 {section.type === 'header' && (
                                                     <EditorInput label="Logo Text" value={section.settings.logoText} onChange={(v: string) => updateSection(idx, { logoText: v })} />
                                                 )}
+
+                                                {/* Healthcare Header */}
+                                                {section.type === 'healthcare-header' && (
+                                                    <>
+                                                        <ImageUploader
+                                                            label="Logo Image (Optional)"
+                                                            value={section.settings.logoImage}
+                                                            tenantId={selectedTenantId}
+                                                            category="logos"
+                                                            onChange={(v: string) => updateSection(idx, { logoImage: v })}
+                                                        />
+                                                        <EditorInput label="Logo Text" value={section.settings.logoText} onChange={(v: string) => updateSection(idx, { logoText: v })} />
+                                                        <EditorInput label="Logo Subtext" value={section.settings.logoSubtext} onChange={(v: string) => updateSection(idx, { logoSubtext: v })} />
+                                                        <EditorInput label="CTA Button Text" value={section.settings.ctaButton?.text} onChange={(v: string) => updateSection(idx, { ctaButton: { ...section.settings.ctaButton, text: v } })} />
+                                                    </>
+                                                )}
+
+                                                {/* Announcement Bar */}
                                                 {section.type === 'announcement' && (
                                                     <EditorInput label="Message" value={section.settings.text} onChange={(v: string) => updateSection(idx, { text: v })} />
                                                 )}
+
+                                                {/* Top Info Bar */}
+                                                {section.type === 'top-bar' && (
+                                                    <>
+                                                        <EditorInput label="Phone" value={section.settings.phone} onChange={(v: string) => updateSection(idx, { phone: v })} />
+                                                        <EditorInput label="Email" value={section.settings.email} onChange={(v: string) => updateSection(idx, { email: v })} />
+                                                        <EditorInput label="Export Text" value={section.settings.exportText} onChange={(v: string) => updateSection(idx, { exportText: v })} />
+                                                    </>
+                                                )}
+
+                                                {/* Banner */}
                                                 {section.type === 'banner' && (
                                                     <>
                                                         <EditorInput label="Banner Title" value={section.settings.title} onChange={(v: string) => updateSection(idx, { title: v })} />
                                                         <EditorInput label="Banner Highlight" value={section.settings.badge} onChange={(v: string) => updateSection(idx, { badge: v })} />
+                                                        <ImageUploader
+                                                            label="Banner Image"
+                                                            value={section.settings.image}
+                                                            tenantId={selectedTenantId}
+                                                            category="banners"
+                                                            onChange={(v: string) => updateSection(idx, { image: v })}
+                                                        />
+                                                    </>
+                                                )}
+
+                                                {/* Products Grid */}
+                                                {(section.type === 'products' || section.type === 'healthcare-products') && (
+                                                    <>
+                                                        <EditorInput label="Section Title" value={section.settings.title} onChange={(v: string) => updateSection(idx, { title: v })} />
+                                                        <EditorInput label="Badge Text" value={section.settings.badge} onChange={(v: string) => updateSection(idx, { badge: v })} />
+                                                        <EditorInput label="Product Limit" value={section.settings.limit?.toString()} onChange={(v: string) => updateSection(idx, { limit: parseInt(v) || 8 })} />
+                                                    </>
+                                                )}
+
+                                                {/* Category Cards */}
+                                                {section.type === 'category-cards' && (
+                                                    <>
+                                                        <EditorInput label="Section Title" value={section.settings.title} onChange={(v: string) => updateSection(idx, { title: v })} />
+                                                        <EditorInput label="Badge Text" value={section.settings.badge} onChange={(v: string) => updateSection(idx, { badge: v })} />
+                                                        <EditorTextarea label="Subtitle" value={section.settings.subtitle} onChange={(v: string) => updateSection(idx, { subtitle: v })} />
+                                                    </>
+                                                )}
+
+                                                {/* Why Choose Us */}
+                                                {section.type === 'why-choose-us' && (
+                                                    <>
+                                                        <EditorInput label="Badge Text" value={section.settings.badge} onChange={(v: string) => updateSection(idx, { badge: v })} />
+                                                        <EditorInput label="Section Title" value={section.settings.title} onChange={(v: string) => updateSection(idx, { title: v })} />
+                                                        <EditorTextarea label="Description" value={section.settings.description} onChange={(v: string) => updateSection(idx, { description: v })} />
+                                                        <div className="space-y-3">
+                                                            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest">Section Images</label>
+                                                            <div className="grid grid-cols-2 gap-3">
+                                                                {[0, 1, 2, 3].map((imgIdx) => (
+                                                                    <ImageUploader
+                                                                        key={imgIdx}
+                                                                        label={`Image ${imgIdx + 1}`}
+                                                                        value={section.settings.images?.[imgIdx]}
+                                                                        tenantId={selectedTenantId}
+                                                                        category="sections"
+                                                                        onChange={(v: string) => {
+                                                                            const images = [...(section.settings.images || [])];
+                                                                            images[imgIdx] = v;
+                                                                            updateSection(idx, { images });
+                                                                        }}
+                                                                    />
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    </>
+                                                )}
+
+                                                {/* Quote Form */}
+                                                {section.type === 'quote-form' && (
+                                                    <>
+                                                        <EditorInput label="Badge Text" value={section.settings.badge} onChange={(v: string) => updateSection(idx, { badge: v })} />
+                                                        <EditorInput label="Form Title" value={section.settings.title} onChange={(v: string) => updateSection(idx, { title: v })} />
+                                                        <EditorTextarea label="Subtitle" value={section.settings.subtitle} onChange={(v: string) => updateSection(idx, { subtitle: v })} />
+                                                        <EditorInput label="Phone Number" value={section.settings.phone} onChange={(v: string) => updateSection(idx, { phone: v })} />
+                                                    </>
+                                                )}
+
+                                                {/* Testimonials */}
+                                                {section.type === 'testimonials' && (
+                                                    <>
+                                                        <EditorInput label="Badge Text" value={section.settings.badge} onChange={(v: string) => updateSection(idx, { badge: v })} />
+                                                        <EditorInput label="Section Title" value={section.settings.title} onChange={(v: string) => updateSection(idx, { title: v })} />
+                                                    </>
+                                                )}
+
+                                                {/* Footer */}
+                                                {(section.type === 'footer' || section.type === 'healthcare-footer') && (
+                                                    <>
+                                                        <ImageUploader
+                                                            label="Footer Logo"
+                                                            value={section.settings.logoImage}
+                                                            tenantId={selectedTenantId}
+                                                            category="logos"
+                                                            onChange={(v: string) => updateSection(idx, { logoImage: v })}
+                                                        />
+                                                        <EditorInput label="Logo Text" value={section.settings.logoText} onChange={(v: string) => updateSection(idx, { logoText: v })} />
+                                                        <EditorInput label="Logo Subtext" value={section.settings.logoSubtext} onChange={(v: string) => updateSection(idx, { logoSubtext: v })} />
+                                                        <EditorTextarea label="Description" value={section.settings.description} onChange={(v: string) => updateSection(idx, { description: v })} />
+                                                        <EditorInput label="Copyright Text" value={section.settings.copyright} onChange={(v: string) => updateSection(idx, { copyright: v })} />
                                                     </>
                                                 )}
                                             </div>
@@ -316,18 +500,18 @@ function BuilderContent() {
                             <div className="p-6 bg-white rounded-2xl border border-slate-100 shadow-sm space-y-6">
                                 <h3 className="text-xs font-900 text-slate-800 uppercase tracking-widest border-l-4 border-indigo-500 pl-4 mb-6">Color DNA</h3>
                                 <div className="grid grid-cols-2 gap-4">
-                                    <ColorPicker label="Primary" value={config.colors.primary} onChange={(v: string) => setConfig({ ...config, colors: { ...config.colors, primary: v } })} />
-                                    <ColorPicker label="Secondary" value={config.colors.secondary} onChange={(v: string) => setConfig({ ...config, colors: { ...config.colors, secondary: v } })} />
-                                    <ColorPicker label="Accent" value={config.colors.accent} onChange={(v: string) => setConfig({ ...config, colors: { ...config.colors, accent: v } })} />
-                                    <ColorPicker label="Text" value={config.colors.text} onChange={(v: string) => setConfig({ ...config, colors: { ...config.colors, text: v } })} />
+                                    <ColorPicker label="Primary" value={config?.colors?.primary || "#000000"} onChange={(v: string) => setConfig({ ...config, colors: { ...(config?.colors || {}), primary: v } })} />
+                                    <ColorPicker label="Secondary" value={config?.colors?.secondary || "#ffffff"} onChange={(v: string) => setConfig({ ...config, colors: { ...(config?.colors || {}), secondary: v } })} />
+                                    <ColorPicker label="Accent" value={config?.colors?.accent || "#f5f5f5"} onChange={(v: string) => setConfig({ ...config, colors: { ...(config?.colors || {}), accent: v } })} />
+                                    <ColorPicker label="Text" value={config?.colors?.text || "#000000"} onChange={(v: string) => setConfig({ ...config, colors: { ...(config?.colors || {}), text: v } })} />
                                 </div>
                             </div>
 
                             <div className="p-6 bg-white rounded-2xl border border-slate-100 shadow-sm space-y-6">
                                 <h3 className="text-xs font-900 text-slate-800 uppercase tracking-widest border-l-4 border-emerald-500 pl-4 mb-6">Typography</h3>
                                 <div className="space-y-4">
-                                    <FontSelector label="Heading Font" value={config.fonts.heading} onChange={(v: string) => setConfig({ ...config, fonts: { ...config.fonts, heading: v } })} />
-                                    <FontSelector label="Body Font" value={config.fonts.body} onChange={(v: string) => setConfig({ ...config, fonts: { ...config.fonts, body: v } })} />
+                                    <FontSelector label="Heading Font" value={config?.fonts?.heading || "Jost"} onChange={(v: string) => setConfig({ ...config, fonts: { ...(config?.fonts || {}), heading: v } })} />
+                                    <FontSelector label="Body Font" value={config?.fonts?.body || "Poppins"} onChange={(v: string) => setConfig({ ...config, fonts: { ...(config?.fonts || {}), body: v } })} />
                                 </div>
                             </div>
                         </div>
@@ -394,6 +578,20 @@ function EditorInput({ label, value, onChange }: any) {
     );
 }
 
+function EditorTextarea({ label, value, onChange }: any) {
+    return (
+        <div>
+            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">{label}</label>
+            <textarea
+                rows={3}
+                value={value || ""}
+                onChange={(e) => onChange(e.target.value)}
+                className="w-full px-4 py-3 bg-white border-2 border-slate-100 rounded-xl font-800 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none transition-all resize-none"
+            />
+        </div>
+    );
+}
+
 function ColorPicker({ label, value, onChange }: any) {
     return (
         <div className="flex flex-col gap-2">
@@ -423,6 +621,165 @@ function FontSelector({ label, value, onChange }: any) {
             >
                 {fonts.map(f => <option key={f} value={f}>{f}</option>)}
             </select>
+        </div>
+    );
+}
+
+function ImageUploader({ label, value, onChange, tenantId, category = "theme" }: any) {
+    const [uploading, setUploading] = useState(false);
+    const [dragOver, setDragOver] = useState(false);
+    const [inputMode, setInputMode] = useState<'url' | 'upload'>('url');
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Recommended sizes based on category
+    const sizeHints: { [key: string]: string } = {
+        hero: "1920×1080px (16:9)",
+        logos: "400×100px or 200×200px",
+        banners: "1200×400px (3:1)",
+        products: "800×800px (1:1 square)",
+        sections: "600×400px (3:2)",
+        categories: "600×400px (3:2)",
+        theme: "Varies by section"
+    };
+
+    const recommendedSize = sizeHints[category] || sizeHints.theme;
+
+    const handleFileUpload = async (file: File) => {
+        if (!file) return;
+
+        try {
+            setUploading(true);
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("tenantId", tenantId || "global");
+            formData.append("category", category);
+
+            const res = await fetch("/api/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                onChange(data.url);
+            } else {
+                const err = await res.json();
+                alert(err.error || "Upload failed");
+            }
+        } catch (err) {
+            console.error("Upload error:", err);
+            alert("Failed to upload image");
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        setDragOver(false);
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith("image/")) {
+            handleFileUpload(file);
+        }
+    };
+
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+        setDragOver(true);
+    };
+
+    const handleDragLeave = () => setDragOver(false);
+
+    return (
+        <div className="space-y-3">
+            <div className="flex items-center justify-between">
+                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest">{label}</label>
+                <div className="flex gap-1 bg-slate-100 rounded-lg p-0.5">
+                    <button
+                        type="button"
+                        onClick={() => setInputMode('url')}
+                        className={`px-3 py-1 rounded text-[8px] font-bold uppercase tracking-wider transition-all ${inputMode === 'url' ? 'bg-white text-slate-700 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                    >
+                        🔗 URL
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setInputMode('upload')}
+                        className={`px-3 py-1 rounded text-[8px] font-bold uppercase tracking-wider transition-all ${inputMode === 'upload' ? 'bg-white text-slate-700 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                    >
+                        📤 Upload
+                    </button>
+                </div>
+            </div>
+
+            {inputMode === 'url' ? (
+                <input
+                    type="text"
+                    value={value || ""}
+                    onChange={(e) => onChange(e.target.value)}
+                    placeholder="https://example.com/image.jpg"
+                    className="w-full px-4 py-3 bg-white border-2 border-slate-100 rounded-xl font-800 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none transition-all"
+                />
+            ) : (
+                <div
+                    onDrop={handleDrop}
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${dragOver ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50'
+                        } ${uploading ? 'pointer-events-none opacity-60' : ''}`}
+                >
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) handleFileUpload(file);
+                        }}
+                    />
+                    {uploading ? (
+                        <div className="flex flex-col items-center gap-2">
+                            <div className="w-8 h-8 border-2 border-slate-200 border-t-indigo-500 rounded-full animate-spin" />
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Uploading...</span>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center gap-2">
+                            <span className="text-2xl">📷</span>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                Drop image or click to browse
+                            </span>
+                            <span className="text-[9px] text-slate-300">JPG, PNG, WebP, GIF (max 5MB)</span>
+                            <span className="text-[9px] font-semibold text-indigo-400 bg-indigo-50 px-2 py-0.5 rounded-full">
+                                📐 Best size: {recommendedSize}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Image Preview */}
+            {value && (
+                <div className="relative group">
+                    <img
+                        src={value}
+                        alt="Preview"
+                        className="w-full h-24 object-cover rounded-xl border border-slate-100"
+                        onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => onChange('')}
+                        className="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
+                    >
+                        ✕
+                    </button>
+                    <p className="text-[9px] text-slate-400 mt-1 truncate font-mono">{value}</p>
+                </div>
+            )}
         </div>
     );
 }

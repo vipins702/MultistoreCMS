@@ -42,3 +42,40 @@ export async function GET(request: NextRequest) {
         );
     }
 }
+
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json();
+        const { name, slug, description, configJson, category, thumbnail, isPremium } = body;
+
+        if (!name || !slug || !configJson) {
+            return NextResponse.json({ error: "Name, slug and configJson are required" }, { status: 400 });
+        }
+
+        const newTheme = await prisma.theme.create({
+            data: {
+                name,
+                slug,
+                description,
+                configJson,
+                category,
+                thumbnail,
+                isPremium: !!isPremium,
+                version: "1.0.0",
+                isActive: true
+            }
+        });
+
+        return NextResponse.json({
+            success: true,
+            theme: newTheme
+        });
+
+    } catch (error: any) {
+        console.error("Error creating theme:", error);
+        return NextResponse.json(
+            { error: error.message || "Failed to create theme" },
+            { status: 500 }
+        );
+    }
+}

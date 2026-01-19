@@ -104,7 +104,7 @@ export default function CartPage() {
                             <div key={item.id} className="bg-white border border-gray-200 p-6 flex gap-6 hover:shadow-md transition-shadow">
                                 {/* Product Image */}
                                 <div className="w-32 h-32 bg-gray-50 flex items-center justify-center overflow-hidden flex-shrink-0">
-                                    {item.image.startsWith('http') ? (
+                                    {item.image.startsWith('http') || item.image.startsWith('/') ? (
                                         <img
                                             src={item.image}
                                             alt={item.name}

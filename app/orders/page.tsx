@@ -143,7 +143,7 @@ export default function MyOrdersPage() {
                                         <div className="flex items-center gap-4">
                                             {order.items.slice(0, 4).map((item: any, idx: number) => (
                                                 <div key={idx} className="w-20 h-20 bg-gray-50 border border-gray-100 rounded-2xl flex items-center justify-center overflow-hidden transition-all group-hover:scale-105" style={{ transitionDelay: `${idx * 100}ms` }}>
-                                                    {item.image && item.image.startsWith('http') ? (
+                                                    {item.image && (item.image.startsWith('http') || item.image.startsWith('/')) ? (
                                                         <img src={item.image} className="w-full h-full object-cover" />
                                                     ) : (
                                                         <div className="text-4xl select-none">{item.image || "📦"}</div>

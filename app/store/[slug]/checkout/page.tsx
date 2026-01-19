@@ -315,7 +315,7 @@ export default function CheckoutPage() {
                                 {items.map((item) => (
                                     <div key={item.id} className="flex gap-4">
                                         <div className="w-16 h-16 bg-white border border-gray-200 flex items-center justify-center flex-shrink-0">
-                                            {item.image.startsWith('http') ? (
+                                            {item.image.startsWith('http') || item.image.startsWith('/') ? (
                                                 <img src={item.image} className="w-full h-full object-cover" alt={item.name} />
                                             ) : (
                                                 <div className="text-2xl">{item.image}</div>

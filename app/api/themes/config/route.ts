@@ -99,21 +99,57 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: "Tenant ID required" }, { status: 400 });
         }
 
+        // First, try to get custom config from TenantTheme
         const tenantTheme = await prisma.tenantTheme.findFirst({
             where: { tenantId, isActive: true },
-            select: { customConfig: true }
+            include: { theme: true }
         });
 
-        if (!tenantTheme || !tenantTheme.customConfig) {
-            return NextResponse.json({ config: null });
+        if (tenantTheme) {
+            // If there's a custom config, merge it with base theme config
+            if (tenantTheme.customConfig) {
+                const customConfig = JSON.parse(tenantTheme.customConfig);
+                return NextResponse.json({
+                    success: true,
+                    config: customConfig
+                });
+            }
+
+            // No custom config, return base theme config
+            if (tenantTheme.theme?.configJson) {
+                const baseConfig = JSON.parse(tenantTheme.theme.configJson);
+                return NextResponse.json({
+                    success: true,
+                    config: baseConfig
+                });
+            }
         }
 
-        return NextResponse.json({
-            success: true,
-            config: JSON.parse(tenantTheme.customConfig)
+        // Fallback: check tenant.activeThemeId directly
+        const tenant = await prisma.tenant.findUnique({
+            where: { id: tenantId },
+            select: { activeThemeId: true }
         });
 
+        if (tenant?.activeThemeId) {
+            const theme = await prisma.theme.findUnique({
+                where: { id: tenant.activeThemeId }
+            });
+
+            if (theme?.configJson) {
+                const baseConfig = JSON.parse(theme.configJson);
+                return NextResponse.json({
+                    success: true,
+                    config: baseConfig
+                });
+            }
+        }
+
+        // No theme found at all
+        return NextResponse.json({ config: null });
+
     } catch (error: any) {
+        console.error("Theme config GET error:", error);
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
 }
