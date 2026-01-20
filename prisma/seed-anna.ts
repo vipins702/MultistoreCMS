@@ -293,6 +293,7 @@ async function main() {
         await prisma.product.create({
             data: {
                 name: prod.name,
+                slug: prod.name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''),
                 description: prod.description,
                 price: prod.price,
                 comparePrice: prod.comparePrice || null,

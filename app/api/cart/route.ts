@@ -5,17 +5,17 @@ import prisma from "@/lib/prisma";
 export async function GET(request: NextRequest) {
     try {
         const searchParams = request.nextUrl.searchParams;
-        const userId = searchParams.get("userId");
+        const customerId = searchParams.get("userId") || searchParams.get("customerId");
 
-        if (!userId) {
+        if (!customerId) {
             return NextResponse.json(
-                { error: "userId is required" },
+                { error: "customerId is required" },
                 { status: 400 }
             );
         }
 
         const cartItems = await prisma.cartItem.findMany({
-            where: { userId },
+            where: { customerId },
             include: {
                 product: {
                     include: {
@@ -57,11 +57,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { userId, productId, quantity = 1 } = body;
+        const { userId, customerId, productId, quantity = 1 } = body;
+        const effectiveCustomerId = customerId || userId;
 
-        if (!userId || !productId) {
+        if (!effectiveCustomerId || !productId) {
             return NextResponse.json(
-                { error: "userId and productId are required" },
+                { error: "customerId and productId are required" },
                 { status: 400 }
             );
         }
@@ -69,8 +70,8 @@ export async function POST(request: NextRequest) {
         // Check if item already exists in cart
         const existingItem = await prisma.cartItem.findUnique({
             where: {
-                userId_productId: {
-                    userId,
+                customerId_productId: {
+                    customerId: effectiveCustomerId,
                     productId,
                 },
             },
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
             // Create new cart item
             cartItem = await prisma.cartItem.create({
                 data: {
-                    userId,
+                    customerId: effectiveCustomerId,
                     productId,
                     quantity,
                 },

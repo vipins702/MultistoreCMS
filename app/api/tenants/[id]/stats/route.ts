@@ -12,7 +12,7 @@ export async function GET(
         const [products, orders, customers] = await Promise.all([
             prisma.product.count({ where: { tenantId: id } }),
             prisma.order.count({ where: { tenantId: id } }),
-            prisma.user.count({ where: { tenantId: id, role: "CUSTOMER" } }),
+            prisma.customer.count({ where: { tenantId: id } }),
         ]);
 
         return NextResponse.json({

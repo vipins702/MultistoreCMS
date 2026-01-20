@@ -221,12 +221,13 @@ export default function AIPlatformSettings() {
                                                 >
                                                     {llmModels
                                                         .filter(m => {
-                                                            if (m.provider !== fieldTemplate.provider) return false;
+                                                            const ft = fieldTemplate as any;
+                                                            if (m.provider !== ft.provider) return false;
                                                             // If looking for 'vision', also accept 'text' models (multimodal) and 'image' models
-                                                            if (fieldTemplate.category === 'vision') {
+                                                            if (ft.category === 'vision') {
                                                                 return ['vision', 'text', 'image'].includes(m.category);
                                                             }
-                                                            return m.category === fieldTemplate.category;
+                                                            return m.category === ft.category;
                                                         })
                                                         .map((model: any) => (
                                                             <option key={model.modelId} value={model.modelId}>

@@ -60,8 +60,9 @@ export default function TaxSettingsPage() {
 
             if (res.ok) {
                 alert("✅ Relational Tax settings saved to SQL!");
-                if (overrides.hasOwnProperty('taxIncluded')) {
-                    setTaxIncluded(overrides['taxIncluded']);
+                const ov = overrides as any;
+                if (ov.hasOwnProperty('taxIncluded')) {
+                    setTaxIncluded(ov['taxIncluded']);
                 }
             }
         } catch (err) {

@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
                 isApproved: true,
             },
             include: {
-                user: {
+                customer: {
                     select: {
                         name: true,
                         email: true,
@@ -64,11 +64,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { productId, userId, rating, title, content } = body;
+        const { productId, userId, customerId, rating, title, content } = body;
+        const effectiveCustomerId = customerId || userId;
 
-        if (!productId || !userId || !rating) {
+        if (!productId || !effectiveCustomerId || !rating) {
             return NextResponse.json(
-                { error: "productId, userId, and rating are required" },
+                { error: "productId, customerId, and rating are required" },
                 { status: 400 }
             );
         }
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest) {
         const existingReview = await prisma.review.findFirst({
             where: {
                 productId,
-                userId,
+                customerId: effectiveCustomerId,
             },
         });
 
@@ -98,14 +99,14 @@ export async function POST(request: NextRequest) {
         const review = await prisma.review.create({
             data: {
                 productId,
-                userId,
+                customerId: effectiveCustomerId,
                 rating,
                 title,
                 content,
                 isApproved: false, // Requires admin approval
             },
             include: {
-                user: {
+                customer: {
                     select: {
                         name: true,
                         email: true,
@@ -141,7 +142,7 @@ export async function PATCH(request: NextRequest) {
             where: { id: reviewId },
             data: { isApproved },
             include: {
-                user: {
+                customer: {
                     select: {
                         name: true,
                         email: true,

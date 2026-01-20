@@ -156,6 +156,7 @@ export async function POST(request: NextRequest) {
             description,
             style = "modern", // modern, minimal, bold, elegant, playful
             additionalNotes,
+            includedSections,
             generateImages = false
         } = body;
 
@@ -175,7 +176,7 @@ export async function POST(request: NextRequest) {
 
         // Get category preset or use standard
         const preset = CATEGORY_PRESETS[category as keyof typeof CATEGORY_PRESETS] || CATEGORY_PRESETS.healthcare;
-        const sections = SECTION_TEMPLATES[category as keyof typeof SECTION_TEMPLATES] || SECTION_TEMPLATES.standard;
+        const sectionsToInclude = includedSections || SECTION_TEMPLATES[category as keyof typeof SECTION_TEMPLATES] || SECTION_TEMPLATES.standard;
 
         // Build AI prompt for theme generation
         const aiPrompt = `You are a world-class UI/UX designer and e-commerce expert. Generate a complete, production-ready theme configuration for an online store.
@@ -183,14 +184,13 @@ export async function POST(request: NextRequest) {
 BUSINESS CONTEXT:
 - Business Name: ${businessName || tenant.name}
 - Category: ${category} (${preset.description})
-- Style: ${style}
+- Style Keywords: ${style}, ${preset.mood}
 - Description: ${description || "Professional e-commerce store"}
-${additionalNotes ? `- Additional Notes: ${additionalNotes}` : ""}
-- Mood/Feel: ${preset.mood}
+${additionalNotes ? `- User Custom Request: ${additionalNotes}` : ""}
 
 DESIGN REQUIREMENTS:
 1. Color Palette (using HEX codes):
-   - Primary: Choose from ${JSON.stringify(preset.colors.primary)} or suggest better
+   - Primary: Choose from ${JSON.stringify(preset.colors.primary)} or suggest better based on ${style} style
    - Secondary: Choose from ${JSON.stringify(preset.colors.secondary)} or suggest better
    - Accent: Choose from ${JSON.stringify(preset.colors.accent)} or suggest better
    - Dark: Choose from ${JSON.stringify(preset.colors.dark)} 
@@ -200,7 +200,14 @@ DESIGN REQUIREMENTS:
    - Heading Font: ${preset.fonts.heading} (or suggest alternative Google Font)
    - Body Font: ${preset.fonts.body} (or suggest alternative Google Font)
 
-3. Sections to include: ${sections.join(", ")}
+3. Sections to include: ${sectionsToInclude.join(", ")}
+
+SPECIFIC STYLE GUIDELINES for "${style}":
+- If "minimal": Use plenty of whitespace, subtle shadows, and a restricted color palette.
+- If "bold": Use high contrast, large typography, and vibrant accents.
+- If "elegant": Use serif fonts for headings, sophisticated spacing, and gold or muted accents.
+- If "playful": Use rounded corners, soft shadows, and a multiple accent colors.
+- If "modern": Use glassmorphism, subtle gradients, and clean sans-serif fonts.
 
 RESPONSE FORMAT - Respond ONLY with valid JSON (no markdown, no explanation):
 {

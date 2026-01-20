@@ -41,6 +41,8 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
     const [generating, setGenerating] = useState(false);
     const [applyingTheme, setApplyingTheme] = useState(false);
     const [showThemePreview, setShowThemePreview] = useState(false);
+    const [availableSections, setAvailableSections] = useState<string[]>([]);
+    const [selectedSections, setSelectedSections] = useState<string[]>([]);
 
     useEffect(() => {
         if (tenantId) {
@@ -55,6 +57,11 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
             if (res.ok) {
                 const data = await res.json();
                 setThemeCategories(data.categories || []);
+
+                // Load default sections for initial category
+                if (data.categories?.length > 0) {
+                    loadCategorySections(data.categories[0].id);
+                }
             }
         } catch (e) {
             console.error("Failed to load theme categories:", e);
@@ -62,6 +69,25 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
             setIsLoadingCategories(false);
         }
     };
+
+    const loadCategorySections = async (catId: string) => {
+        try {
+            const res = await fetch(`/api/ai/theme-generator?category=${catId}`);
+            if (res.ok) {
+                const data = await res.json();
+                setAvailableSections(data.sections || []);
+                setSelectedSections(data.sections || []);
+            }
+        } catch (e) {
+            console.error("Failed to load category sections:", e);
+        }
+    };
+
+    useEffect(() => {
+        if (selectedCategory) {
+            loadCategorySections(selectedCategory);
+        }
+    }, [selectedCategory]);
 
     const handleGenerateTheme = async () => {
         if (!selectedCategory) return;
@@ -79,7 +105,8 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
                     style: selectedStyle,
                     businessName: businessName || undefined,
                     description: businessDescription || undefined,
-                    additionalNotes: additionalNotes || undefined
+                    additionalNotes: additionalNotes || undefined,
+                    includedSections: selectedSections
                 })
             });
 
@@ -272,6 +299,32 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
                                 placeholder="e.g., Use dark mode, emphasize trust badges..."
                                 className="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-50 rounded-xl focus:border-purple-500 focus:bg-white focus:outline-none transition-all font-medium text-slate-700"
                             />
+                        </div>
+
+                        {/* Section Selection */}
+                        <div>
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-4">Included Sections</label>
+                            <div className="flex flex-wrap gap-2">
+                                {availableSections.map((section) => (
+                                    <button
+                                        key={section}
+                                        onClick={() => {
+                                            setSelectedSections(prev =>
+                                                prev.includes(section)
+                                                    ? prev.filter(s => s !== section)
+                                                    : [...prev, section]
+                                            );
+                                        }}
+                                        className={`px-3 py-1.5 rounded-lg border-2 text-xs font-bold transition-all ${selectedSections.includes(section)
+                                                ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                                                : 'border-slate-100 bg-slate-50 text-slate-400 opacity-60 hover:opacity-100'
+                                            }`}
+                                    >
+                                        {selectedSections.includes(section) ? '✓ ' : '+ '}
+                                        {section.charAt(0).toUpperCase() + section.slice(1).replace(/-/g, ' ')}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     </div>
 

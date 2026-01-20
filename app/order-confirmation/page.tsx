@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
-export default function OrderConfirmationPage() {
+function OrderConfirmationContent() {
     const searchParams = useSearchParams();
     const orderId = searchParams.get("orderId");
     const [order, setOrder] = useState<any>(null);
@@ -20,6 +20,8 @@ export default function OrderConfirmationPage() {
                     setLoading(false);
                 })
                 .catch(() => setLoading(false));
+        } else {
+            setLoading(false);
         }
     }, [orderId]);
 
@@ -226,5 +228,20 @@ export default function OrderConfirmationPage() {
                 </div>
             </div>
         </div>
+    );
+}
+
+export default function OrderConfirmationPage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                <div className="text-center">
+                    <div className="text-6xl mb-4 animate-spin">⏳</div>
+                    <div className="text-xl text-gray-600">Loading order context...</div>
+                </div>
+            </div>
+        }>
+            <OrderConfirmationContent />
+        </Suspense>
     );
 }
