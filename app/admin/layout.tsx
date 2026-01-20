@@ -4,6 +4,8 @@ import AdminLayoutClient from "./AdminLayoutClient";
 import { TenantProvider } from "@/contexts/TenantContext";
 import AuthProvider from "@/components/AuthProvider";
 
+export const dynamic = "force-dynamic";
+
 interface AdminLayoutProps {
     children: ReactNode;
 }
