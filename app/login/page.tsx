@@ -39,8 +39,9 @@ export default function LoginPage() {
     };
 
     return (
-        <main className="min-h-screen pattern-bg flex items-center justify-center p-4">
-            <div className="w-full max-w-md fade-in">
+        <main className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+            <div className="pattern-bg" />
+            <div className="w-full max-w-md fade-in relative z-10">
                 {/* Logo */}
                 <div className="text-center mb-8">
                     <Link href="/" className="inline-block">
