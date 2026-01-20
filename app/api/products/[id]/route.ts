@@ -4,10 +4,11 @@ import prisma from "@/lib/prisma";
 // GET - Fetch single product
 export async function GET(
     request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    props: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id } = await params;
+        const params = await props.params;
+        const { id } = params;
 
         const product = await prisma.product.findUnique({
             where: { id },
@@ -39,10 +40,11 @@ export async function GET(
 // PATCH - Update product
 export async function PATCH(
     request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    props: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id } = await params;
+        const params = await props.params;
+        const { id } = params;
         const body = await request.json();
         const {
             name,
@@ -122,10 +124,11 @@ export async function PATCH(
 // DELETE - Delete product
 export async function DELETE(
     request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    props: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id } = await params;
+        const params = await props.params;
+        const { id } = params;
 
         // Delete product images first
         await prisma.productImage.deleteMany({

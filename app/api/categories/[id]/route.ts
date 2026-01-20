@@ -4,10 +4,11 @@ import prisma from "@/lib/prisma";
 // GET - Fetch single category
 export async function GET(
     request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    props: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id } = await params;
+        const params = await props.params;
+        const { id } = params;
 
         const category = await prisma.category.findUnique({
             where: { id },
@@ -40,10 +41,11 @@ export async function GET(
 // PATCH - Update category
 export async function PATCH(
     request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    props: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id } = await params;
+        const params = await props.params;
+        const { id } = params;
         const body = await request.json();
         const {
             name,
@@ -117,10 +119,11 @@ export async function PATCH(
 // DELETE - Delete category
 export async function DELETE(
     request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
+    props: { params: Promise<{ id: string }> }
 ) {
     try {
-        const { id } = await params;
+        const params = await props.params;
+        const { id } = params;
 
         // Check if category has products
         const productsCount = await prisma.product.count({
