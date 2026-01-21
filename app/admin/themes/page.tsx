@@ -95,15 +95,16 @@ export default function AdminThemesPage() {
                                 }`}
                         >
                             <div className="aspect-[4/3] bg-slate-100 relative overflow-hidden">
-                                {theme.thumbnail && theme.thumbnail.length > 5 ? (
+                                {theme.thumbnail && (theme.thumbnail.startsWith('http') || theme.thumbnail.startsWith('data:') || theme.thumbnail.startsWith('/')) ? (
                                     <img
                                         src={theme.thumbnail}
                                         alt={theme.name}
                                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                     />
                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-7xl opacity-20">
-                                        {theme.thumbnail || '🖼️'}
+                                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-indigo-50 to-white">
+                                        <span className="text-8xl mb-4 group-hover:scale-125 transition-transform duration-500 drop-shadow-xl">{theme.thumbnail || '🖼️'}</span>
+                                        <div className="text-[10px] font-black text-indigo-300 uppercase tracking-[0.2em]">Visual Signature</div>
                                     </div>
                                 )}
 
@@ -113,17 +114,26 @@ export default function AdminThemesPage() {
                                     </div>
                                 )}
 
-                                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
-                                    <div className="flex gap-3 w-full">
+                                <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center p-8 backdrop-blur-[2px]">
+                                    <div className="flex flex-col gap-3 w-full max-w-[200px]">
+                                        {theme.id !== selectedThemeId ? (
+                                            <button
+                                                onClick={() => handleActivateTheme(theme.id)}
+                                                className="w-full py-4 bg-indigo-600 text-white font-900 rounded-2xl text-sm shadow-2xl transition-all hover:bg-indigo-500 hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+                                            >
+                                                <span>⚡</span> Activate Theme
+                                            </button>
+                                        ) : (
+                                            <div className="w-full py-4 bg-emerald-500/20 border border-emerald-500/50 text-emerald-100 font-900 rounded-2xl text-sm backdrop-blur-md text-center">
+                                                Active Theme
+                                            </div>
+                                        )}
                                         <Link
                                             href={`/admin/builder`}
-                                            className="flex-1 py-3 bg-white text-slate-900 font-800 rounded-xl text-sm shadow-xl transition-all hover:scale-105 text-center"
+                                            className="w-full py-3 bg-white/20 text-white font-800 rounded-xl text-xs backdrop-blur-md transition-all hover:bg-white/30 text-center"
                                         >
-                                            Open Visual Editor
+                                            Customize Layout
                                         </Link>
-                                        <button className="px-4 py-3 bg-indigo-500 text-white rounded-xl shadow-xl transition-all hover:scale-105">
-                                            ⚙️
-                                        </button>
                                     </div>
                                 </div>
                             </div>

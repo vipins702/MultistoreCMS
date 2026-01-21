@@ -25,14 +25,20 @@ export default function AdminDashboard() {
         }
     }, [selectedTenantId]);
 
-    // Show message if no tenant selected
     if (!selectedTenantId) {
         return (
             <div className="flex items-center justify-center h-96">
-                <div className="text-center p-12 bg-white rounded-3xl border border-slate-100 shadow-lg max-w-md">
-                    <div className="text-6xl mb-6">🏪</div>
-                    <h2 className="text-2xl font-black text-slate-800 mb-3">Select a Store</h2>
-                    <p className="text-slate-500 font-medium">Please select a store from the dropdown above to view your dashboard analytics and stats.</p>
+                <div className="text-center p-16 bg-[var(--admin-bg-surface)] rounded-[3rem] border border-[var(--admin-border)] shadow-2xl max-w-xl group relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-[var(--admin-primary)]/5 via-transparent to-transparent opacity-50" />
+                    <div className="relative">
+                        <div className="text-7xl mb-8 group-hover:rotate-12 transition-transform duration-700">🏪</div>
+                        <h2 className="text-3xl font-black text-[var(--admin-text-primary)] tracking-tighter uppercase italic mb-4">
+                            Initialize <span className="text-[var(--admin-text-muted)] font-400">Environment</span>
+                        </h2>
+                        <p className="text-[var(--admin-text-secondary)] font-bold text-xs uppercase tracking-widest leading-relaxed">
+                            Please select a neural quadrant from the uplink above to synchronize your command deck metrics.
+                        </p>
+                    </div>
                 </div>
             </div>
         );
@@ -203,19 +209,20 @@ export default function AdminDashboard() {
                 {statCards.map((stat, i) => (
                     <div
                         key={i}
-                        className="group p-10 card-2026 flex flex-col gap-6"
+                        className="group p-10 bg-[var(--admin-bg-surface)] rounded-[2.5rem] border border-[var(--admin-border)] shadow-2xl transition-all duration-500 hover:shadow-[var(--admin-primary)]/10 hover:-translate-y-2 flex flex-col gap-8 relative overflow-hidden"
                     >
-                        <div className="flex items-center justify-between">
-                            <div className={`w-14 h-14 rounded-2xl ${stat.gradient} flex items-center justify-center text-white shadow-glow transition-transform group-hover:scale-110 group-hover:rotate-6`}>
+                        <div className="absolute inset-0 bg-gradient-to-br from-[var(--admin-primary)]/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <div className="relative flex items-center justify-between">
+                            <div className={`w-14 h-14 rounded-2xl ${stat.gradient} flex items-center justify-center text-white shadow-2xl transition-all duration-700 group-hover:rotate-12 group-hover:scale-110`}>
                                 {stat.icon}
                             </div>
-                            <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm animate-pulse-slow">
+                            <span className="px-4 py-1.5 bg-emerald-500/10 text-emerald-500 rounded-full text-[9px] font-black uppercase tracking-[0.2em] border border-emerald-500/20 shadow-sm animate-pulse">
                                 {stat.change}
                             </span>
                         </div>
-                        <div>
-                            <p className="text-xs font-black text-[var(--admin-text-secondary)] uppercase tracking-widest mb-1.5">{stat.title}</p>
-                            <h3 className="text-4xl font-black text-[var(--admin-text-primary)] tracking-tighter tabular-nums drop-shadow-sm">{stat.value}</h3>
+                        <div className="relative">
+                            <p className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] mb-2 opacity-60">{stat.title}</p>
+                            <h3 className="text-4xl font-black text-[var(--admin-text-primary)] tracking-tighter tabular-nums italic group-hover:text-[var(--admin-primary)] transition-colors">{stat.value}</h3>
                         </div>
                     </div>
                 ))}

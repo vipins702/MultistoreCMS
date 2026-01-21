@@ -48,7 +48,7 @@ export async function PATCH(
         // White-list fields to update
         const {
             name, phone, email, currency, timezone, primaryColor,
-            addressLine1, city, state, taxIncluded,
+            addressLine1, city, state, taxIncluded, domain,
             // New Normalized Settings
             paymentMethods,
             shippingConfig,
@@ -69,6 +69,7 @@ export async function PATCH(
                 ...(city && { city }),
                 ...(state && { state }),
                 ...(taxIncluded !== undefined && { taxIncluded }),
+                ...(domain !== undefined && { domain: domain || null }),
 
                 // Handle Payment Methods (Upsert logic)
                 ...(paymentMethods && {

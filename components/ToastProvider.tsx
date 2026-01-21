@@ -2,10 +2,11 @@
 
 import { Toaster, toast } from 'react-hot-toast';
 
-export function showToast(type: 'success' | 'error' | 'loading' | 'info', message: string) {
+export function showToast(type: 'success' | 'error' | 'loading' | 'info', message: string, toastId?: string) {
     const options = {
         duration: 4000,
         position: 'top-right' as const,
+        id: toastId,
         style: {
             background: '#fff',
             color: '#1e293b',

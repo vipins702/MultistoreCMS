@@ -18,6 +18,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
     const { data: session, status } = useSession();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [showUserMenu, setShowUserMenu] = useState(false);
+    const [isMobileOpen, setIsMobileOpen] = useState(false);
 
     const { selectedTenantId, allTenants: contextTenants } = useTenant();
     const selectedTenant = contextTenants.find(t => t.id === selectedTenantId) || allTenants.find(t => t.id === selectedTenantId);
@@ -77,6 +78,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
             category: "Platform",
             items: [
                 { name: "All Tenants", href: "/admin/tenants", icon: "🏢" },
+                { name: "User Management", href: "/admin/platform/users", icon: "👥" },
                 { name: "AI Configuration", href: "/admin/platform/ai", icon: "🪄" },
             ]
         }
@@ -185,8 +187,18 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
             <div className={`min-h-screen admin-theme-${adminTheme} relative`}>
                 <div className="pattern-bg" />
                 <div className="relative z-10 min-h-screen">
+                    {/* Sidebar Overlay (Mobile Only) */}
+                    {isMobileOpen && (
+                        <div
+                            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[45] xl:hidden pointer-events-auto"
+                            onClick={() => setIsMobileOpen(false)}
+                        />
+                    )}
+
                     {/* Sidebar */}
-                    <aside className={`admin-sidebar fixed left-0 top-0 h-screen transition-all duration-700 z-50 ${sidebarCollapsed ? 'w-24' : 'w-80'}`}>
+                    <aside className={`admin-sidebar fixed left-0 top-0 h-screen transition-all duration-700 z-50 
+                        ${sidebarCollapsed ? 'w-24' : 'w-80'} 
+                        ${isMobileOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'}`}>
                         {/* Brand Hologram */}
                         <div className="h-32 flex items-center justify-between px-8">
                             {!sidebarCollapsed && (
@@ -253,35 +265,55 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                                     </div>
                                 );
                             })}
+
+                            {/* Mobile Logout Link */}
+                            <div className="xl:hidden border-t border-[var(--admin-border)] pt-8 pb-12">
+                                <button
+                                    onClick={handleLogout}
+                                    className="sidebar-nav-item group relative flex items-center gap-5 px-6 py-4 rounded-2xl text-rose-500 w-full"
+                                >
+                                    <span className="text-2xl">🚪</span>
+                                    <span className="font-semibold text-sm tracking-tight">Disconnect Link</span>
+                                </button>
+                            </div>
                         </nav>
                     </aside>
 
                     {/* Command Deck */}
-                    <div className={`transition-all duration-1000 ${sidebarCollapsed ? 'ml-24' : 'ml-80'}`}>
-                        {/* Premium Header */}
-                        <header className="h-20 sticky top-0 z-40 px-8 flex items-center justify-between command-deck-header">
-                            <div className="flex items-center gap-8">
-                                <div>
-                                    <h1 className="text-2xl font-black tracking-tight text-[var(--admin-text-primary)] leading-none">
+                    <div className={`transition-all duration-1000 ${sidebarCollapsed ? 'xl:ml-24' : 'xl:ml-80'} ml-0`}>
+                        <header className="h-24 sticky top-0 z-40 px-6 xl:px-8 flex items-center justify-between command-deck-header">
+                            <div className="flex items-center gap-4 xl:gap-8">
+                                {/* Mobile Menu Toggle */}
+                                <button
+                                    onClick={() => setIsMobileOpen(!isMobileOpen)}
+                                    className="xl:hidden w-12 h-12 rounded-xl bg-[var(--admin-border)]/20 flex items-center justify-center text-[var(--admin-text-primary)] transition-luxury"
+                                >
+                                    <span className="text-xl">{isMobileOpen ? "✖️" : "☰"}</span>
+                                </button>
+
+                                <div className="hidden sm:block">
+                                    <h1 className="text-xl xl:text-2xl font-black tracking-tight text-[var(--admin-text-primary)] leading-none uppercase italic">
                                         {menuItems.flatMap(s => s.items).find(i => isActive(i.href))?.name || 'Dashboard'}
                                     </h1>
-                                    <p className="text-xs text-[var(--text-muted)] font-medium mt-1">
-                                        Manage your store efficiently
+                                    <p className="text-[10px] text-[var(--admin-text-muted)] font-black uppercase tracking-widest mt-1.5 opacity-60">
+                                        Sub-Routine Active
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-4">
-                                <TenantSelector />
+                            <div className="flex items-center gap-3 xl:gap-4">
+                                <div className="hidden lg:block">
+                                    <TenantSelector />
+                                </div>
 
                                 <Link
                                     href={storeUrl}
-                                    className="btn-primary text-sm py-2 px-4"
+                                    className="btn-primary text-[10px] font-black uppercase tracking-widest py-2.5 px-6 hidden sm:flex"
                                 >
-                                    Live Store
+                                    Live Uplink
                                 </Link>
 
-                                <div className="h-8 w-px bg-[var(--admin-border)] opacity-50" />
+                                <div className="h-8 w-px bg-[var(--admin-border)] opacity-30 hidden sm:block" />
 
                                 {/* User Profile */}
                                 <div className="relative">
@@ -295,21 +327,21 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                                     </button>
 
                                     {showUserMenu && (
-                                        <div className="absolute right-0 mt-8 w-96 bg-[var(--admin-bg-surface)] rounded-[3rem] shadow-2xl border border-[var(--admin-border)] p-8 animate-in fade-in zoom-in-95 duration-700 z-50 backdrop-blur-3xl">
-                                            <div className="p-8 bg-[var(--admin-border)] rounded-[2rem] mb-8 bg-opacity-20">
-                                                <p className="text-2xl font-black text-[var(--admin-text-primary)] tracking-tight">{session?.user?.name}</p>
-                                                <p className="text-sm text-[var(--admin-text-muted)] font-700 mb-6">{session?.user?.email}</p>
-                                                <span className="px-5 py-2 bg-emerald-500 text-white rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl shadow-emerald-500/30">System Operator level 4</span>
+                                        <div className="absolute right-0 mt-8 w-[85vw] sm:w-96 bg-[var(--admin-bg-surface)] rounded-[2.5rem] shadow-2xl border border-[var(--admin-border)] p-8 animate-in fade-in zoom-in-95 duration-700 z-50 backdrop-blur-3xl">
+                                            <div className="p-6 bg-[var(--admin-border)]/20 rounded-2xl mb-8">
+                                                <p className="text-xl font-black text-[var(--admin-text-primary)] tracking-tight uppercase italic">{session?.user?.name}</p>
+                                                <p className="text-[10px] text-[var(--admin-text-muted)] font-bold mb-6 break-all">{session?.user?.email}</p>
+                                                <span className="px-4 py-1.5 bg-emerald-500/10 text-emerald-500 rounded-full text-[9px] font-black uppercase tracking-widest border border-emerald-500/20 shadow-glow">Neural Rank 4</span>
                                             </div>
-                                            <div className="space-y-3">
-                                                <button className="w-full px-6 py-5 text-left text-sm font-800 text-[var(--admin-text-secondary)] hover:text-[var(--admin-text-primary)] hover:bg-[var(--admin-border)] rounded-2xl transition-luxury flex items-center gap-5">
-                                                    <span>⚙️</span> Neural Configuration
+                                            <div className="space-y-2">
+                                                <button className="w-full px-6 py-4 text-left text-xs font-black uppercase tracking-[0.2em] text-[var(--admin-text-muted)] hover:text-[var(--admin-text-primary)] hover:bg-[var(--admin-border)]/20 rounded-xl transition-all flex items-center gap-4">
+                                                    <span>⚙️</span> Configuration
                                                 </button>
                                                 <button
                                                     onClick={handleLogout}
-                                                    className="w-full px-6 py-5 text-left text-sm font-800 text-rose-500 hover:bg-rose-500 hover:text-white rounded-2xl transition-luxury flex items-center gap-5"
+                                                    className="w-full px-6 py-4 text-left text-xs font-black uppercase tracking-[0.2em] text-rose-500 hover:bg-rose-500 hover:text-white rounded-xl transition-all flex items-center gap-4"
                                                 >
-                                                    <span>🚪</span> De-Authorize Session
+                                                    <span>🚪</span> Terminate
                                                 </button>
                                             </div>
                                         </div>

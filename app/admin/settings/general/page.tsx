@@ -123,6 +123,20 @@ export default function GeneralSettingsPage() {
                                 className="w-full px-6 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900"
                             />
                         </div>
+                        <div className="md:col-span-2 space-y-2">
+                            <label className="text-xs font-800 text-slate-500 uppercase tracking-widest ml-1">Custom Domain</label>
+                            <div className="relative">
+                                <span className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400">🌐</span>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. www.mystore.com"
+                                    value={tenant.domain || ""}
+                                    onChange={(e) => setTenant({ ...tenant, domain: e.target.value })}
+                                    className="w-full px-14 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900"
+                                />
+                            </div>
+                            <p className="text-[10px] text-slate-400 font-bold mt-1 px-4"> Point your A record to <span className="text-indigo-500">76.76.21.21</span> (Vercel) or CNAME to <span className="text-indigo-500">cname.vercel-dns.com</span> </p>
+                        </div>
                     </div>
                 </div>
 

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useTenant } from "@/contexts/TenantContext";
+import { showToast } from "@/components/ToastProvider";
 
 export default function AdminCustomersPage() {
     const { selectedTenantId } = useTenant();
@@ -31,8 +32,26 @@ export default function AdminCustomersPage() {
             }
         } catch (err) {
             console.error("Failed to load customers:", err);
+            showToast('error', "Failed to load customers");
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleDeleteCustomer = async (customerId: string) => {
+        if (!confirm("Are you sure you want to purge this customer? This will NOT delete their orders for data integrity.")) return;
+
+        const toastId = showToast('loading', "Purging customer data...");
+        try {
+            const res = await fetch(`/api/customers/${customerId}`, { method: 'DELETE' });
+            if (res.ok) {
+                setCustomers(customers.filter(c => c.id !== customerId));
+                showToast('success', "Customer purged from matrix", toastId);
+            } else {
+                showToast('error', "Failed to purge customer", toastId);
+            }
+        } catch (err) {
+            showToast('error', "System failure during purge", toastId);
         }
     };
 
@@ -54,82 +73,113 @@ export default function AdminCustomersPage() {
 
     return (
         <div className="space-y-8">
-            {/* Header with Search */}
-            <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                    <div>
-                        <h1 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">Customers</h1>
-                        <p className="text-sm text-slate-500 font-medium">
-                            Manage your client base for the selected tenant
-                        </p>
+            {/* Premium Header & Universe Intel */}
+            <div className="relative overflow-hidden rounded-[2.5rem] border border-[var(--admin-border)] bg-[var(--admin-bg-surface)] shadow-2xl p-10">
+                <div className="absolute inset-0 bg-gradient-to-br from-[var(--admin-primary)]/5 via-transparent to-transparent opacity-50" />
+                <div className="relative flex flex-col lg:flex-row items-center justify-between gap-10">
+                    <div className="flex items-center gap-8">
+                        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[var(--admin-primary)] to-[var(--admin-primary)]/60 flex items-center justify-center text-white text-4xl shadow-2xl rotate-3">
+                            👥
+                        </div>
+                        <div>
+                            <h1 className="text-4xl font-black text-[var(--admin-text-primary)] tracking-tight uppercase italic leading-none mb-3">
+                                Customer <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Universe</span>
+                            </h1>
+                            <div className="flex items-center gap-3">
+                                <span className="px-4 py-1.5 bg-indigo-500/10 text-indigo-500 rounded-full text-[10px] font-black uppercase tracking-widest border border-indigo-500/20">
+                                    {filteredCustomers.length} Neural Nodes LINKED
+                                </span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="relative w-full md:w-96">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-slate-400">🔍</span>
+                    {/* Digital Search Matrix */}
+                    <div className="relative w-full lg:w-96 group">
+                        <span className="absolute left-6 top-1/2 -translate-y-1/2 text-xl text-[var(--admin-text-muted)] group-focus-within:text-[var(--admin-primary)] transition-colors">🔍</span>
                         <input
                             type="text"
-                            placeholder="Search by name or email..."
+                            placeholder="Initialize node search..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-12 pr-6 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-orange-500 focus:outline-none transition-all font-medium text-slate-900"
+                            className="w-full pl-16 pr-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-[2rem] focus:border-[var(--admin-primary)] focus:outline-none transition-all font-800 text-[var(--admin-text-primary)] text-xs uppercase tracking-widest shadow-sm"
                         />
                     </div>
                 </div>
             </div>
 
             {/* Customers Table */}
-            <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden">
+            <div className="bg-[var(--admin-bg-surface)] rounded-[2.5rem] border border-[var(--admin-border)] shadow-2xl overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
                         <thead>
-                            <tr className="bg-slate-50 border-b border-slate-100">
-                                <th className="px-8 py-6 text-xs font-800 text-slate-500 uppercase tracking-wider">Customer</th>
-                                <th className="px-8 py-6 text-xs font-800 text-slate-500 uppercase tracking-wider">Contact Info</th>
-                                <th className="px-8 py-6 text-xs font-800 text-slate-500 uppercase tracking-wider">Orders</th>
-                                <th className="px-8 py-6 text-xs font-800 text-slate-500 uppercase tracking-wider">Status</th>
-                                <th className="px-8 py-6 text-xs font-800 text-slate-500 uppercase tracking-wider text-right">Joined Date</th>
+                            <tr className="bg-[var(--admin-border)]/20 border-b border-[var(--admin-border)]">
+                                <th className="px-10 py-8 text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em]">Neural Entity</th>
+                                <th className="px-10 py-8 text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em]">Comm Links</th>
+                                <th className="px-10 py-8 text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em]">Payloads</th>
+                                <th className="px-10 py-8 text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em]">Active Status</th>
+                                <th className="px-10 py-8 text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] text-right">Linked Since</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {filteredCustomers.map((customer) => (
-                                <tr key={customer.id} className="hover:bg-slate-50/50 transition-colors group">
-                                    <td className="px-8 py-6">
-                                        <Link href={`/admin/customers/${customer.id}`} className="flex items-center gap-4 group/item">
-                                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center text-white font-black text-lg shadow-lg rotate-3 group-hover/item:rotate-0 transition-transform">
+                                <tr key={customer.id} className="hover:bg-[var(--admin-border)]/10 transition-all duration-500 group border-b border-[var(--admin-border)]/30 last:border-0">
+                                    <td className="px-10 py-8">
+                                        <div className="flex items-center gap-6">
+                                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--admin-primary)] to-[var(--admin-primary)]/60 flex items-center justify-center text-white font-black text-xl shadow-xl shadow-[var(--admin-primary)]/20 group-hover:rotate-6 transition-transform">
                                                 {customer.name?.charAt(0).toUpperCase() || customer.email.charAt(0).toUpperCase()}
                                             </div>
                                             <div>
-                                                <p className="font-800 text-slate-900 group-hover/item:text-indigo-600 transition-colors uppercase tracking-tight">{customer.name || "Guest User"}</p>
-                                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">View 360 Profile →</p>
+                                                <p className="font-900 text-[var(--admin-text-primary)] leading-tight uppercase tracking-tighter text-lg italic">{customer.name || "UNIDENTIFIED SOURCE"}</p>
+                                                <div className="flex items-center gap-1.5 mt-1.5">
+                                                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]" />
+                                                    <p className="text-[9px] text-[var(--admin-text-muted)] font-black uppercase tracking-widest opacity-50">Link Established</p>
+                                                </div>
                                             </div>
-                                        </Link>
-                                    </td>
-                                    <td className="px-8 py-6">
-                                        <p className="font-700 text-slate-700 text-sm">{customer.email}</p>
-                                        <p className="text-xs text-slate-500 font-medium">{customer.phone || "No phone provided"}</p>
-                                    </td>
-                                    <td className="px-8 py-6">
-                                        <div className="inline-flex items-center px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl font-800 text-xs gap-2">
-                                            <span>🛒</span>
-                                            {customer._count?.orders || 0} Orders
                                         </div>
                                     </td>
-                                    <td className="px-8 py-6">
-                                        <span className={`inline-flex px-3 py-1 rounded-lg text-[10px] font-900 uppercase tracking-widest border-2 ${customer.status === 'active'
-                                            ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
-                                            : 'bg-slate-50 text-slate-400 border-slate-100'
+                                    <td className="px-10 py-8">
+                                        <div className="space-y-2">
+                                            <div className="text-[var(--admin-text-primary)] font-bold text-xs bg-[var(--admin-border)]/30 px-4 py-2 rounded-xl w-fit border border-[var(--admin-border)]/50">
+                                                {customer.email}
+                                            </div>
+                                            {customer.phone && (
+                                                <div className="text-[10px] text-[var(--admin-text-muted)] font-black ml-1 uppercase tracking-[0.2em] tabular-nums opacity-60">
+                                                    {customer.phone}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </td>
+                                    <td className="px-10 py-8">
+                                        <div className="inline-flex flex-col">
+                                            <span className="text-3xl font-black text-[var(--admin-text-primary)] leading-none italic tracking-tighter">{customer._count?.orders || 0}</span>
+                                            <span className="text-[9px] text-[var(--admin-text-muted)] font-900 uppercase tracking-[0.2em] mt-1.5">Acquisitions</span>
+                                        </div>
+                                    </td>
+                                    <td className="px-10 py-8">
+                                        <span className={`inline-flex px-5 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border-2 backdrop-blur-md ${customer.status === 'active'
+                                            ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                                            : 'bg-[var(--admin-border)]/30 text-[var(--admin-text-muted)] border-[var(--admin-border)]/50'
                                             }`}>
-                                            {customer.status || 'Active'}
+                                            {customer.status || 'OPERATIONAL'}
                                         </span>
                                     </td>
-                                    <td className="px-8 py-6 text-right">
-                                        <p className="text-sm font-700 text-slate-800">
-                                            {new Date(customer.createdAt).toLocaleDateString(undefined, {
-                                                year: 'numeric',
-                                                month: 'short',
-                                                day: 'numeric'
-                                            })}
-                                        </p>
+                                    <td className="px-10 py-8 text-right">
+                                        <div className="flex items-center justify-end gap-3">
+                                            <Link
+                                                href={`/admin/customers/${customer.id}`}
+                                                className="w-12 h-12 flex items-center justify-center bg-[var(--admin-border)]/30 text-[var(--admin-text-primary)] rounded-xl hover:bg-[var(--admin-primary)] hover:text-white transition-all duration-300 border border-[var(--admin-border)]"
+                                                title="Entity Intelligence"
+                                            >
+                                                👁️
+                                            </Link>
+                                            <button
+                                                onClick={() => handleDeleteCustomer(customer.id)}
+                                                className="w-12 h-12 flex items-center justify-center bg-rose-500/5 text-rose-500 rounded-xl hover:bg-rose-500 hover:text-white transition-all duration-300 border border-rose-500/10"
+                                                title="Purge Link"
+                                            >
+                                                🗑️
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}

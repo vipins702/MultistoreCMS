@@ -75,26 +75,36 @@ export default function AdminOrdersPage() {
     }
 
     return (
-        <div className="space-y-8">
-            {/* Header with Filters */}
-            <div className="magic-card-glass p-8">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                    <div>
-                        <h1 className="text-3xl font-black text-[var(--text-primary)] mb-2 tracking-tight">Orders Management</h1>
-                        <p className="text-sm text-[var(--text-muted)] font-medium">
-                            {filteredOrders.length} {filter === "ALL" ? "total" : filter.toLowerCase()} orders
-                        </p>
+        <div className="space-y-10">
+            {/* Premium Header & Intelligence Layer */}
+            <div className="relative overflow-hidden rounded-[2.5rem] border border-[var(--admin-border)] bg-[var(--admin-bg-surface)] shadow-2xl p-10">
+                <div className="absolute inset-0 bg-gradient-to-br from-[var(--admin-primary)]/5 via-transparent to-transparent opacity-50" />
+                <div className="relative flex flex-col lg:flex-row items-center justify-between gap-10">
+                    <div className="flex items-center gap-8">
+                        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[var(--admin-primary)] to-[var(--admin-primary)]/60 flex items-center justify-center text-white text-4xl shadow-2xl rotate-3">
+                            📦
+                        </div>
+                        <div>
+                            <h1 className="text-4xl font-black text-[var(--admin-text-primary)] tracking-tight uppercase italic leading-none mb-3">
+                                Fulfillment <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Nexus</span>
+                            </h1>
+                            <div className="flex items-center gap-3">
+                                <span className="px-4 py-1.5 bg-indigo-500/10 text-indigo-500 rounded-full text-[10px] font-black uppercase tracking-widest border border-indigo-500/20">
+                                    {filteredOrders.length} Neural Acquisitions
+                                </span>
+                            </div>
+                        </div>
                     </div>
 
-                    {/* Status Filters */}
-                    <div className="flex flex-wrap gap-2">
+                    {/* Digital Filter Matrix */}
+                    <div className="flex flex-wrap items-center justify-center gap-3 p-2 bg-[var(--admin-border)]/20 rounded-[2rem] border border-[var(--admin-border)]/50 backdrop-blur-xl">
                         {["ALL", "PENDING", "CONFIRMED", "SHIPPED", "DELIVERED"].map((status) => (
                             <button
                                 key={status}
                                 onClick={() => setFilter(status)}
-                                className={`px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all ${filter === status
-                                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/30'
-                                    : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] border border-[var(--border-light)]'
+                                className={`px-6 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all duration-500 ${filter === status
+                                    ? 'bg-[var(--admin-primary)] text-white shadow-xl shadow-[var(--admin-primary)]/20 scale-105'
+                                    : 'text-[var(--admin-text-muted)] hover:text-[var(--admin-text-primary)] hover:bg-white/5'
                                     }`}
                             >
                                 {status}
@@ -112,104 +122,109 @@ export default function AdminOrdersPage() {
                     <p className="text-[var(--text-muted)] font-medium">There are no {filter.toLowerCase()} orders at the moment.</p>
                 </div>
             ) : (
-                <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-8">
                     {filteredOrders.map((order) => (
                         <div
                             key={order.id}
-                            className="magic-card-glass p-8 hover:shadow-xl hover:shadow-purple-500/10 transition-all duration-300 group"
+                            className="group relative bg-[var(--admin-bg-surface)] rounded-[2.5rem] border border-[var(--admin-border)] p-10 transition-all duration-500 hover:shadow-2xl hover:shadow-[var(--admin-primary)]/10 hover:-translate-y-1"
                         >
-                            <div className="flex flex-col lg:flex-row gap-8">
-                                {/* Order Info */}
-                                <div className="flex-1 space-y-6">
+                            <div className="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-10 transition-opacity">
+                                <span className="text-8xl font-black">#{order.orderNumber || 'ORD'}</span>
+                            </div>
+
+                            <div className="relative flex flex-col lg:flex-row gap-12">
+                                {/* Core Intel */}
+                                <div className="flex-1 space-y-10">
                                     <div className="flex items-start justify-between">
-                                        <div>
-                                            <div className="flex items-center gap-4 mb-2">
-                                                <h3 className="text-2xl font-black text-[var(--text-primary)] tracking-tight">
+                                        <div className="space-y-3">
+                                            <div className="flex items-center gap-4">
+                                                <h3 className="text-3xl font-black text-[var(--admin-text-primary)] tracking-tighter italic uppercase">
                                                     #{order.orderNumber || order.id.substring(0, 8).toUpperCase()}
                                                 </h3>
-                                                <span className={`px-4 py-1.5 rounded-full text-xs font-black uppercase border ${getStatusColor(order.status)}`}>
+                                                <div className={`px-5 py-2 rounded-xl text-[10px] font-900 uppercase tracking-[0.2em] border-2 animate-pulse ${getStatusColor(order.status)}`}>
                                                     {order.status}
-                                                </span>
+                                                </div>
                                             </div>
-                                            <p className="text-sm text-[var(--text-muted)] font-medium">
-                                                {new Date(order.createdAt).toLocaleDateString('en-US', {
+                                            <p className="text-[10px] text-[var(--admin-text-muted)] font-900 uppercase tracking-widest opacity-60">
+                                                Initialized on {new Date(order.createdAt).toLocaleDateString('en-US', {
                                                     month: 'long',
                                                     day: 'numeric',
-                                                    year: 'numeric',
-                                                    hour: '2-digit',
-                                                    minute: '2-digit'
-                                                })}
+                                                    year: 'numeric'
+                                                })} AT {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                             </p>
                                         </div>
                                         <div className="text-right">
-                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Total Amount</p>
-                                            <p className="text-3xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">₹{order.total.toFixed(2)}</p>
+                                            <p className="text-[10px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest mb-2">Acquisition Total</p>
+                                            <p className="text-4xl font-black text-[var(--admin-text-primary)] tracking-tighter italic">₹{order.total.toFixed(2)}</p>
                                         </div>
                                     </div>
 
-                                    {/* Customer Info */}
-                                    <div className="flex flex-wrap gap-x-8 gap-y-4">
+                                    {/* Data Matrix */}
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8 p-8 bg-[var(--admin-border)]/10 rounded-[2rem] border border-[var(--admin-border)]/30 backdrop-blur-sm">
                                         <div>
-                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Customer</p>
-                                            <p className="font-bold text-[var(--text-primary)]">{order.customerName || 'N/A'}</p>
+                                            <p className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest mb-2">Neural Subject</p>
+                                            <p className="font-black text-[var(--admin-text-primary)] uppercase text-sm">{order.customerName || 'Guest Core'}</p>
                                         </div>
                                         <div>
-                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Email</p>
-                                            <p className="font-medium text-[var(--text-secondary)]">{order.customerEmail || 'N/A'}</p>
+                                            <p className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest mb-2">Comms Channel</p>
+                                            <p className="font-bold text-[var(--admin-text-muted)] text-xs truncate max-w-[150px]">{order.customerEmail || 'N/A'}</p>
                                         </div>
                                         <div>
-                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Phone</p>
-                                            <p className="font-medium text-[var(--text-secondary)]">{order.customerPhone || 'N/A'}</p>
+                                            <p className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest mb-2">Acq. Protocol</p>
+                                            <p className="font-black text-[var(--admin-text-primary)] text-sm">{order.paymentMethod || 'COD'}</p>
                                         </div>
                                         <div>
-                                            <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-1">Payment</p>
-                                            <p className="font-bold text-[var(--text-primary)]">{order.paymentMethod || 'COD'}</p>
+                                            <p className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest mb-2">Quantity</p>
+                                            <p className="font-black text-[var(--admin-text-primary)] text-sm">{order.items?.length || 0} Assets</p>
                                         </div>
                                     </div>
 
-                                    {/* Items Preview */}
-                                    <div>
-                                        <p className="text-xs text-[var(--text-muted)] font-bold uppercase tracking-wider mb-3">Order Items</p>
-                                        <div className="flex flex-wrap gap-2">
-                                            {order.items?.slice(0, 5).map((item: any, idx: number) => (
-                                                <div key={idx} className="flex items-center gap-3 px-4 py-2 bg-[var(--bg-tertiary)] rounded-xl border border-[var(--border-light)]">
-                                                    {item.product?.images?.[0]?.url ? (
-                                                        <div className="w-10 h-10 rounded-lg overflow-hidden bg-[var(--bg-elevated)] shadow-sm flex-shrink-0">
+                                    {/* Payload Manifest */}
+                                    <div className="space-y-4">
+                                        <p className="text-[10px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest ml-1 opacity-50">Payload Manifest</p>
+                                        <div className="flex flex-wrap gap-3">
+                                            {order.items?.slice(0, 4).map((item: any, idx: number) => (
+                                                <div key={idx} className="flex items-center gap-4 pl-2 pr-5 py-2 bg-[var(--admin-bg-surface)] rounded-2xl border border-[var(--admin-border)] shadow-sm hover:border-[var(--admin-primary)]/50 transition-colors">
+                                                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/5 flex-shrink-0">
+                                                        {item.product?.images?.[0]?.url ? (
                                                             <img
                                                                 src={item.product.images[0].url}
-                                                                alt={item.productName || item.product?.name || 'Product'}
+                                                                alt={item.productName || item.product?.name || 'Asset'}
                                                                 className="w-full h-full object-cover"
                                                             />
-                                                        </div>
-                                                    ) : (
-                                                        <span className="text-xl">📦</span>
-                                                    )}
-                                                    <span className="text-sm font-bold text-[var(--text-primary)]">{item.productName || item.product?.name || 'Product'}</span>
-                                                    <span className="text-xs text-[var(--text-muted)]">×{item.quantity}</span>
+                                                        ) : (
+                                                            <div className="w-full h-full flex items-center justify-center text-xl">📦</div>
+                                                        )}
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs font-black text-[var(--admin-text-primary)] line-clamp-1 uppercase tracking-tighter italic">{item.productName || item.product?.name || 'Asset'}</p>
+                                                        <p className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest">Qty: {item.quantity}</p>
+                                                    </div>
                                                 </div>
                                             ))}
-                                            {(order.items?.length || 0) > 5 && (
-                                                <div className="px-4 py-2 bg-purple-500/20 rounded-xl border border-purple-500/30">
-                                                    <span className="text-sm font-black text-purple-400">+{order.items.length - 5} more</span>
+                                            {(order.items?.length || 0) > 4 && (
+                                                <div className="flex items-center justify-center px-6 py-2 bg-[var(--admin-primary)]/10 border border-[var(--admin-primary)]/20 rounded-2xl">
+                                                    <span className="text-[10px] font-black text-[var(--admin-primary)] uppercase tracking-widest">+{order.items.length - 4} Others</span>
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Actions */}
-                                <div className="flex flex-col gap-3">
+                                {/* Operational Actions */}
+                                <div className="flex flex-col gap-4 min-w-[220px]">
                                     <Link
                                         href={`/admin/orders/${order.id}`}
-                                        className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-black rounded-xl text-center hover:shadow-lg hover:shadow-purple-500/30 hover:scale-105 transition-all text-sm"
+                                        className="group/btn relative px-8 py-5 bg-[var(--admin-primary)] text-white font-black rounded-3xl text-center shadow-xl shadow-[var(--admin-primary)]/20 hover:scale-105 active:scale-95 transition-all text-[11px] uppercase tracking-[0.2em] overflow-hidden"
                                     >
-                                        View Details
+                                        <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity" />
+                                        <span className="relative">View Intelligence</span>
                                     </Link>
-                                    <button className="px-6 py-3 bg-[var(--bg-tertiary)] text-[var(--text-primary)] font-bold rounded-xl hover:bg-[var(--bg-elevated)] transition-all text-sm border border-[var(--border-light)]">
-                                        Update Status
+                                    <button className="px-8 py-5 bg-[var(--admin-bg-surface)] text-[var(--admin-text-primary)] font-black rounded-3xl hover:bg-[var(--admin-primary)]/5 transition-all text-[11px] uppercase tracking-[0.2em] border border-[var(--admin-border)]">
+                                        Update Protocol
                                     </button>
-                                    <button className="px-6 py-3 bg-emerald-500/20 text-emerald-400 font-bold rounded-xl hover:bg-emerald-500/30 transition-all text-sm border border-emerald-500/30">
-                                        Print Invoice
+                                    <button className="px-8 py-5 bg-emerald-500/5 text-emerald-500 font-900 rounded-3xl hover:bg-emerald-500 hover:text-white transition-all text-[10px] uppercase tracking-widest border border-emerald-500/10">
+                                        Archive Manifest
                                     </button>
                                 </div>
                             </div>

@@ -2,30 +2,32 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useTenant } from "@/contexts/TenantContext";
+import { showToast } from "@/components/ToastProvider";
 
 export default function CategoriesManagement() {
+    const { selectedTenantId } = useTenant();
     const [categories, setCategories] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [tenantId, setTenantId] = useState("");
 
     useEffect(() => {
-        loadData();
-    }, []);
+        if (selectedTenantId) {
+            loadCategories();
+        }
+    }, [selectedTenantId]);
 
-    const loadData = async () => {
+    const loadCategories = async () => {
+        if (!selectedTenantId) return;
         try {
-            const tenantRes = await fetch("/api/tenants/latest");
-            const tenantData = await tenantRes.json();
-
-            if (tenantData.tenant) {
-                setTenantId(tenantData.tenant.id);
-
-                const catRes = await fetch(`/api/categories?tenantId=${tenantData.tenant.id}`);
-                const catData = await catRes.json();
-                setCategories(catData.categories || []);
+            setLoading(true);
+            const res = await fetch(`/api/categories?tenantId=${selectedTenantId}`);
+            if (res.ok) {
+                const data = await res.json();
+                setCategories(data.categories || []);
             }
         } catch (err) {
-            console.error("Error loading data:", err);
+            console.error("Error loading categories:", err);
+            showToast('error', "Failed to load categories");
         } finally {
             setLoading(false);
         }
@@ -34,136 +36,152 @@ export default function CategoriesManagement() {
     const deleteCategory = async (id: string, name: string) => {
         if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
 
+        const toastId = showToast('loading', `Deleting ${name}...`);
         try {
             const res = await fetch(`/api/categories/${id}`, {
                 method: "DELETE",
             });
 
-            const data = await res.json();
-
             if (res.ok) {
-                alert("✅ Category deleted successfully!");
-                loadData();
+                showToast('success', "Category vanished from system", toastId);
+                loadCategories();
             } else {
-                alert(`❌ Error: ${data.error}`);
+                const data = await res.json();
+                showToast('error', data.error || "Failed to delete category", toastId);
             }
         } catch (err) {
             console.error("Error deleting category:", err);
-            alert("❌ Failed to delete category");
+            showToast('error', "System malfunction during deletion", toastId);
         }
     };
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="flex items-center justify-center h-96">
                 <div className="text-center">
-                    <div className="w-16 h-16 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mb-4" />
-                    <p className="text-sm font-black text-gray-400 uppercase tracking-widest">Loading categories...</p>
+                    <div className="w-16 h-16 border-4 border-[var(--admin-border)] border-t-[var(--admin-primary)] rounded-full animate-spin mx-auto mb-4" />
+                    <p className="text-[10px] font-900 text-[var(--admin-text-muted)] uppercase tracking-[0.4em]">Optimizing Taxonomy Layer...</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-20">
-            {/* Header */}
-            <header className="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-20">
-                        <div className="flex items-center gap-8">
-                            <h1 className="text-2xl font-black tracking-tight text-gray-900 uppercase italic">
-                                <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Categories</span> Management
-                            </h1>
+        <div className="space-y-8">
+            {/* Premium Header */}
+            <div className="relative overflow-hidden rounded-[2.5rem] border border-[var(--admin-border)] bg-[var(--admin-bg-surface)] shadow-2xl p-10">
+                <div className="absolute inset-0 bg-gradient-to-br from-[var(--admin-primary)]/5 via-transparent to-transparent opacity-50" />
+                <div className="relative flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div className="flex items-center gap-8">
+                        <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[var(--admin-primary)] to-[var(--admin-primary)]/60 flex items-center justify-center text-white text-4xl shadow-2xl rotate-3">
+                            📁
                         </div>
-                        <Link
-                            href="/admin/categories/new"
-                            className="px-8 py-3 bg-black text-white font-black rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.2)] transition-all transform hover:-translate-y-0.5 active:scale-95 text-xs tracking-widest uppercase flex items-center gap-2"
-                        >
-                            <span>+</span> Add Category
-                        </Link>
+                        <div>
+                            <h1 className="text-4xl font-black text-[var(--admin-text-primary)] tracking-tight uppercase italic leading-none mb-3">
+                                Category <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Vault</span>
+                            </h1>
+                            <div className="flex items-center gap-3">
+                                <span className="px-4 py-1.5 bg-emerald-500/10 text-emerald-500 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-500/20">
+                                    {categories.length} Taxonomies ACTIVE
+                                </span>
+                            </div>
+                        </div>
                     </div>
+                    <Link
+                        href="/admin/categories/new"
+                        className="group relative px-10 py-5 bg-[var(--admin-text-primary)] text-[var(--admin-bg-surface)] font-black rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-xs tracking-[0.2em] uppercase overflow-hidden"
+                    >
+                        <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <span className="relative">+ Add Category</span>
+                    </Link>
                 </div>
-            </header>
+            </div>
 
-            {/* Content */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            {/* Premium Category Grid */}
+            <div className="px-4 py-6">
                 {categories.length > 0 ? (
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
                         {categories.map((category) => (
                             <div
                                 key={category.id}
-                                className="group bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden hover:shadow-[0_20px_50px_rgba(0,0,0,0.05)] transition-all duration-500"
+                                className="group relative bg-[var(--admin-bg-surface)] rounded-[2.5rem] border border-[var(--admin-border)] overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-[var(--admin-primary)]/10 hover:-translate-y-2"
                             >
-                                {/* Banner Preview */}
-                                <div className="aspect-video w-full bg-gray-100 relative overflow-hidden">
+                                {/* Media Layer */}
+                                <div className="aspect-[16/10] relative overflow-hidden bg-[var(--admin-border)]/20">
                                     {category.image ? (
                                         <img
                                             src={category.image}
                                             alt={category.name}
-                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                            className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-6xl opacity-20 grayscale">
+                                        <div className="w-full h-full flex items-center justify-center text-7xl opacity-10 group-hover:scale-125 transition-transform duration-700">
                                             {category.icon || "📁"}
                                         </div>
                                     )}
-                                    <div className="absolute top-4 left-4 flex gap-2">
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--admin-bg-surface)] via-transparent to-transparent opacity-60" />
+
+                                    {/* Glass Badges */}
+                                    <div className="absolute top-6 left-6 flex gap-3">
                                         {category.isFeatured && (
-                                            <span className="px-3 py-1 bg-amber-500 text-white text-[8px] font-black uppercase tracking-widest rounded-lg shadow-lg">
-                                                Featured
-                                            </span>
+                                            <div className="px-4 py-1.5 bg-amber-500/20 backdrop-blur-md border border-amber-500/30 rounded-xl">
+                                                <span className="text-[10px] font-900 text-amber-500 uppercase tracking-widest">Featured</span>
+                                            </div>
                                         )}
                                         {!category.isActive && (
-                                            <span className="px-3 py-1 bg-gray-500 text-white text-[8px] font-black uppercase tracking-widest rounded-lg shadow-lg">
-                                                Hidden
-                                            </span>
+                                            <div className="px-4 py-1.5 bg-rose-500/20 backdrop-blur-md border border-rose-500/30 rounded-xl">
+                                                <span className="text-[10px] font-900 text-rose-500 uppercase tracking-widest">Hidden</span>
+                                            </div>
                                         )}
                                     </div>
-                                    <div className="absolute bottom-4 right-4 w-12 h-12 bg-white/90 backdrop-blur-md rounded-2xl flex items-center justify-center text-2xl shadow-xl">
+
+                                    <div className="absolute -bottom-6 right-8 w-16 h-16 bg-[var(--admin-bg-surface)] border border-[var(--admin-border)] shadow-2xl rounded-2xl flex items-center justify-center text-3xl group-hover:rotate-12 transition-transform duration-500">
                                         {category.icon || "📁"}
                                     </div>
                                 </div>
 
-                                <div className="p-8">
-                                    <div className="flex items-start justify-between mb-4">
-                                        <div className="flex-1">
-                                            <h3 className="text-xl font-black text-gray-900 group-hover:text-purple-600 transition-colors uppercase italic tracking-tight">{category.name}</h3>
-                                            <div className="flex items-center gap-2 mt-1">
-                                                <span className="text-[10px] font-bold text-gray-400 font-mono tracking-tighter uppercase">Slug:</span>
-                                                <span className="text-[10px] font-black text-purple-600/50">{category.slug}</span>
-                                            </div>
-                                        </div>
+                                {/* Content Layer */}
+                                <div className="p-10 pt-12">
+                                    <h3 className="text-2xl font-black text-[var(--admin-text-primary)] mb-2 uppercase italic tracking-tighter group-hover:text-[var(--admin-primary)] transition-colors">
+                                        {category.name}
+                                    </h3>
+                                    <div className="flex items-center gap-2 mb-6 opacity-40">
+                                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--admin-text-muted)]">Slug:</span>
+                                        <span className="text-[10px] font-bold text-[var(--admin-text-primary)]">{category.slug}</span>
                                     </div>
 
                                     {category.description && (
-                                        <p className="text-sm text-gray-500 line-clamp-2 mb-6 font-medium leading-relaxed">
+                                        <p className="text-sm text-[var(--admin-text-muted)] font-600 line-clamp-2 leading-relaxed mb-8">
                                             {category.description}
                                         </p>
                                     )}
 
-                                    <div className="flex items-center gap-6 mb-8 py-4 border-y border-gray-50">
-                                        <div className="flex flex-col">
-                                            <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Inventory</span>
-                                            <span className="text-sm font-black text-gray-900">{category._count?.products || 0} Products</span>
+                                    <div className="flex items-center justify-between py-6 border-y border-[var(--admin-border)]/50 mb-8">
+                                        <div>
+                                            <p className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest mb-1">Inventory</p>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-lg font-black text-[var(--admin-text-primary)]">{category._count?.products || 0}</span>
+                                                <span className="text-[10px] font-700 text-[var(--admin-text-muted)] uppercase opacity-50">Assets</span>
+                                            </div>
                                         </div>
-                                        <div className="flex flex-col">
-                                            <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Priority</span>
-                                            <span className="text-sm font-black text-gray-900">#{category.displayOrder}</span>
+                                        <div className="text-right">
+                                            <p className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest mb-1">Rank</p>
+                                            <span className="text-lg font-black text-[var(--admin-primary)]">#{category.displayOrder}</span>
                                         </div>
                                     </div>
 
-                                    <div className="flex gap-3">
+                                    <div className="flex gap-4">
                                         <Link
                                             href={`/admin/categories/${category.id}/edit`}
-                                            className="flex-1 py-3 bg-gray-50 text-gray-900 font-black rounded-xl hover:bg-purple-600 hover:text-white transition-all text-[10px] tracking-widest uppercase text-center"
+                                            className="flex-1 py-4 bg-[var(--admin-border)]/30 text-[var(--admin-text-primary)] font-900 rounded-2xl hover:bg-[var(--admin-primary)] hover:text-white transition-all text-[10px] tracking-widest uppercase text-center border border-[var(--admin-border)]"
                                         >
-                                            Modify
+                                            Modify Logic
                                         </Link>
                                         <button
                                             onClick={() => deleteCategory(category.id, category.name)}
-                                            className="w-12 h-12 bg-gray-50 text-gray-400 font-black rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-all flex items-center justify-center"
+                                            className="w-14 h-14 flex items-center justify-center bg-rose-500/5 text-rose-500 rounded-2xl border border-rose-500/10 hover:bg-rose-500 hover:text-white transition-all duration-300"
                                         >
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                                            🗑️
                                         </button>
                                     </div>
                                 </div>
@@ -171,16 +189,19 @@ export default function CategoriesManagement() {
                         ))}
                     </div>
                 ) : (
-                    <div className="text-center py-32 bg-white rounded-[3rem] shadow-sm border border-gray-100">
-                        <div className="text-8xl mb-8 animate-bounce">📁</div>
-                        <h2 className="text-4xl font-black text-gray-900 mb-4 uppercase italic tracking-tight">Empty Archive</h2>
-                        <p className="text-gray-500 mb-10 font-medium tracking-wide">Ready to categorize your luxury inventory?</p>
-                        <Link
-                            href="/admin/categories/new"
-                            className="inline-block px-12 py-5 bg-black text-white font-black rounded-2xl hover:shadow-[0_20px_50px_rgba(0,0,0,0.15)] transition-all transform hover:-translate-y-1 active:scale-95 text-sm tracking-[0.2em] uppercase"
-                        >
-                            Init Category Layer
-                        </Link>
+                    <div className="py-40 text-center bg-[var(--admin-bg-surface)] border border-[var(--admin-border)] rounded-[4rem] shadow-2xl relative overflow-hidden">
+                        <div className="absolute inset-0 bg-gradient-to-b from-[var(--admin-primary)]/5 to-transparent" />
+                        <div className="relative">
+                            <div className="text-[120px] mb-8 grayscale mix-blend-overlay">📁</div>
+                            <h2 className="text-5xl font-black text-[var(--admin-text-primary)] mb-4 tracking-tighter uppercase italic">Null Archive Detected</h2>
+                            <p className="text-[var(--admin-text-muted)] font-700 mb-12 uppercase tracking-widest text-xs opacity-60">Initialize your product taxonomy layer to begin</p>
+                            <Link
+                                href="/admin/categories/new"
+                                className="inline-block px-12 py-6 bg-[var(--admin-primary)] text-white font-black rounded-3xl shadow-2xl shadow-[var(--admin-primary)]/20 hover:scale-110 active:scale-95 transition-all text-xs tracking-[0.3em] uppercase"
+                            >
+                                Init Taxonomy Matrix
+                            </Link>
+                        </div>
                     </div>
                 )}
             </div>
