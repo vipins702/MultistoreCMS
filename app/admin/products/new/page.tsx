@@ -150,7 +150,7 @@ export default function NewProductPage() {
     const removeImageField = (index: number) => {
         setFormData({
             ...formData,
-            images: formData.images.filter((_, i) => i !== index),
+            images: formData.images.filter((_: any, i: number) => i !== index),
         });
     };
 

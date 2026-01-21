@@ -128,7 +128,7 @@ export default function EditProductPage() {
     const removeImageField = (index: number) => {
         setFormData({
             ...formData,
-            images: formData.images.filter((_, i) => i !== index),
+            images: formData.images.filter((_: any, i: number) => i !== index),
         });
     };
 
@@ -331,7 +331,7 @@ export default function EditProductPage() {
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {formData.images.map((image, index) => (
+                                {formData.images.map((image: any, index: number) => (
                                     <ProductImageUploader
                                         key={index}
                                         value={image.url}
