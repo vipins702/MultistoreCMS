@@ -25,6 +25,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
     // Dynamic Branding Logic
     const adminPrimary = selectedTenant?.adminPrimaryColor || "#6366f1";
     const adminTheme = selectedTenant?.adminTheme || "obsidian";
+    const storeUrl = selectedTenant ? `/store/${selectedTenant.slug}` : "/";
 
     // Show loading state
     if (status === "loading") {
@@ -274,7 +275,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                                 <TenantSelector />
 
                                 <Link
-                                    href="/"
+                                    href={storeUrl}
                                     className="btn-primary text-sm py-2 px-4"
                                 >
                                     Live Store

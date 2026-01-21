@@ -1,8 +1,3 @@
-// ============================================
-// E-COMMERCE SAAS - PRISMA SCHEMA
-// Multi-Tenant Architecture with SQLite
-// ============================================
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,281 +7,202 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ============================================
-// GLOBAL CONFIGURATION
-// ============================================
-
 model SystemSetting {
   id        String   @id @default(uuid())
   key       String   @unique
-  value     String   // Value or JSON string
-  group     String   @default("general") // ai, security, mail, etc.
+  value     String
+  group     String   @default("general")
   label     String?
   updatedAt DateTime @updatedAt
 
   @@map("system_settings")
 }
 
-// ============================================
-// 1. TENANT MANAGEMENT
-// ============================================
-
 model Tenant {
-  id          String   @id @default(uuid())
-  name        String
-  slug        String   @unique
-  domain      String?  @unique
-  
-  // Branding - Storefront
-  logo        String?
-  primaryColor String  @default("#61B482")
-  
-  // Branding - CMS Whitelabeling
-  adminTheme  String?  @default("light") // light, dark, obsidian, glass
-  adminPrimaryColor String? @default("#6366f1")
-  adminFont   String?  @default("Inter")
-  adminLogo   String?  // Different logo for admin if needed
-  
-  // Business Information
-  businessType String?  // "retail", "wholesale", "services", "marketplace"
-  taxId       String?   // Tax ID / VAT / GST number
-  
-  // Location & Regional Settings
-  country     String   @default("United States")
-  currency    String   @default("USD")
-  language    String   @default("en")
-  timezone    String   @default("UTC")
-  
-  // Business Address
-  addressLine1 String?
-  addressLine2 String?
-  city        String?
-  state       String?
-  zipCode     String?
-  latitude    Float?
-  longitude   Float?
-  
-  // Contact Information
-  email       String?
-  phone       String?
-  website     String?
-  
-  // Business Hours (stored as JSON string)
-  businessHours String? // JSON: {"monday": {"open": "09:00", "close": "18:00"}, ...}
-  
-  // Theme (just store the ID, no relation)
-  activeThemeId String?
-  
-  // Status
-  isActive    Boolean  @default(true)
-  taxIncluded Boolean  @default(true)
-  plan        String   @default("free") // free, starter, pro, enterprise
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
-  // Relations
-  users       User[]
-  customers   Customer[]
-  categories  Category[]
-  products    Product[]
-  orders      Order[]
-  pages       Page[]
-  banners     Banner[]
-  themes      TenantTheme[]
-  trackingNumbers TrackingNumber[]
-  
-  // Normalized Settings Relations
-  paymentMethods PaymentMethod[]
-  shippingConfig ShippingConfig?
-  shippingZones  ShippingZone[]
-  taxRates       TaxRate[]
-  auditLogs      AuditLog[]
-  themeSnapshots ThemeSnapshot[]
-
-  // AI Relations
+  id                String             @id @default(uuid())
+  name              String
+  slug              String             @unique
+  domain            String?            @unique
+  logo              String?
+  primaryColor      String             @default("#61B482")
+  adminTheme        String?            @default("light")
+  adminPrimaryColor String?            @default("#6366f1")
+  adminFont         String?            @default("Inter")
+  adminLogo         String?
+  businessType      String?
+  taxId             String?
+  country           String             @default("United States")
+  currency          String             @default("USD")
+  language          String             @default("en")
+  timezone          String             @default("UTC")
+  addressLine1      String?
+  addressLine2      String?
+  city              String?
+  state             String?
+  zipCode           String?
+  latitude          Float?
+  longitude         Float?
+  email             String?
+  phone             String?
+  website           String?
+  businessHours     String?
+  activeThemeId     String?
+  isActive          Boolean            @default(true)
+  taxIncluded       Boolean            @default(true)
+  plan              String             @default("free")
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  aiLogs            AILog[]
   aiPromptTemplates AIPromptTemplate[]
   aiStyleReferences AIStyleReference[]
-  aiLogs            AILog[]
-  
+  auditLogs         AuditLog[]
+  banners           Banner[]
+  categories        Category[]
+  customers         Customer[]
+  orders            Order[]
+  pages             Page[]
+  paymentMethods    PaymentMethod[]
+  products          Product[]
+  shippingConfig    ShippingConfig?
+  shippingZones     ShippingZone[]
+  taxRates          TaxRate[]
+  themes            TenantTheme[]
+  themeSnapshots    ThemeSnapshot[]
+  trackingNumbers   TrackingNumber[]
+  users             User[]
+  media             Media[]
+  storage           TenantStorage?
+
   @@map("tenants")
 }
-
-// ============================================
-// 1.1 SETTINGS - NORMALIZED
-// ============================================
 
 model PaymentMethod {
   id        String   @id @default(uuid())
   tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  provider  String   // "stripe", "cod", "upi"
+  provider  String
   isEnabled Boolean  @default(false)
   apiKey    String?
   publicKey String?
-  config    String?  // JSON string for provider-specific meta
-  
+  config    String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, provider])
   @@map("payment_methods")
 }
 
 model ShippingConfig {
-  id              String   @id @default(uuid())
-  tenantId        String   @unique
-  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  freeThreshold   Float    @default(0)
-  baseRate        Float    @default(0)
-  
-  updatedAt       DateTime @updatedAt
+  id            String   @id @default(uuid())
+  tenantId      String   @unique
+  freeThreshold Float    @default(0)
+  baseRate      Float    @default(0)
+  updatedAt     DateTime @updatedAt
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   @@map("shipping_configs")
 }
 
 model ShippingZone {
-  id          String   @id @default(uuid())
-  tenantId    String
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  name        String   // "Domestic", "International"
-  countries   String   // "US,CA,GB" (CSV for simplicity/reporting)
-  status      String   @default("active")
-  
-  createdAt   DateTime @default(now())
+  id        String   @id @default(uuid())
+  tenantId  String
+  name      String
+  countries String
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   @@map("shipping_zones")
 }
 
 model TaxRate {
-  id          String   @id @default(uuid())
-  tenantId    String
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  country     String
-  taxType     String   // "GST", "VAT"
-  rate        Float    // 18.0
-  isActive    Boolean  @default(true)
-  
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(uuid())
+  tenantId  String
+  country   String
+  taxType   String
+  rate      Float
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   @@map("tax_rates")
 }
 
-// ============================================
-// 2. THEME MANAGEMENT
-// ============================================
-
 model Theme {
-  id          String   @id @default(uuid())
-  
-  name        String   @unique
-  slug        String   @unique
-  version     String   @default("1.0.0")
+  id          String          @id @default(uuid())
+  name        String          @unique
+  slug        String          @unique
+  version     String          @default("1.0.0")
   description String?
   thumbnail   String?
-  category    String?  // "grocery", "fashion", "electronics"
-  
-  // Theme Configuration (JSON)
-  configJson  String   // Store as JSON string in SQLite
-  
-  isPremium   Boolean  @default(false)
-  isActive    Boolean  @default(true)
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
-  // Relations
+  category    String?
+  configJson  String
+  isPremium   Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
   tenants     TenantTheme[]
   snapshots   ThemeSnapshot[]
-  
+
   @@map("themes")
 }
 
 model TenantTheme {
-  id        String   @id @default(uuid())
-  tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  themeId   String
-  theme     Theme    @relation(fields: [themeId], references: [id], onDelete: Cascade)
-  
-  // Custom overrides (JSON)
+  id           String   @id @default(uuid())
+  tenantId     String
+  themeId      String
   customConfig String?
-  
-  isActive  Boolean  @default(false)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
+  isActive     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  theme        Theme    @relation(fields: [themeId], references: [id], onDelete: Cascade)
+
   @@unique([tenantId, themeId])
   @@map("tenant_themes")
 }
 
-// ============================================
-// 3. USER MANAGEMENT
-// ============================================
-
-
 model User {
-  id        String   @id @default(uuid())
-  tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  email     String
-  password  String
-  name      String?
-  phone     String?
-  avatar    String?
-  
-  role      UserRole @default(TENANT_ADMIN)
-  status    String   @default("active") // active, inactive, suspended
-  
-  emailVerified Boolean @default(false)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  auditLogs      AuditLog[]
-  createdSnapshots ThemeSnapshot[] @relation("SnapshotCreator")
-
+  id                String             @id @default(uuid())
+  tenantId          String
+  email             String
+  password          String
+  name              String?
+  phone             String?
+  avatar            String?
+  role              UserRole           @default(TENANT_ADMIN)
+  status            String             @default("active")
+  emailVerified     Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
   aiLogs            AILog[]
   aiPromptTemplates AIPromptTemplate[]
   aiStyleReferences AIStyleReference[]
-  
+  auditLogs         AuditLog[]
+  createdSnapshots  ThemeSnapshot[]    @relation("SnapshotCreator")
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   @@unique([tenantId, email])
   @@map("users")
 }
 
-enum UserRole {
-  SUPER_ADMIN
-  TENANT_ADMIN
-}
-
-// Customer Model - Separate from Admin Users
 model Customer {
-  id        String   @id @default(uuid())
-  tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  email     String
-  name      String?
-  phone     String?
-  
-  status    String   @default("active") // active, inactive, suspended
-  
-  emailVerified Boolean @default(false)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  // Relations
-  addresses Address[]
-  orders    Order[]
-  wishlist  Wishlist[]
-  cartItems CartItem[]
-  reviews   Review[]
-  
+  id            String     @id @default(uuid())
+  tenantId      String
+  email         String
+  name          String?
+  phone         String?
+  status        String     @default("active")
+  emailVerified Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  addresses     Address[]
+  cartItems     CartItem[]
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  orders        Order[]
+  reviews       Review[]
+  wishlist      Wishlist[]
+
   @@unique([tenantId, email])
   @@map("customers")
 }
@@ -294,256 +210,381 @@ model Customer {
 model Address {
   id         String   @id @default(uuid())
   customerId String
+  fullName   String
+  phone      String
+  address1   String
+  address2   String?
+  city       String
+  state      String
+  zipCode    String
+  country    String   @default("India")
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  
-  fullName  String
-  phone     String
-  address1  String
-  address2  String?
-  city      String
-  state     String
-  zipCode   String
-  country   String  @default("India")
-  
-  isDefault Boolean @default(false)
-  
-  createdAt DateTime @default(now())
-  
-  orders    Order[]
-  
+  orders     Order[]
+
   @@map("addresses")
 }
 
-
-// ============================================
-// 4. PRODUCT CATALOG
-// ============================================
-
 model Category {
-  id        String   @id @default(uuid())
-  tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  name      String
-  slug      String
-  description String?
-  image     String?
-  icon      String?
-  
-  parentId  String?
-  parent    Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
-  children  Category[] @relation("CategoryHierarchy")
-  
-  displayOrder Int     @default(0)
-  isActive     Boolean @default(true)
-  isFeatured   Boolean @default(false)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  products  Product[]
-  
+  id           String     @id @default(uuid())
+  tenantId     String
+  name         String
+  slug         String
+  description  String?
+  image        String?
+  icon         String?
+  parentId     String?
+  displayOrder Int        @default(0)
+  isActive     Boolean    @default(true)
+  isFeatured   Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  parent       Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children     Category[] @relation("CategoryHierarchy")
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  products     Product[]
+
   @@unique([tenantId, slug])
   @@map("categories")
 }
 
 model Product {
-  id          String   @id @default(uuid())
-  tenantId    String
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  name        String
-  slug        String
-  description String?
-  shortDesc   String?
-  
-  // Pricing
-  price       Float
-  comparePrice Float?
-  costPrice   Float?
-  
-  // Inventory
-  sku         String?
-  stock       Int      @default(0)
-  trackInventory Boolean @default(true)
-  
-  // Category
-  categoryId  String
-  category    Category @relation(fields: [categoryId], references: [id])
-  
-  // SEO
-  metaTitle   String?
-  metaDesc    String?
-  
-  // Status
-  status      String   @default("draft") // draft, published, archived
-  isActive    Boolean  @default(true)
-  isFeatured  Boolean  @default(false)
-  tags        String?
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
-  // Relations
-  images      ProductImage[]
-  orderItems  OrderItem[]
-  wishlist    Wishlist[]
-  cartItems   CartItem[]
-  variants    ProductVariant[]
-  reviews     Review[]
-  
+  id             String           @id @default(uuid())
+  tenantId       String
+  name           String
+  slug           String
+  description    String?
+  shortDesc      String?
+  price          Float
+  comparePrice   Float?
+  costPrice      Float?
+  sku            String?
+  stock          Int              @default(0)
+  trackInventory Boolean          @default(true)
+  categoryId     String
+  metaTitle      String?
+  metaDesc       String?
+  status         String           @default("draft")
+  isActive       Boolean          @default(true)
+  isFeatured     Boolean          @default(false)
+  tags           String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  images         ProductImage[]
+  variants       ProductVariant[]
+  category       Category         @relation(fields: [categoryId], references: [id])
+  tenant         Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  reviews        Review[]
+  wishlist       Wishlist[]
+
   @@unique([tenantId, slug])
   @@map("products")
 }
 
 model ProductImage {
-  id        String  @id @default(uuid())
+  id        String   @id @default(uuid())
   productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  
   url       String
   alt       String?
-  position  Int     @default(0)
-  isPrimary Boolean @default(false)
-  
+  position  Int      @default(0)
+  isPrimary Boolean  @default(false)
   createdAt DateTime @default(now())
-  
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
   @@map("product_images")
 }
 
 model ProductVariant {
-  id        String  @id @default(uuid())
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  
-  name      String
-  sku       String?
-  price     Float?
-  stock     Int     @default(0)
-  
-  // Attributes stored as JSON string
-  attributes String  @default("{}")
-  
-  isActive  Boolean @default(true)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
+  id         String   @id @default(uuid())
+  productId  String
+  name       String
+  sku        String?
+  price      Float?
+  stock      Int      @default(0)
+  attributes String   @default("{}")
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
   @@map("product_variants")
 }
 
-// ============================================
-// 5. SHOPPING CART & WISHLIST
-// ============================================
-
 model CartItem {
-  id        String   @id @default(uuid())
+  id         String   @id @default(uuid())
   customerId String
+  productId  String
+  quantity   Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  
-  productId String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  
-  quantity  Int      @default(1)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
   @@unique([customerId, productId])
   @@map("cart_items")
 }
 
 model Wishlist {
-  id        String   @id @default(uuid())
+  id         String   @id @default(uuid())
   customerId String
+  productId  String
+  createdAt  DateTime @default(now())
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  
-  productId String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  
-  createdAt DateTime @default(now())
-  
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
   @@unique([customerId, productId])
   @@map("wishlist")
 }
 
-// ============================================
-// 6. ORDER MANAGEMENT
-// ============================================
-
 model Order {
-  id          String      @id @default(uuid())
-  tenantId    String
-  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  customerId  String
-  customer    Customer    @relation(fields: [customerId], references: [id])
-  
-  orderNumber String      @unique
-  
-  // Pricing
-  subtotal    Float
-  tax         Float       @default(0)
-  shipping    Float       @default(0)
-  discount    Float       @default(0)
-  total       Float
-  
-  // Status
-  status      OrderStatus @default(PENDING)
-  paymentStatus PaymentStatus @default(PENDING)
-  
-  // Payment & Shipping
-  paymentMethod String?     // "card", "upi", "cod"
-  trackingNumber String?
-  
-  // Shipping Address
+  id                String          @id @default(uuid())
+  tenantId          String
+  customerId        String
+  orderNumber       String          @unique
+  subtotal          Float
+  tax               Float           @default(0)
+  shipping          Float           @default(0)
+  discount          Float           @default(0)
+  total             Float
+  status            OrderStatus     @default(PENDING)
+  paymentStatus     PaymentStatus   @default(PENDING)
+  paymentMethod     String?
+  trackingNumber    String?
   shippingAddressId String
-  shippingAddress   Address @relation(fields: [shippingAddressId], references: [id])
-  
-  notes       String?
-  
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  
-  // Relations
-  items       OrderItem[]
-  trackingNumbers TrackingNumber[]
-  
+  notes             String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  items             OrderItem[]
+  customer          Customer        @relation(fields: [customerId], references: [id])
+  shippingAddress   Address         @relation(fields: [shippingAddressId], references: [id])
+  tenant            Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  trackingNumbers   TrackingNumber?
+
   @@map("orders")
 }
 
 model TrackingNumber {
-  id          String   @id @default(uuid())
-  tenantId    String
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  orderId     String   @unique
-  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  
-  // Tracking number format: {prefix}-{sequence}-{year}
-  trackingNumber String @unique
-  prefix      String   @default("TRACK") // Customizable per tenant
-  sequence    Int      // Auto-incrementing per tenant
-  year        Int      // Year of generation
-  
-  // Courier details
-  courier     String?  // e.g., "FedEx", "DHL", "India Post"
-  courierTrackingId String? // Actual courier tracking ID if different
-  
-  // Status
-  status      String   @default("GENERATED") // GENERATED, ASSIGNED, IN_TRANSIT, DELIVERED
-  
-  // Metadata
-  generatedBy String?  // User ID who generated
-  generatedAt DateTime @default(now())
-  assignedAt  DateTime?
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
-  @@map("tracking_numbers")
+  id                String    @id @default(uuid())
+  tenantId          String
+  orderId           String    @unique
+  trackingNumber    String    @unique
+  prefix            String    @default("TRACK")
+  sequence          Int
+  year              Int
+  courier           String?
+  courierTrackingId String?
+  status            String    @default("GENERATED")
+  generatedBy       String?
+  generatedAt       DateTime  @default(now())
+  assignedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  order             Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   @@index([tenantId, sequence])
   @@index([tenantId, year])
+  @@map("tracking_numbers")
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  productId   String
+  productName String
+  quantity    Int
+  price       Float
+  total       Float
+  createdAt   DateTime @default(now())
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  productId  String
+  customerId String
+  rating     Int
+  title      String?
+  content    String?
+  isVerified Boolean  @default(false)
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
+
+model Banner {
+  id        String   @id @default(uuid())
+  tenantId  String
+  title     String
+  subtitle  String?
+  image     String
+  link      String?
+  position  Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("banners")
+}
+
+model Page {
+  id        String   @id @default(uuid())
+  tenantId  String
+  title     String
+  slug      String
+  content   String
+  metaTitle String?
+  metaDesc  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, slug])
+  @@map("pages")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  tenantId   String?
+  userId     String?
+  actorType  String   @default("user")
+  actorEmail String?
+  action     String
+  entityType String
+  entityId   String?
+  content    String?
+  metadata   String?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  tenant     Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([tenantId])
+  @@index([entityType, entityId])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+model ThemeSnapshot {
+  id            String   @id @default(uuid())
+  tenantId      String
+  themeId       String
+  name          String?
+  configJson    String
+  createdBy     String?
+  createdAt     DateTime @default(now())
+  createdByUser User?    @relation("SnapshotCreator", fields: [createdBy], references: [id])
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  theme         Theme    @relation(fields: [themeId], references: [id])
+
+  @@index([tenantId, themeId])
+  @@map("theme_snapshots")
+}
+
+model LLMModel {
+  id              String   @id @default(uuid())
+  provider        String
+  modelId         String
+  displayName     String
+  category        String
+  contextWindow   Int?
+  maxOutput       Int?
+  costPer1kInput  Float?
+  costPer1kOutput Float?
+  isActive        Boolean  @default(true)
+  isDefault       Boolean  @default(false)
+  features        String?
+  metadata        String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([provider, modelId])
+  @@map("llm_models")
+}
+
+model AIPromptTemplate {
+  id             String   @id @default(uuid())
+  tenantId       String?
+  userId         String?
+  name           String
+  description    String?
+  coverImage     String?
+  referenceImage String?
+  configJson     String   @default("{}")
+  promptText     String   @default("")
+  category       String   @default("product-view")
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  tenant         Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user           User?    @relation(fields: [userId], references: [id])
+
+  @@index([tenantId])
+  @@index([userId])
+  @@map("ai_prompt_templates")
+}
+
+model AIStyleReference {
+  id        String   @id @default(uuid())
+  tenantId  String?
+  userId    String?
+  name      String
+  imageUrl  String
+  category  String   @default("background")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([tenantId])
+  @@index([userId])
+  @@map("ai_style_references")
+}
+
+model AILog {
+  id           String   @id @default(uuid())
+  tenantId     String?
+  userId       String?
+  traceId      String?
+  endpoint     String
+  model        String?
+  prompt       String?
+  inputTokens  Int?
+  outputTokens Int?
+  status       String
+  error        String?
+  latencyMs    Int?
+  response     String?
+  metadata     String?
+  maxOutput    Int?
+  createdAt    DateTime @default(now())
+  tenant       Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user         User?    @relation(fields: [userId], references: [id])
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([status])
+  @@map("ai_logs")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  TENANT_ADMIN
 }
 
 enum OrderStatus {
@@ -562,252 +603,56 @@ enum PaymentStatus {
   REFUNDED
 }
 
-model OrderItem {
-  id        String  @id @default(uuid())
-  orderId   String
-  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+model Media {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   
-  productId String
-  product   Product @relation(fields: [productId], references: [id])
+  // File info
+  fileName     String
+  originalName String
+  mimeType     String
+  size         Int
   
-  productName String
-  quantity  Int
-  price     Float
-  total     Float
+  // Vercel Blob info
+  url          String            // Public blob URL
+  pathname     String   @unique  // Path in blob storage
   
-  createdAt DateTime @default(now())
+  // Organization
+  folder       String            // branding, hero, products, categories
+  entityType   String?           // product, category, etc.
+  entityId     String?           // Related entity ID
   
-  @@map("order_items")
-}
-
-// ============================================
-// 7. REVIEWS & RATINGS
-// ============================================
-
-model Review {
-  id        String  @id @default(uuid())
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  // Metadata
+  alt          String?
+  width        Int?
+  height       Int?
   
-  customerId String
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  isMain       Boolean  @default(false)
+  sortOrder    Int      @default(0)
   
-  rating    Int     // 1-5
-  title     String?
-  content   String?
-  
-  isVerified Boolean @default(false)
-  isApproved Boolean @default(false)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  @@map("reviews")
-}
-
-// ============================================
-// 8. CMS & CONTENT
-// ============================================
-
-model Banner {
-  id        String   @id @default(uuid())
-  tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  title     String
-  subtitle  String?
-  image     String
-  link      String?
-  
-  position  Int      @default(0)
-  isActive  Boolean  @default(true)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  @@map("banners")
-}
-
-model Page {
-  id        String   @id @default(uuid())
-  tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  title     String
-  slug      String
-  content   String   // Page builder JSON as string
-  
-  metaTitle String?
-  metaDesc  String?
-  
-  isActive  Boolean  @default(true)
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  
-  @@unique([tenantId, slug])
-  @@map("pages")
-}
-// ============================================
-// 9. LOGGING & VERSIONING
-// ============================================
-
-model AuditLog {
-  id          String   @id @default(uuid())
-  tenantId    String?  // NULL for global platform actions
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  userId      String?
-  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  
-  // Actor Info (for unauthenticated or customer actions)
-  actorType   String   @default("user") // user, customer, system
-  actorEmail  String?
-  
-  action      String   // CREATE, UPDATE, DELETE, LOGIN, ACTIVATE_THEME, etc.
-  entityType  String   // Product, Order, Theme, Tenant, etc.
-  entityId    String?
-  
-  content     String?  // Descriptive text: "Update product 'Nike Shoes' price to $99"
-  metadata    String?  // JSON string for technical diffs or state
-  
-  ipAddress   String?
-  userAgent   String?
-  
-  createdAt   DateTime @default(now())
-
-  @@index([tenantId])
-  @@index([entityType, entityId])
-  @@index([action])
-  @@map("audit_logs")
-}
-
-model ThemeSnapshot {
-  id          String   @id @default(uuid())
-  tenantId    String
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  themeId     String
-  theme       Theme    @relation(fields: [themeId], references: [id])
-  
-  name        String?  // "Before Holiday Sale", "Backup 2024-01-01"
-  configJson  String   // Snapshot of the theme settings
-  
-  createdBy   String?
-  createdByUser User?  @relation("SnapshotCreator", fields: [createdBy], references: [id], onDelete: SetNull)
-  
-  createdAt   DateTime @default(now())
-
-  @@index([tenantId, themeId])
-  @@map("theme_snapshots")
-}
-
-// ============================================
-// AI/LLM MODELS MANAGEMENT
-// ============================================
-
-model LLMModel {
-  id          String   @id @default(uuid())
-  provider    String   // 'google', 'openai', 'anthropic', 'mistral', etc.
-  modelId     String   // 'gemini-1.5-pro', 'gpt-4', 'claude-3-opus', etc.
-  displayName String   // Human-readable name
-  category    String   // 'text', 'vision', 'image', 'embedding'
-  contextWindow Int?   // Max tokens for context
-  maxOutput   Int?     // Max output tokens
-  costPer1kInput Float? // Cost per 1K input tokens
-  costPer1kOutput Float? // Cost per 1K output tokens
-  isActive    Boolean  @default(true)
-  isDefault   Boolean  @default(false)
-  features    String?  // JSON array of features
-  metadata    String?  // Additional JSON metadata
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@unique([provider, modelId])
-  @@map("llm_models")
-}
-
-// AI STUDIO TEMPLATES - CONFIGURABLE
-model AIPromptTemplate {
-  id          String   @id @default(uuid())
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  userId      String?
-  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  name        String   // "Luxury Front View"
-  description String?
-  coverImage  String?
-  referenceImage String? // Stores the Style/Model image to reuse
-  configJson  String   @default("{}") // Stores flags like { useProduct: true }
-  promptText  String   @default("")
-  category    String   @default("product-view") // product-view, lifestyle, social
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([tenantId])
-  @@index([userId])
-  @@map("ai_prompt_templates")
-}
-
-// STYLE REFERENCE GALLERY - COVER IMAGES
-model AIStyleReference {
-  id          String   @id @default(uuid())
-
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  userId      String?
-  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  name        String   // "Minimalist Marble"
-  imageUrl    String   // URL to reference image
-  category    String   @default("background") // background, pose, lighting
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([tenantId])
-  @@index([userId])
-  @@map("ai_style_references")
-}
-
-// ============================================
-// LOGGING
-// ============================================
-
-model AILog {
-  id          String   @id @default(uuid())
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  userId      String?
-  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  traceId     String?  
-  endpoint    String   // e.g. "studio"
-  model       String?  // e.g. "gemini-1.5-flash"
-  prompt      String?  // Store text prompt (maybe truncated if huge)
-  inputTokens Int?
-  outputTokens Int?
-  status      String   // "SUCCESS", "FAILED"
-  error       String?
-  latencyMs   Int?
-  
-  response    String?  // Truncated text response or short summary
-  metadata    String?  // JSON string for extra context (e.g. { imageUrl: "..." })
-  
-  maxOutput   Int?     // Snapshot of max tokens setting used
-  
-  createdAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
   
   @@index([tenantId])
-  @@index([userId])
-  @@index([createdAt])
-  @@index([status])
-  @@map("ai_logs")
+  @@index([tenantId, folder])
+  @@index([tenantId, entityType, entityId])
+  @@map("media")
+}
+
+model TenantStorage {
+  id         String @id @default(cuid())
+  tenantId   String @unique
+  tenant     Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  usedBytes  BigInt @default(0)
+  fileCount  Int    @default(0)
+  
+  // Limit based on plan (in bytes)
+  // Free: 500MB, Basic: 2GB, Pro: 10GB
+  limitBytes BigInt @default(524288000) // 500MB
+  
+  updatedAt  DateTime @updatedAt
+  
+  @@map("tenant_storage")
 }

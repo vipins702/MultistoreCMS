@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import bcrypt from "bcryptjs";
 
 export async function POST(request: NextRequest) {
     try {
@@ -27,6 +28,7 @@ export async function POST(request: NextRequest) {
             categories,
             logo,
             businessHours,
+            password,
         } = body;
 
         // Validate required fields
@@ -88,22 +90,46 @@ export async function POST(request: NextRequest) {
                     }
                     : {}),
             },
-            include: {
-                categories: true,
-            },
         });
+
+        console.log(`✅ Tenant created: ${tenant.slug} (${tenant.id})`);
+
+        // 2. Create the Admin User
+        if (password && email) {
+            const hashedPassword = await bcrypt.hash(password, 10);
+            await prisma.user.create({
+                data: {
+                    tenantId: tenant.id,
+                    email: email,
+                    password: hashedPassword,
+                    name: "Admin",
+                    role: "TENANT_ADMIN",
+                    status: "active"
+                }
+            });
+            console.log(`✅ Admin user created for: ${email}`);
+        }
 
         // ✅ Create TenantTheme relationship if theme was selected
         if (selectedTheme) {
             try {
-                await prisma.tenantTheme.create({
-                    data: {
-                        tenantId: tenant.id,
-                        themeId: selectedTheme,
-                        isActive: true,
-                    },
+                // Find theme by slug if selectedTheme is a slug (case in frontend)
+                const themeRecord = await prisma.theme.findUnique({
+                    where: { slug: selectedTheme }
                 });
-                console.log(`✅ Created TenantTheme relationship for theme: ${selectedTheme}`);
+
+                if (themeRecord) {
+                    await prisma.tenantTheme.create({
+                        data: {
+                            tenantId: tenant.id,
+                            themeId: themeRecord.id,
+                            isActive: true,
+                        },
+                    });
+                    console.log(`✅ Created TenantTheme relationship for theme: ${themeRecord.slug}`);
+                } else {
+                    console.warn(`⚠️ Theme not found in DB: ${selectedTheme}`);
+                }
 
                 // ✅ Auto-initialize default 'Home' page
                 await prisma.page.create({

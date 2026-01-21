@@ -12,12 +12,11 @@ const steps = [
 ];
 
 const themes = [
-    { id: "grocery", name: "Grocery Fresh", colors: ["#61B482", "#4CAF50"], industry: "Food & Grocery", icon: "🛒" },
-    { id: "fashion", name: "Fashion Modern", colors: ["#E91E63", "#9C27B0"], industry: "Fashion", icon: "👗" },
-    { id: "tech", name: "Tech Blue", colors: ["#2196F3", "#00BCD4"], industry: "Electronics", icon: "💻" },
-    { id: "furniture", name: "Furniture Warm", colors: ["#FF9800", "#FF5722"], industry: "Furniture", icon: "🛋️" },
-    { id: "health", name: "Health Care", colors: ["#4CAF50", "#8BC34A"], industry: "Health & Wellness", icon: "💊" },
-    { id: "minimal", name: "Minimal Clean", colors: ["#607D8B", "#9E9E9E"], industry: "General", icon: "✨" },
+    { id: "grocery-fresh", name: "Grocery Fresh", colors: ["#61B482", "#4CAF50"], industry: "Food & Grocery", icon: "🛒" },
+    { id: "fashion-boutique", name: "Fashion Boutique", colors: ["#E91E63", "#9C27B0"], industry: "Fashion", icon: "👗" },
+    { id: "beauty-wellness", name: "Beauty & Wellness", colors: ["#FF6B9D", "#C44569"], industry: "Beauty", icon: "💄" },
+    { id: "equinox-healthcare", name: "Equinox Healthcare", colors: ["#0066B3", "#00A6A6"], industry: "Healthcare", icon: "🏥" },
+    { id: "minimal-clean", name: "Minimal Clean", colors: ["#607D8B", "#9E9E9E"], industry: "General", icon: "✨" },
 ];
 
 const countries = [
@@ -52,6 +51,7 @@ export default function OnboardingPage() {
         taxId: "",
         industry: "",
         logo: "",
+        password: "",
 
         // Location & Regional
         country: "United States",
@@ -309,6 +309,21 @@ export default function OnboardingPage() {
                                         />
                                         <span className="text-gray-500 font-medium">.metastore.com</span>
                                     </div>
+                                </div>
+                                <div className="md:col-span-2">
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Admin Password *
+                                    </label>
+                                    <input
+                                        type="password"
+                                        value={formData.password}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, password: e.target.value })
+                                        }
+                                        placeholder="••••••••"
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
+                                    />
+                                    <p className="text-xs text-gray-500 mt-1">This will be your administrator password for the CMS</p>
                                 </div>
 
                                 <div>

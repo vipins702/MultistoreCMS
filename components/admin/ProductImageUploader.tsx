@@ -33,7 +33,7 @@ export default function ProductImageUploader({
             const formData = new FormData();
             formData.append("file", file);
             formData.append("tenantId", tenantId || "global");
-            formData.append("category", "products");
+            formData.append("folder", "products");
 
             const res = await fetch("/api/upload", {
                 method: "POST",
