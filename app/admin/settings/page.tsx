@@ -76,55 +76,70 @@ export default function AdminSettingsPage() {
     ];
 
     return (
-        <div className="space-y-8">
-            <div className="mb-2">
-                <h1 className="text-4xl font-black text-slate-900 mb-2 tracking-tight">System Configuration</h1>
-                <p className="text-slate-500 font-medium tracking-tight">Manage the operational DNA of your e-commerce engine</p>
+        <div className="max-w-7xl mx-auto space-y-12 animate-in fade-in duration-1000 pb-20">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <h1 className="text-5xl font-black text-[var(--admin-text-primary)] mb-4 tracking-tighter uppercase italic leading-none">
+                        Command <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Deck</span>
+                    </h1>
+                    <div className="flex items-center gap-3">
+                        <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
+                        <p className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] opacity-60">System Operational Parameters Active</p>
+                    </div>
+                </div>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {settingCards.map((card, i) => (
                     <Link
                         key={i}
                         href={card.href}
-                        className="group bg-white rounded-[3rem] p-10 border border-slate-100 shadow-xl shadow-slate-200/40 hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-500 hover:-translate-y-2 flex flex-col h-full"
+                        className="group relative bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border border-[var(--admin-border)] shadow-2xl hover:shadow-indigo-500/5 transition-all duration-700 hover:-translate-y-3 flex flex-col h-full overflow-hidden"
                     >
-                        <div className={`w-16 h-16 ${card.color} rounded-2xl flex items-center justify-center text-3xl mb-8 group-hover:rotate-12 transition-transform`}>
-                            {card.icon}
+                        {/* Background Ornament */}
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--admin-primary)] opacity-[0.03] -mr-16 -mt-16 rounded-full blur-3xl group-hover:opacity-[0.08] transition-opacity duration-700" />
+
+                        <div className={`w-16 h-16 ${card.color.split(' ')[0].replace('bg-', 'bg-')}/10 border border-${card.color.split(' ')[0].replace('bg-', '')}/20 rounded-2xl flex items-center justify-center text-3xl mb-8 group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 shadow-inner`}>
+                            <span className="filter grayscale group-hover:grayscale-0 transition-all duration-500">{card.icon}</span>
                         </div>
 
-                        <div className="flex-1">
-                            <div className="flex items-center justify-between mb-3">
-                                <h3 className="text-xl font-900 text-slate-900 tracking-tight">{card.title}</h3>
-                                <span className="text-[9px] font-900 uppercase tracking-widest px-2 py-1 bg-slate-100 text-slate-400 rounded-md">
+                        <div className="flex-1 relative z-10">
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-lg font-black text-[var(--admin-text-primary)] tracking-tight uppercase italic leading-none">{card.title}</h3>
+                                <span className="text-[8px] font-black uppercase tracking-[0.2em] px-3 py-1 bg-[var(--admin-border)]/20 text-[var(--admin-text-muted)] rounded-lg border border-[var(--admin-border)] opacity-60 group-hover:opacity-100 transition-opacity">
                                     {card.status}
                                 </span>
                             </div>
-                            <p className="text-slate-500 font-medium text-sm leading-relaxed tracking-tight">
+                            <p className="text-[var(--admin-text-muted)] font-black text-[11px] leading-relaxed uppercase tracking-widest opacity-40 group-hover:opacity-60 transition-opacity italic">
                                 {card.description}
                             </p>
                         </div>
 
-                        <div className="mt-8 pt-8 border-t border-slate-50 flex items-center justify-between">
-                            <span className="text-xs font-900 text-indigo-500 uppercase tracking-widest group-hover:translate-x-1 transition-transform">Configure Settings</span>
-                            <span className="text-slate-300 group-hover:text-indigo-500 transition-colors">→</span>
+                        <div className="mt-10 pt-8 border-t border-[var(--admin-border)] flex items-center justify-between relative z-10">
+                            <span className="text-[9px] font-black text-[var(--admin-primary)] uppercase tracking-[0.3em] group-hover:translate-x-2 transition-transform duration-500 italic">Access Protocol</span>
+                            <span className="text-2xl opacity-20 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-500 text-[var(--admin-primary)]">→</span>
                         </div>
                     </Link>
                 ))}
             </div>
 
-            {/* Quick Actions / Integration Status */}
-            <div className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-[3rem] p-12 text-white shadow-2xl relative overflow-hidden mt-12">
-                <div className="absolute inset-0 bg-grid-white/5" />
-                <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
-                    <div className="max-w-xl">
-                        <h2 className="text-3xl font-black mb-4 tracking-tighter">Need advanced customization?</h2>
-                        <p className="text-indigo-100 font-medium tracking-tight">
-                            Access our API documentation to learn how to hook into our core setting engine for custom storefront integrations.
+            {/* Global Telemetry Control */}
+            <div className="relative bg-[var(--admin-bg-surface)] rounded-[4rem] p-12 border border-[var(--admin-border)] shadow-2xl overflow-hidden mt-16 group">
+                <div className="absolute inset-0 pattern-bg opacity-5 pointer-events-none" />
+                <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-indigo-500/5 -mr-80 -mt-80 rounded-full blur-[100px] pointer-events-none group-hover:opacity-20 transition-opacity duration-1000" />
+
+                <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
+                    <div className="max-w-2xl text-center lg:text-left">
+                        <h2 className="text-4xl font-black text-[var(--admin-text-primary)] mb-6 tracking-tighter uppercase italic leading-none">
+                            Nexus <span className="text-[var(--admin-text-muted)] font-400 opacity-50">API Terminal</span>
+                        </h2>
+                        <p className="text-[12px] text-[var(--admin-text-muted)] font-black uppercase tracking-[0.25em] leading-loose opacity-60 italic">
+                            Integrate external neural networks and custom storefront protocols via our high-bandwidth documentation portal.
                         </p>
                     </div>
-                    <button className="px-10 py-5 bg-white text-indigo-600 font-900 rounded-2xl shadow-2xl hover:bg-slate-50 transition-all whitespace-nowrap">
-                        Developers Hub API
+                    <button className="group relative px-14 py-6 bg-[var(--admin-text-primary)] text-[var(--admin-bg-surface)] font-black rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-[11px] tracking-[0.4em] uppercase overflow-hidden italic">
+                        <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                        Initialize Connection
                     </button>
                 </div>
             </div>

@@ -98,7 +98,7 @@ export default function EditProductPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     ...formData,
-                    images: formData.images.filter((img) => img.url),
+                    images: formData.images.filter((img: any) => img.url),
                 }),
             });
 

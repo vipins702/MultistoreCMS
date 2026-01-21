@@ -115,7 +115,7 @@ export default function NewProductPage() {
             const payload = {
                 ...formData,
                 tenantId,
-                images: formData.images.filter((img) => img.url),
+                images: formData.images.filter((img: any) => img.url),
             };
 
             const res = await fetch("/api/products", {

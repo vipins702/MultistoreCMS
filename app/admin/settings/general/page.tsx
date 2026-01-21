@@ -72,133 +72,159 @@ export default function GeneralSettingsPage() {
     }
 
     return (
-        <div className="max-w-4xl mx-auto space-y-8 pb-12">
-            <div>
-                <h1 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">General Settings</h1>
-                <p className="text-slate-500 font-medium tracking-tight">Configure your store's primary identity and regional formats</p>
+        <div className="max-w-4xl mx-auto space-y-12 animate-in fade-in duration-1000 pb-20">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <h1 className="text-5xl font-black text-[var(--admin-text-primary)] mb-4 tracking-tighter uppercase italic leading-none">
+                        Command <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Core</span>
+                    </h1>
+                    <div className="flex items-center gap-3">
+                        <span className="w-2 h-2 rounded-full bg-[var(--admin-primary)] animate-pulse shadow-[0_0_10px_var(--admin-primary)]" />
+                        <p className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] opacity-60">Master configuration interface</p>
+                    </div>
+                </div>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-8">
+            <form onSubmit={handleSave} className="space-y-10">
                 {/* Store Profile */}
-                <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-xl shadow-slate-200/40">
-                    <h2 className="text-xl font-900 text-slate-800 mb-8 flex items-center gap-3">
-                        <span className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center text-sm">🆔</span>
-                        Store Identity
+                <div className="bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border border-[var(--admin-border)] shadow-2xl relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--admin-primary)]/5 -mr-32 -mt-32 rounded-full blur-3xl pointer-events-none" />
+
+                    <h2 className="text-xl font-black text-[var(--admin-text-primary)] mb-10 flex items-center gap-4 uppercase italic">
+                        <span className="w-12 h-12 rounded-2xl bg-[var(--admin-border)]/20 flex items-center justify-center text-xl shadow-inner group-hover:bg-[var(--admin-primary)] group-hover:text-white transition-all duration-500">🆔</span>
+                        Entity <span className="font-400 opacity-50">Foundation</span>
                     </h2>
 
-                    <div className="grid md:grid-cols-2 gap-8">
-                        <div className="space-y-2">
-                            <label className="text-xs font-800 text-slate-500 uppercase tracking-widest ml-1">Store Name</label>
+                    <div className="grid md:grid-cols-2 gap-10">
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] ml-4 opacity-60">Nexus Name</label>
                             <input
                                 type="text"
                                 value={tenant.name || ""}
                                 onChange={(e) => setTenant({ ...tenant, name: e.target.value })}
-                                className="w-full px-6 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900"
+                                className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] shadow-inner italic"
+                                placeholder="Store Identity"
                             />
                         </div>
-                        <div className="space-y-2">
-                            <label className="text-xs font-800 text-slate-500 uppercase tracking-widest ml-1">Store Slug (URL)</label>
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] ml-4 opacity-60">Vector Slug (Permanent)</label>
                             <input
                                 type="text"
                                 value={tenant.slug || ""}
                                 disabled
-                                className="w-full px-6 py-4 bg-slate-100 border-2 border-slate-100 rounded-2xl font-bold text-slate-400 cursor-not-allowed"
+                                className="w-full px-8 py-5 bg-[var(--admin-border)]/5 border-2 border-[var(--admin-border)]/30 rounded-2xl font-black text-xs uppercase tracking-widest text-[var(--admin-text-muted)] cursor-not-allowed opacity-50 italic"
                             />
                         </div>
-                        <div className="space-y-2">
-                            <label className="text-xs font-800 text-slate-500 uppercase tracking-widest ml-1">Support Email</label>
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] ml-4 opacity-60">Response Email</label>
                             <input
                                 type="email"
                                 value={tenant.email || ""}
                                 onChange={(e) => setTenant({ ...tenant, email: e.target.value })}
-                                className="w-full px-6 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900"
+                                className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] shadow-inner italic"
+                                placeholder="communications@nexus.net"
                             />
                         </div>
-                        <div className="space-y-2">
-                            <label className="text-xs font-800 text-slate-500 uppercase tracking-widest ml-1">Support Phone</label>
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] ml-4 opacity-60">Telemetry Phone</label>
                             <input
                                 type="tel"
                                 value={tenant.phone || ""}
                                 onChange={(e) => setTenant({ ...tenant, phone: e.target.value })}
-                                className="w-full px-6 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900"
+                                className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] shadow-inner italic"
+                                placeholder="+XX XXXXX XXXXX"
                             />
                         </div>
-                        <div className="md:col-span-2 space-y-2">
-                            <label className="text-xs font-800 text-slate-500 uppercase tracking-widest ml-1">Custom Domain</label>
+                        <div className="md:col-span-2 space-y-3 border-t border-[var(--admin-border)] pt-8 mt-4">
+                            <label className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] ml-4 opacity-60">Neural Domain Redirect</label>
                             <div className="relative">
-                                <span className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400">🌐</span>
+                                <span className="absolute left-8 top-1/2 -translate-y-1/2 text-xl filter grayscale opacity-40">🌐</span>
                                 <input
                                     type="text"
-                                    placeholder="e.g. www.mystore.com"
+                                    placeholder="e.g. protocol.nexus.com"
                                     value={tenant.domain || ""}
                                     onChange={(e) => setTenant({ ...tenant, domain: e.target.value })}
-                                    className="w-full px-14 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900"
+                                    className="w-full px-16 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-black text-xs uppercase tracking-[0.2em] text-[var(--admin-text-primary)] shadow-inner italic"
                                 />
                             </div>
-                            <p className="text-[10px] text-slate-400 font-bold mt-1 px-4"> Point your A record to <span className="text-indigo-500">76.76.21.21</span> (Vercel) or CNAME to <span className="text-indigo-500">cname.vercel-dns.com</span> </p>
+                            <div className="mt-4 px-6 py-4 bg-indigo-500/5 border border-indigo-500/20 rounded-2xl">
+                                <p className="text-[9px] text-[var(--admin-text-muted)] font-black uppercase tracking-widest leading-relaxed">
+                                    Point your A record to <span className="text-indigo-400">76.76.21.21</span> or CNAME to <span className="text-indigo-400">cname-nexus.vercel.app</span>
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Regional & Localization */}
-                <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-xl shadow-slate-200/40">
-                    <h2 className="text-xl font-900 text-slate-800 mb-8 flex items-center gap-3">
-                        <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-500 flex items-center justify-center text-sm">🌍</span>
-                        Localization
+                <div className="bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border border-[var(--admin-border)] shadow-2xl relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 -mr-32 -mt-32 rounded-full blur-3xl pointer-events-none" />
+
+                    <h2 className="text-xl font-black text-[var(--admin-text-primary)] mb-10 flex items-center gap-4 uppercase italic">
+                        <span className="w-12 h-12 rounded-2xl bg-[var(--admin-border)]/20 flex items-center justify-center text-xl shadow-inner group-hover:bg-emerald-500 group-hover:text-white transition-all duration-500">🌍</span>
+                        Regional <span className="font-400 opacity-50">Synchronization</span>
                     </h2>
 
-                    <div className="grid md:grid-cols-2 gap-8">
-                        <div className="space-y-2">
-                            <label className="text-xs font-800 text-slate-500 uppercase tracking-widest ml-1">Primary Currency</label>
-                            <select
-                                value={tenant.currency || "INR"}
-                                onChange={(e) => setTenant({ ...tenant, currency: e.target.value })}
-                                className="w-full px-6 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900 appearance-none"
-                            >
-                                <option value="INR">INR - Indian Rupee (₹)</option>
-                                <option value="USD">USD - US Dollar ($)</option>
-                                <option value="EUR">EUR - Euro (€)</option>
-                                <option value="GBP">GBP - British Pound (£)</option>
-                            </select>
+                    <div className="grid md:grid-cols-2 gap-10">
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] ml-4 opacity-60">Primary Ledger Currency</label>
+                            <div className="relative">
+                                <select
+                                    value={tenant.currency || "INR"}
+                                    onChange={(e) => setTenant({ ...tenant, currency: e.target.value })}
+                                    className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] shadow-inner appearance-none italic"
+                                >
+                                    <option value="INR">INR - Indian Rupee (₹)</option>
+                                    <option value="USD">USD - US Dollar ($)</option>
+                                    <option value="EUR">EUR - Euro (€)</option>
+                                    <option value="GBP">GBP - British Pound (£)</option>
+                                </select>
+                                <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--admin-text-muted)] opacity-50">▼</div>
+                            </div>
                         </div>
-                        <div className="space-y-2">
-                            <label className="text-xs font-800 text-slate-500 uppercase tracking-widest ml-1">Timezone</label>
-                            <select
-                                value={tenant.timezone || "Asia/Kolkata"}
-                                onChange={(e) => setTenant({ ...tenant, timezone: e.target.value })}
-                                className="w-full px-6 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900 appearance-none"
-                            >
-                                <option value="Asia/Kolkata">India (GMT+5:30)</option>
-                                <option value="UTC">UTC (GMT+0)</option>
-                                <option value="America/New_York">Eastern Time (NYC)</option>
-                            </select>
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] ml-4 opacity-60">Temporal Zone</label>
+                            <div className="relative">
+                                <select
+                                    value={tenant.timezone || "Asia/Kolkata"}
+                                    onChange={(e) => setTenant({ ...tenant, timezone: e.target.value })}
+                                    className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] shadow-inner appearance-none italic"
+                                >
+                                    <option value="Asia/Kolkata">India (GMT+5:30)</option>
+                                    <option value="UTC">UTC (GMT+0)</option>
+                                    <option value="America/New_York">Eastern Sector (NYC)</option>
+                                </select>
+                                <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--admin-text-muted)] opacity-50">▼</div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Action Bar */}
-                <div className="flex items-center justify-between pt-4">
+                <div className="flex items-center justify-between p-8 bg-[var(--admin-border)]/10 rounded-[2.5rem] border border-[var(--admin-border)] backdrop-blur-xl">
                     <button
                         type="button"
                         onClick={loadTenantDetails}
-                        className="text-sm font-800 text-slate-400 hover:text-slate-600 transition-colors uppercase tracking-widest flex items-center gap-2"
+                        className="group flex items-center gap-3 px-8 py-4 text-[10px] font-black text-[var(--admin-text-muted)] hover:text-[var(--admin-text-primary)] uppercase tracking-widest transition-all italic"
                     >
-                        <span>🔄</span> Reset Changes
+                        <span className="text-lg group-hover:rotate-180 transition-transform duration-500">🔄</span>
+                        Restore Defaults
                     </button>
                     <button
                         type="submit"
                         disabled={saving}
-                        className="btn-primary flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="group relative px-12 py-5 bg-[var(--admin-text-primary)] text-[var(--admin-bg-surface)] font-black rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-[11px] tracking-[0.4em] uppercase overflow-hidden italic disabled:opacity-50"
                     >
+                        <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                         {saving ? (
-                            <>
-                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                Saving Engine...
-                            </>
+                            <div className="flex items-center gap-4">
+                                <div className="w-5 h-5 border-2 border-[var(--admin-bg-surface)]/30 border-t-[var(--admin-bg-surface)] rounded-full animate-spin" />
+                                Transmitting...
+                            </div>
                         ) : (
-                            <>
-                                <span>💾</span> Update Settings
-                            </>
+                            <span className="flex items-center gap-3">
+                                💾 Commit Changes
+                            </span>
                         )}
                     </button>
                 </div>

@@ -53,138 +53,168 @@ export default function WhitelabelSettingsPage() {
     };
 
     return (
-        <div className="max-w-6xl mx-auto space-y-12">
-            <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto space-y-12 animate-in fade-in duration-1000 pb-20">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
                 <div>
-                    <h1 className="text-5xl font-black text-slate-900 tracking-tighter">CMS Whitelabeling</h1>
-                    <p className="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em] mt-2">Personalize your Command Center experience</p>
+                    <h1 className="text-5xl font-black text-[var(--admin-text-primary)] mb-4 tracking-tighter uppercase italic leading-none">
+                        Interface <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Singularity</span>
+                    </h1>
+                    <div className="flex items-center gap-3">
+                        <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
+                        <p className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] opacity-60">Neural branding protocols active</p>
+                    </div>
                 </div>
                 <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="btn-primary"
+                    className="group relative px-10 py-5 bg-[var(--admin-text-primary)] text-[var(--admin-bg-surface)] font-black rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-[11px] tracking-[0.3em] uppercase overflow-hidden italic shadow-indigo-500/10"
                 >
-                    {saving ? "Deploying..." : "💾 Save Interface Config"}
+                    <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {saving ? (
+                        <div className="flex items-center gap-3">
+                            <div className="w-5 h-5 border-2 border-[var(--admin-bg-surface)]/30 border-t-[var(--admin-bg-surface)] rounded-full animate-spin" />
+                            Synchronizing...
+                        </div>
+                    ) : (
+                        <span className="relative z-10 flex items-center gap-3">
+                            💾 Commit Interface
+                        </span>
+                    )}
                 </button>
             </div>
 
             <div className="grid lg:grid-cols-2 gap-10">
                 {/* Visual Settings */}
-                <div className="space-y-8">
-                    <div className="bg-white rounded-[3rem] p-12 border border-slate-100 shadow-xl shadow-slate-200/50">
-                        <h3 className="text-2xl font-black text-slate-900 mb-10 flex items-center gap-4">
-                            <span className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-xl">🎨</span>
-                            Interface Aesthetics
+                <div className="space-y-10">
+                    <div className="bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border border-[var(--admin-border)] shadow-2xl relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--admin-primary)]/5 -mr-32 -mt-32 rounded-full blur-3xl pointer-events-none" />
+
+                        <h3 className="text-xl font-black text-[var(--admin-text-primary)] mb-10 flex items-center gap-4 uppercase italic">
+                            <span className="w-12 h-12 rounded-2xl bg-[var(--admin-border)]/20 flex items-center justify-center text-xl shadow-inner group-hover:bg-[var(--admin-primary)] group-hover:text-white transition-all duration-500">🎨</span>
+                            Visual <span className="font-400 opacity-50">Dimensions</span>
                         </h3>
 
-                        <div className="space-y-10">
+                        <div className="space-y-12">
                             {/* Theme Selection */}
                             <div>
-                                <label className="block text-[11px] font-900 text-slate-400 uppercase tracking-widest mb-6">Dashboard Profile Theme</label>
+                                <label className="block text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-6 ml-4 opacity-60 italic">Neural Profile Architecture</label>
                                 <div className="grid grid-cols-2 gap-4">
                                     {['light', 'dark', 'obsidian', 'glass'].map(t => (
                                         <button
                                             key={t}
                                             onClick={() => setConfig({ ...config, adminTheme: t })}
-                                            className={`p-6 rounded-3xl border-4 transition-all text-left group ${config.adminTheme === t ? 'border-indigo-500 bg-indigo-50/30' : 'border-slate-50 bg-slate-50/50 hover:bg-slate-50 font-bold text-slate-400'}`}
+                                            className={`relative p-6 rounded-[2rem] border-2 transition-all text-left overflow-hidden group/btn ${config.adminTheme === t ? 'border-[var(--admin-primary)] bg-[var(--admin-primary)]/5' : 'border-[var(--admin-border)] bg-[var(--admin-border)]/5 hover:bg-[var(--admin-border)]/10'}`}
                                         >
-                                            <p className={`text-sm font-900 uppercase tracking-wider mb-2 ${config.adminTheme === t ? 'text-indigo-600' : ''}`}>{t}</p>
-                                            <div className={`h-2 rounded-full w-2/3 ${t === 'dark' ? 'bg-slate-800' : t === 'obsidian' ? 'bg-black' : t === 'glass' ? 'bg-white shadow-lg' : 'bg-white'}`} />
+                                            <p className={`text-[10px] font-black uppercase tracking-widest mb-3 italic ${config.adminTheme === t ? 'text-[var(--admin-primary)]' : 'text-[var(--admin-text-muted)] opacity-60'}`}>{t}</p>
+                                            <div className={`h-1.5 rounded-full w-2/3 ${t === 'dark' ? 'bg-slate-800' : t === 'obsidian' ? 'bg-black shadow-[0_0_10px_rgba(0,0,0,0.5)]' : t === 'glass' ? 'bg-white/20 backdrop-blur-md' : 'bg-white shadow-sm'}`} />
+                                            {config.adminTheme === t && <div className="absolute top-4 right-4 text-[var(--admin-primary)] text-xs animate-pulse">●</div>}
                                         </button>
                                     ))}
                                 </div>
                             </div>
 
                             {/* Color Picker */}
-                            <div>
-                                <label className="block text-[11px] font-900 text-slate-400 uppercase tracking-widest mb-4">Core Brand Color (Primary)</label>
-                                <div className="flex items-center gap-6">
-                                    <input
-                                        type="color"
-                                        value={config.adminPrimaryColor}
-                                        onChange={(e) => setConfig({ ...config, adminPrimaryColor: e.target.value })}
-                                        className="w-24 h-24 rounded-[2rem] border-none cursor-pointer bg-transparent"
-                                    />
-                                    <div className="flex-1">
+                            <div className="border-t border-[var(--admin-border)] pt-10">
+                                <label className="block text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-6 ml-4 opacity-60 italic">Core Chrominance Vector</label>
+                                <div className="flex items-center gap-8">
+                                    <div className="relative group/picker">
+                                        <input
+                                            type="color"
+                                            value={config.adminPrimaryColor}
+                                            onChange={(e) => setConfig({ ...config, adminPrimaryColor: e.target.value })}
+                                            className="w-28 h-28 rounded-[2.5rem] border-4 border-[var(--admin-border)] cursor-pointer bg-transparent shadow-2xl transition-transform group-hover/picker:scale-105"
+                                        />
+                                        <div className="absolute inset-0 rounded-[2.5rem] pointer-events-none border border-white/10" />
+                                    </div>
+                                    <div className="flex-1 space-y-3">
                                         <input
                                             type="text"
                                             value={config.adminPrimaryColor}
                                             onChange={(e) => setConfig({ ...config, adminPrimaryColor: e.target.value })}
-                                            className="w-full px-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-3xl font-mono font-black text-slate-600 focus:outline-none focus:border-indigo-500"
+                                            className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl font-mono font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] focus:outline-none focus:border-[var(--admin-primary)] italic shadow-inner"
+                                            placeholder="#HEXCODE"
                                         />
-                                        <p className="text-[10px] text-slate-400 font-bold mt-3">Used for active states, primary buttons, and accents.</p>
+                                        <p className="text-[9px] text-[var(--admin-text-muted)] font-black uppercase tracking-widest leading-relaxed ml-2 opacity-40">LED spectrum for active telemetry and prime directives.</p>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Font Selection */}
-                            <div>
-                                <label className="block text-[11px] font-900 text-slate-400 uppercase tracking-widest mb-4">Command Typography</label>
-                                <select
-                                    value={config.adminFont}
-                                    onChange={(e) => setConfig({ ...config, adminFont: e.target.value })}
-                                    className="w-full px-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-3xl font-black text-slate-600 focus:outline-none focus:border-indigo-500 appearance-none"
-                                >
-                                    <option value="Inter">Inter (Neo-Classic)</option>
-                                    <option value="Outfit">Outfit (High-Tech)</option>
-                                    <option value="Plus Jakarta Sans">Plus Jakarta (Modern)</option>
-                                    <option value="Satoshi">Satoshi (Clean)</option>
-                                </select>
+                            <div className="border-t border-[var(--admin-border)] pt-10">
+                                <label className="block text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-6 ml-4 opacity-60 italic">Lexical Matrix Style</label>
+                                <div className="relative">
+                                    <select
+                                        value={config.adminFont}
+                                        onChange={(e) => setConfig({ ...config, adminFont: e.target.value })}
+                                        className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] focus:outline-none focus:border-[var(--admin-primary)] appearance-none shadow-inner italic"
+                                    >
+                                        <option value="Inter">Inter [Standard Protocol]</option>
+                                        <option value="Outfit">Outfit [High-End Density]</option>
+                                        <option value="Plus Jakarta Sans">Jakarta [Fluid Modernity]</option>
+                                        <option value="Satoshi">Satoshi [Zero-Friction]</option>
+                                    </select>
+                                    <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--admin-text-muted)] opacity-50">▼</div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Brand Presence */}
-                <div className="space-y-8">
-                    <div className="bg-white rounded-[3rem] p-12 border border-slate-100 shadow-xl shadow-slate-200/50">
-                        <h3 className="text-2xl font-black text-slate-900 mb-10 flex items-center gap-4">
-                            <span className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-xl">🔱</span>
-                            Brand Presence
+                <div className="space-y-10">
+                    <div className="bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border border-[var(--admin-border)] shadow-2xl relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 -mr-32 -mt-32 rounded-full blur-3xl pointer-events-none" />
+
+                        <h3 className="text-xl font-black text-[var(--admin-text-primary)] mb-10 flex items-center gap-4 uppercase italic">
+                            <span className="w-12 h-12 rounded-2xl bg-[var(--admin-border)]/20 flex items-center justify-center text-xl shadow-inner group-hover:bg-indigo-500 group-hover:text-white transition-all duration-500">🔱</span>
+                            Authority <span className="font-400 opacity-50">Mark</span>
                         </h3>
 
-                        <div className="space-y-8">
+                        <div className="space-y-10">
                             <div>
-                                <label className="block text-[11px] font-900 text-slate-400 uppercase tracking-widest mb-4">Command Logo Hologram</label>
-                                <div className="flex items-center gap-6">
-                                    <div className="w-24 h-24 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 flex items-center justify-center text-5xl">
-                                        {config.adminLogo}
+                                <label className="block text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-6 ml-4 opacity-60 italic">Prime Hologram Identity</label>
+                                <div className="flex items-center gap-8">
+                                    <div className="w-28 h-28 bg-[var(--admin-border)]/20 rounded-[2.5rem] border-4 border-dashed border-[var(--admin-border)] flex items-center justify-center text-5xl shadow-inner">
+                                        <span className="filter grayscale group-hover:grayscale-0 transition-all duration-700">{config.adminLogo}</span>
                                     </div>
-                                    <div className="flex-1">
+                                    <div className="flex-1 space-y-3">
                                         <input
-                                            placeholder="Emoji or Unicode Icon"
+                                            placeholder="Symbol or Glyph"
                                             value={config.adminLogo}
                                             onChange={(e) => setConfig({ ...config, adminLogo: e.target.value })}
-                                            className="w-full px-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-3xl font-black text-slate-600 focus:outline-none focus:border-indigo-500"
+                                            className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] focus:outline-none focus:border-[var(--admin-primary)] shadow-inner italic"
                                         />
-                                        <p className="text-[10px] text-slate-400 font-bold mt-3">Appears at the top of the sidebar. You can use Emojis or simple text.</p>
+                                        <p className="text-[9px] text-[var(--admin-text-muted)] font-black uppercase tracking-widest leading-relaxed ml-2 opacity-40">Primary visual sentinel for the system sidebar.</p>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="p-8 bg-indigo-900 rounded-3xl text-white relative overflow-hidden">
-                                <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
-                                <h4 className="text-xl font-black mb-2 tracking-tighter">Pro Tip: Whitelabeling</h4>
-                                <p className="text-indigo-200 text-sm font-medium leading-relaxed italic">
-                                    "Your dashboard is your cockpit. Setting a distinct theme helps you switch focus between different branch stores more effectively."
+                            <div className="p-10 bg-gradient-to-br from-indigo-900/40 to-purple-900/40 rounded-[2.5rem] border border-indigo-500/30 text-white relative overflow-hidden group/tip">
+                                <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl group-hover/tip:scale-150 transition-transform duration-1000" />
+                                <h4 className="text-xl font-black mb-4 tracking-tighter uppercase italic leading-none">Pro <span className="opacity-50">Intelligence</span></h4>
+                                <p className="text-indigo-100 text-[11px] font-black uppercase tracking-widest leading-relaxed opacity-60 group-hover:opacity-100 transition-opacity italic">
+                                    "Your interface reflects your operational mindset. Distinct visual profiles mitigate cognitive friction when managing multiple nodes."
                                 </p>
                             </div>
                         </div>
                     </div>
 
                     {/* Live Preview / Simulation */}
-                    <div className="bg-slate-950 rounded-[3rem] border border-slate-800 p-2 overflow-hidden shadow-2xl">
-                        <div className="bg-slate-900 rounded-[2.5rem] p-8">
-                            <div className="flex items-center gap-4 mb-8">
-                                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl" style={{ backgroundColor: config.adminPrimaryColor }}>
-                                    {config.adminLogo}
+                    <div className="bg-black/50 rounded-[4rem] border-4 border-[var(--admin-border)] p-4 overflow-hidden shadow-2xl relative group">
+                        <div className="absolute inset-0 pattern-bg opacity-10" />
+                        <div className="relative bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border border-[var(--admin-border)]">
+                            <div className="flex items-center gap-5 mb-10">
+                                <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-lg animate-pulse" style={{ backgroundColor: config.adminPrimaryColor + '30', border: `2px solid ${config.adminPrimaryColor}` }}>
+                                    <span style={{ filter: config.adminTheme === 'dark' || config.adminTheme === 'obsidian' ? 'invert(0)' : 'invert(0)' }}>{config.adminLogo}</span>
                                 </div>
-                                <div className="h-4 w-32 bg-slate-800 rounded-full" />
+                                <div className="h-4 w-32 bg-[var(--admin-border)]/30 rounded-full" />
                             </div>
-                            <div className="space-y-3">
-                                <div className="h-3 w-2/3 bg-slate-800 rounded-full" />
-                                <div className="h-3 w-1/2 bg-slate-800 rounded-full opacity-50" />
-                                <div className="h-10 w-full mt-6 rounded-2xl" style={{ backgroundColor: config.adminPrimaryColor + '30', border: `1px solid ${config.adminPrimaryColor}` }} />
+                            <div className="space-y-4">
+                                <div className="h-3 w-2/3 bg-[var(--admin-border)]/30 rounded-full" />
+                                <div className="h-3 w-1/2 bg-[var(--admin-border)]/20 rounded-full" />
+                                <div className="h-14 w-full mt-8 rounded-2xl flex items-center justify-center text-[8px] font-black uppercase tracking-[0.4em] italic shadow-inner" style={{ backgroundColor: config.adminPrimaryColor + '15', border: `1px solid ${config.adminPrimaryColor}40`, color: config.adminPrimaryColor }}>
+                                    Interface Simulation Active
+                                </div>
                             </div>
                         </div>
                     </div>

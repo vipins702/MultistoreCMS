@@ -283,25 +283,31 @@ export default function AIStudioPage() {
         <div className="max-w-7xl mx-auto space-y-8 pb-10">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
-                    <h1 className="text-4xl font-black text-slate-900 mb-2 tracking-tight">LUXE AI Studio</h1>
-                    <p className="text-slate-500 font-medium tracking-tight">Generate professional assets, content, and complete themes powered by AI.</p>
+                    <h1 className="text-4xl font-black text-[var(--admin-text-primary)] mb-3 tracking-tight uppercase italic leading-none">
+                        Creative <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Studio</span>
+                    </h1>
+                    <div className="flex items-center gap-3">
+                        <span className="px-4 py-1.5 bg-indigo-500/10 text-indigo-400 rounded-full text-[10px] font-black uppercase tracking-widest border border-indigo-500/20">
+                            Neural Asset Generation Active
+                        </span>
+                    </div>
                 </div>
-                <div className="flex bg-slate-100 p-1.5 rounded-2xl gap-1">
+                <div className="flex bg-[var(--admin-border)]/20 p-2 rounded-[2rem] gap-2 border border-[var(--admin-border)]/50 backdrop-blur-xl">
                     <button
                         onClick={() => setActiveTab('image')}
-                        className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'image' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all duration-500 ${activeTab === 'image' ? 'bg-[var(--admin-primary)] text-white shadow-xl shadow-[var(--admin-primary)]/20 scale-105' : 'text-[var(--admin-text-muted)] hover:text-[var(--admin-text-primary)] hover:bg-white/5'}`}
                     >
                         🖼️ Visual Lab
                     </button>
                     <button
                         onClick={() => setActiveTab('content')}
-                        className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'content' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all duration-500 ${activeTab === 'content' ? 'bg-[var(--admin-primary)] text-white shadow-xl shadow-[var(--admin-primary)]/20 scale-105' : 'text-[var(--admin-text-muted)] hover:text-[var(--admin-text-primary)] hover:bg-white/5'}`}
                     >
                         ✍️ Copywriter
                     </button>
                     <button
                         onClick={() => setActiveTab('theme')}
-                        className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'theme' ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-200' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all duration-500 ${activeTab === 'theme' ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-xl shadow-purple-500/20 scale-105' : 'text-[var(--admin-text-muted)] hover:text-[var(--admin-text-primary)] hover:bg-white/5'}`}
                     >
                         🎨 Theme Lab
                     </button>
@@ -319,99 +325,101 @@ export default function AIStudioPage() {
                     <div className="grid lg:grid-cols-12 gap-8">
                         {/* Control Panel */}
                         <div className="lg:col-span-5 space-y-6">
-                            <div className="bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-xl shadow-slate-200/40">
-                                <h3 className="text-xl font-900 text-slate-800 mb-8 flex items-center gap-3">
+                            <div className="bg-[var(--admin-bg-surface)] rounded-[2.5rem] p-10 border border-[var(--admin-border)] shadow-2xl relative overflow-hidden">
+                                <div className="absolute inset-0 bg-gradient-to-br from-[var(--admin-primary)]/5 via-transparent to-transparent opacity-50" />
+                                <h3 className="relative text-xl font-900 text-[var(--admin-text-primary)] mb-8 flex items-center gap-3 uppercase italic tracking-tighter">
                                     {activeTab === 'image' ? '🎨 Image Synthesis' : '📝 Smart Description'}
                                 </h3>
 
                                 <div className="space-y-8">
                                     {/* Product Selector for Mapping */}
-                                    <div className="p-5 bg-indigo-50/50 rounded-2xl border border-indigo-100/50">
-                                        <label className="text-[10px] font-900 text-indigo-500 uppercase tracking-widest ml-1 mb-2 block">Target Product Mapping</label>
+                                    <div className="relative p-6 bg-[var(--admin-border)]/20 rounded-3xl border border-[var(--admin-border)]/50 backdrop-blur-xl">
+                                        <label className="text-[10px] font-900 text-[var(--admin-primary)] uppercase tracking-widest ml-1 mb-3 block">Target Product Mapping</label>
                                         <select
                                             value={selectedProductId}
                                             onChange={(e) => setSelectedProductId(e.target.value)}
-                                            className="w-full px-4 py-3 bg-white rounded-xl border-none shadow-sm font-bold text-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 appearance-none"
+                                            className="w-full px-5 py-4 bg-[var(--admin-bg-surface)] rounded-2xl border border-[var(--admin-border)] font-black text-[var(--admin-text-primary)] text-xs focus:ring-2 focus:ring-[var(--admin-primary)] appearance-none uppercase tracking-widest shadow-lg"
                                         >
                                             {products.map(p => (
                                                 <option key={p.id} value={p.id}>
-                                                    {p.name} ({p.category?.name || 'Uncategorized'})
+                                                    {p.name}
                                                 </option>
                                             ))}
                                             {products.length === 0 && <option disabled>No products found</option>}
                                         </select>
-                                        <p className="text-[10px] text-indigo-400 font-bold mt-2 uppercase tracking-tighter">ID: {selectedProductId || '---'}</p>
+                                        <div className="mt-3 flex items-center justify-between px-1">
+                                            <p className="text-[9px] text-[var(--admin-text-muted)] font-black uppercase tracking-widest opacity-60">Asset ID: {selectedProductId?.slice(0, 8) || '---'}</p>
+                                            <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-500 rounded-md text-[8px] font-black uppercase tracking-widest border border-emerald-500/20">Stable</span>
+                                        </div>
                                     </div>
 
                                     {activeTab === 'image' && (
                                         <div className="grid grid-cols-2 gap-4">
                                             <div
                                                 onClick={() => productInputRef.current?.click()}
-                                                className={`aspect-square rounded-2xl border-2 border-dashed cursor-pointer flex flex-col items-center justify-center p-4 transition-all ${productImage ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}
+                                                className={`aspect-square rounded-[2.5rem] border-2 border-dashed cursor-pointer flex flex-col items-center justify-center p-6 transition-all duration-500 relative overflow-hidden group/upload ${productImage ? 'bg-emerald-500/5 border-emerald-500/30' : 'bg-[var(--admin-border)]/10 border-[var(--admin-border)] hover:border-[var(--admin-primary)]/50'}`}
                                             >
                                                 <input type="file" ref={productInputRef} className="hidden" onChange={(e) => handleImageUpload(e, 'product')} />
                                                 {productImage ? (
-                                                    <img src={productImage} className="w-full h-full object-cover rounded-xl" />
+                                                    <img src={productImage} className="w-full h-full object-cover rounded-[1.5rem]" />
                                                 ) : (
                                                     <>
-                                                        <span className="text-2xl mb-2">🎁</span>
-                                                        <span className="text-[10px] font-900 text-slate-400 uppercase tracking-widest text-center leading-tight">Product Photo (Optional)</span>
+                                                        <span className="text-3xl mb-3 group-hover/upload:scale-125 transition-transform duration-500">🎁</span>
+                                                        <span className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest text-center leading-tight opacity-60">Source Asset</span>
                                                     </>
                                                 )}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-[var(--admin-primary)]/10 to-transparent opacity-0 group-hover/upload:opacity-100 transition-opacity" />
                                             </div>
                                             <div
                                                 onClick={() => modelInputRef.current?.click()}
-                                                className={`relative aspect-square rounded-2xl border-2 border-dashed cursor-pointer flex flex-col items-center justify-center p-4 transition-all ${modelImage ? 'bg-purple-50 border-purple-200' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}
+                                                className={`relative aspect-square rounded-[2.5rem] border-2 border-dashed cursor-pointer flex flex-col items-center justify-center p-6 transition-all duration-500 relative overflow-hidden group/upload ${modelImage ? 'bg-purple-500/5 border-purple-500/30' : 'bg-[var(--admin-border)]/10 border-[var(--admin-border)] hover:border-[var(--admin-primary)]/50'}`}
                                             >
-                                                {/* Hidden File Input for Manual Upload */}
                                                 <input type="file" ref={modelInputRef} className="hidden" onChange={(e) => handleImageUpload(e, 'model')} onClick={(e) => e.stopPropagation()} />
-
                                                 {modelImage ? (
-                                                    <img src={modelImage} className="w-full h-full object-cover rounded-xl" />
+                                                    <img src={modelImage} className="w-full h-full object-cover rounded-[1.5rem]" />
                                                 ) : (
                                                     <>
-                                                        <span className="text-2xl mb-2">👤</span>
-                                                        <span className="text-[10px] font-900 text-slate-400 uppercase tracking-widest text-center leading-tight">Style / Model (Optional)</span>
+                                                        <span className="text-3xl mb-3 group-hover/upload:scale-125 transition-transform duration-500">👤</span>
+                                                        <span className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest text-center leading-tight opacity-60">Style Matrix</span>
                                                         <span
                                                             onClick={(e) => { e.stopPropagation(); setShowStyleGallery(true); }}
-                                                            className="mt-2 text-[9px] bg-slate-200 text-slate-500 px-2 py-1 rounded-full font-bold hover:bg-slate-300 transition-colors"
+                                                            className="mt-3 text-[8px] bg-[var(--admin-primary)] text-white px-3 py-1.5 rounded-full font-black uppercase tracking-widest hover:scale-110 transition-all opacity-100 shadow-lg shadow-[var(--admin-primary)]/20"
                                                         >
-                                                            Browse Gallery
+                                                            Open Gallery
                                                         </span>
                                                     </>
                                                 )}
-                                                {modelImage && (
-                                                    <button
-                                                        onClick={(e) => { e.stopPropagation(); setModelImage(null); }}
-                                                        className="absolute top-2 right-2 bg-white/80 p-1 rounded-full shadow-sm hover:bg-white"
-                                                    >
-                                                        ❌
-                                                    </button>
-                                                )}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-[var(--admin-primary)]/10 to-transparent opacity-0 group-hover/upload:opacity-100 transition-opacity" />
                                             </div>
+                                            {modelImage && (
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); setModelImage(null); }}
+                                                    className="absolute top-2 right-2 bg-white/80 p-1 rounded-full shadow-sm hover:bg-white"
+                                                >
+                                                    ❌
+                                                </button>
+                                            )}
                                         </div>
                                     )}
 
                                     <div>
-                                        <div className="flex justify-between items-end mb-2">
-                                            <label className="text-[10px] font-900 text-slate-400 uppercase tracking-widest ml-1 block"> Creative Prompt </label>
-                                            <span className="text-[10px] text-indigo-500 font-bold cursor-pointer hover:underline" onClick={() => setShowTemplateManager(true)}>+ Manage Templates</span>
+                                        <div className="flex justify-between items-end mb-4">
+                                            <label className="text-[10px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest ml-1 block opacity-60"> Synthesis Instructions </label>
+                                            <span className="text-[9px] text-[var(--admin-primary)] font-black uppercase tracking-widest cursor-pointer hover:underline" onClick={() => setShowTemplateManager(true)}>+ Library Manifest</span>
                                         </div>
-
-                                        {/* Quick Templates Removed in favor of Visual Gallery below */}
 
                                         <textarea
                                             value={prompt}
                                             onChange={(e) => setPrompt(e.target.value)}
-                                            placeholder="Describe the desired output..."
-                                            className="w-full px-5 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-medium text-slate-700 h-28 resize-none text-sm"
+                                            placeholder="Initialize creative parameters..."
+                                            className="w-full px-6 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-3xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] h-40 resize-none text-xs uppercase tracking-widest shadow-inner placeholder:opacity-30"
                                         />
-                                        <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-                                            <span onClick={() => setPrompt(p => p + " {{product_image}}")} className="px-2 py-1 bg-slate-100 text-slate-500 text-[10px] font-bold rounded-lg cursor-pointer hover:bg-slate-200 hover:text-indigo-600 transition-colors">
-                                                + Product Image
+                                        <div className="mt-4 flex flex-wrap gap-2">
+                                            <span onClick={() => setPrompt(p => p + " {{product_image}}")} className="px-3 py-1.5 bg-[var(--admin-border)]/20 text-[var(--admin-text-muted)] text-[8px] font-black uppercase tracking-widest rounded-lg cursor-pointer hover:bg-[var(--admin-primary)] hover:text-white transition-all border border-[var(--admin-border)]">
+                                                + Inject Product
                                             </span>
-                                            <span onClick={() => setPrompt(p => p + " {{model_image}}")} className="px-2 py-1 bg-slate-100 text-slate-500 text-[10px] font-bold rounded-lg cursor-pointer hover:bg-slate-200 hover:text-indigo-600 transition-colors">
-                                                + Style Reference
+                                            <span onClick={() => setPrompt(p => p + " {{model_image}}")} className="px-3 py-1.5 bg-[var(--admin-border)]/20 text-[var(--admin-text-muted)] text-[8px] font-black uppercase tracking-widest rounded-lg cursor-pointer hover:bg-[var(--admin-primary)] hover:text-white transition-all border border-[var(--admin-border)]">
+                                                + Inject Style
                                             </span>
                                         </div>
                                     </div>
@@ -419,9 +427,15 @@ export default function AIStudioPage() {
                                     <button
                                         onClick={handleGenerate}
                                         disabled={generating || !prompt}
-                                        className="w-full font-black py-4 bg-slate-900 text-white rounded-2xl shadow-2xl transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                                        className="w-full group relative px-10 py-6 bg-[var(--admin-text-primary)] text-[var(--admin-bg-surface)] font-black rounded-[1.5rem] shadow-2xl transition-all hover:scale-105 active:scale-95 text-[11px] tracking-[0.3em] uppercase overflow-hidden disabled:opacity-30"
                                     >
-                                        {generating ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : (generating ? "Processing..." : "⚡ Generate for Product")}
+                                        <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                                        {generating ? (
+                                            <div className="flex items-center justify-center gap-3">
+                                                <div className="w-4 h-4 border-2 border-[var(--admin-bg-surface)]/30 border-t-[var(--admin-bg-surface)] rounded-full animate-spin" />
+                                                <span>Synthesizing...</span>
+                                            </div>
+                                        ) : "Initialize Synthesis"}
                                     </button>
                                 </div>
                             </div>
@@ -429,11 +443,12 @@ export default function AIStudioPage() {
 
                         {/* Output Panel */}
                         <div className="lg:col-span-7">
-                            <div className="bg-slate-50 rounded-[3rem] border-4 border-dashed border-slate-200 min-h-[550px] flex items-center justify-center relative overflow-hidden group">
+                            <div className="bg-[var(--admin-bg-surface)] rounded-[3rem] border border-[var(--admin-border)] p-2 min-h-[600px] flex items-center justify-center relative overflow-hidden group shadow-2xl">
+                                <div className="absolute inset-0 bg-[var(--admin-border)]/5 pattern-bg opacity-30" />
                                 {!resultImage && !resultText && !generating && (
-                                    <div className="text-center">
-                                        <span className="text-6xl block mb-4 opacity-50">🎭</span>
-                                        <h4 className="text-lg font-900 text-slate-300 uppercase tracking-tighter">Waiting for Synthesis</h4>
+                                    <div className="text-center relative z-10 p-10">
+                                        <div className="text-7xl mb-6 opacity-20 grayscale group-hover:scale-110 transition-transform duration-700">🎭</div>
+                                        <h4 className="text-xs font-900 text-[var(--admin-text-muted)] uppercase tracking-[0.3em] opacity-50">Waiting for Manifestation</h4>
                                     </div>
                                 )}
 
@@ -445,46 +460,53 @@ export default function AIStudioPage() {
                                 )}
 
                                 {activeTab === 'image' && resultImage && (
-                                    <div className="w-full h-full p-6 animate-in fade-in duration-500 relative">
-                                        <img src={resultImage} alt="AI Generated" className="max-h-[500px] mx-auto object-contain rounded-[2rem] shadow-2xl border-4 border-white" />
-                                        <div className="mt-8 flex justify-center gap-4">
+                                    <div className="w-full h-full p-8 animate-in fade-in duration-1000 relative z-10">
+                                        <div className="relative group/output">
+                                            <img src={resultImage} alt="AI Generated" className="max-h-[520px] mx-auto object-contain rounded-[2.5rem] shadow-2xl border border-[var(--admin-border)]" />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-[var(--admin-bg-surface)] via-transparent to-transparent opacity-0 group-hover/output:opacity-40 transition-opacity rounded-[2.5rem]" />
+                                        </div>
+                                        <div className="mt-10 flex flex-wrap justify-center gap-4">
                                             <button
                                                 onClick={handleAddToProduct}
                                                 disabled={mapping}
-                                                className="px-8 py-3 bg-emerald-500 text-white font-900 rounded-xl shadow-xl hover:bg-emerald-400 transition-all flex items-center gap-2 disabled:opacity-50 text-sm"
+                                                className="px-10 py-5 bg-[var(--admin-primary)] text-white font-black rounded-3xl shadow-xl shadow-[var(--admin-primary)]/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50 text-[10px] uppercase tracking-[0.2em]"
                                             >
-                                                {mapping ? "Mapping..." : "✅ Use for Product"}
+                                                {mapping ? "Executing..." : "✅ Deploy to Product"}
                                             </button>
                                             <button
                                                 onClick={() => {
                                                     setNewTemplatePrompt(prompt);
                                                     setShowTemplateManager(true);
                                                 }}
-                                                className="px-6 py-3 bg-white text-indigo-600 font-900 rounded-xl shadow-lg hover:bg-slate-50 transition-all gap-2 text-sm hidden group-hover:flex"
+                                                className="px-8 py-5 bg-[var(--admin-bg-surface)] text-[var(--admin-text-primary)] font-black rounded-3xl shadow-lg border border-[var(--admin-border)] hover:bg-[var(--admin-border)]/20 transition-all flex items-center gap-3 text-[10px] uppercase tracking-[0.2em]"
                                             >
-                                                💾 Save as Template
+                                                💾 Archive Logic
                                             </button>
                                         </div>
                                     </div>
                                 )}
 
                                 {activeTab === 'content' && resultText && (
-                                    <div className="w-full h-full p-10 bg-white animate-in slide-in-from-bottom-2">
-                                        <div className="prose prose-indigo max-w-none">
-                                            <h3 className="text-xl font-900 text-slate-900 mb-6 flex items-center gap-2">
-                                                ✨ Optimized Description
-                                            </h3>
-                                            <div className="whitespace-pre-wrap text-slate-500 font-medium leading-relaxed italic border-l-4 border-indigo-100 pl-6">
+                                    <div className="w-full h-full p-12 bg-[var(--admin-bg-surface)] animate-in slide-in-from-bottom-5 relative z-10">
+                                        <div className="max-w-none">
+                                            <div className="flex items-center gap-4 mb-10">
+                                                <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-xl">✨</div>
+                                                <h3 className="text-2xl font-black text-[var(--admin-text-primary)] uppercase italic tracking-tighter">
+                                                    Optimized Intelligence
+                                                </h3>
+                                            </div>
+                                            <div className="whitespace-pre-wrap text-[var(--admin-text-muted)] font-black text-xs leading-relaxed uppercase tracking-widest border-l-4 border-indigo-500/30 pl-8 italic">
                                                 {resultText}
                                             </div>
                                         </div>
-                                        <div className="mt-10 flex justify-end">
+                                        <div className="mt-12 flex justify-end">
                                             <button
                                                 onClick={handleAddToProduct}
                                                 disabled={mapping}
-                                                className="px-10 py-4 bg-indigo-600 text-white font-900 rounded-2xl shadow-xl hover:bg-indigo-500 transition-all flex items-center gap-3 disabled:opacity-50"
+                                                className="group relative px-10 py-5 bg-[var(--admin-primary)] text-white font-black rounded-[1.5rem] shadow-2xl transition-all hover:scale-105 active:scale-95 text-[10px] tracking-[0.2em] uppercase overflow-hidden disabled:opacity-30"
                                             >
-                                                {mapping ? "Syncing..." : "🔄 Update Product Description"}
+                                                <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                                                {mapping ? "Syncing Payload..." : "🔄 Update Neural Entity"}
                                             </button>
                                         </div>
                                     </div>
@@ -512,23 +534,23 @@ export default function AIStudioPage() {
                                         if (t.referenceImage) setModelImage(t.referenceImage);
                                         window.scrollTo({ top: 0, behavior: 'smooth' });
                                     }}
-                                    className="group cursor-pointer bg-white rounded-3xl p-3 border border-slate-100 hover:border-indigo-500 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 relative overflow-hidden"
+                                    className="group cursor-pointer bg-[var(--admin-bg-surface)] rounded-[2.5rem] p-4 border border-[var(--admin-border)] hover:border-[var(--admin-primary)] hover:shadow-2xl hover:shadow-[var(--admin-primary)]/10 transition-all duration-500 relative overflow-hidden hover:-translate-y-2"
                                 >
-                                    <div className="aspect-[4/5] rounded-2xl bg-slate-100 mb-3 overflow-hidden relative">
+                                    <div className="aspect-[4/5] rounded-[1.8rem] bg-[var(--admin-border)]/20 mb-5 overflow-hidden relative">
                                         {t.coverImage ? (
-                                            <img src={t.coverImage} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                                            <img src={t.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-3xl opacity-20 bg-gradient-to-br from-indigo-50 to-purple-50">✨</div>
+                                            <div className="w-full h-full flex items-center justify-center text-4xl opacity-10 grayscale group-hover:scale-125 transition-transform duration-700">✨</div>
                                         )}
-                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-[var(--admin-bg-surface)]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                                     </div>
-                                    <h4 className="font-bold text-slate-800 text-sm px-1 truncate">{t.name}</h4>
-                                    <p className="text-[10px] text-slate-400 font-medium px-1 line-clamp-1">{t.category?.toUpperCase() || 'STYLE'}</p>
+                                    <h4 className="font-black text-[var(--admin-text-primary)] text-[11px] uppercase tracking-widest px-1 truncate mb-1 group-hover:text-[var(--admin-primary)] transition-colors italic">{t.name}</h4>
+                                    <p className="text-[8px] text-[var(--admin-text-muted)] font-black uppercase tracking-[0.2em] px-1 opacity-50">{t.category || 'GENERIC'}</p>
 
                                     <button
                                         onClick={(e) => { e.stopPropagation(); handleDelete(t.id, 'template'); }}
-                                        className="absolute top-4 right-4 bg-white/90 w-8 h-8 rounded-full shadow-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs hover:text-red-500 hover:bg-white"
-                                        title="Delete Template"
+                                        className="absolute top-6 right-6 bg-rose-500 text-white w-10 h-10 rounded-2xl shadow-xl flex items-center justify-center translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 text-xs hover:scale-110"
+                                        title="Purge Logic"
                                     >
                                         🗑️
                                     </button>
@@ -538,10 +560,10 @@ export default function AIStudioPage() {
                             {/* Add New Card */}
                             <div
                                 onClick={() => setShowTemplateManager(true)}
-                                className="cursor-pointer bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition-all flex flex-col items-center justify-center gap-3 text-slate-400 hover:text-indigo-500 min-h-[250px]"
+                                className="cursor-pointer bg-[var(--admin-bg-surface)] rounded-[2.5rem] border-2 border-dashed border-[var(--admin-border)] hover:border-[var(--admin-primary)]/50 hover:bg-[var(--admin-primary)]/5 transition-all duration-500 flex flex-col items-center justify-center gap-4 text-[var(--admin-text-muted)] hover:text-[var(--admin-primary)] min-h-[300px] group/add"
                             >
-                                <div className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-xl font-bold">+</div>
-                                <span className="font-bold text-xs uppercase tracking-widest">Create New</span>
+                                <div className="w-16 h-16 rounded-[1.5rem] bg-[var(--admin-border)]/50 flex items-center justify-center text-2xl font-black border border-[var(--admin-border)] group-hover/add:scale-110 group-hover/add:bg-[var(--admin-primary)] group-hover/add:text-white transition-all duration-500">+</div>
+                                <span className="font-black text-[10px] uppercase tracking-[0.3em]">Initialize New</span>
                             </div>
                         </div>
                     </div>
@@ -549,124 +571,129 @@ export default function AIStudioPage() {
             )}
 
             {/* STYLE GALLERY MODAL */}
-            {showStyleGallery && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowStyleGallery(false)} />
-                    <div className="bg-white w-full max-w-2xl rounded-[2.5rem] p-8 relative z-10 shadow-2xl animate-in zoom-in-95 duration-200">
-                        <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-2xl font-black text-slate-900">Style Gallery</h3>
-                            <button onClick={() => setShowStyleGallery(false)} className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 font-bold">✕</button>
-                        </div>
+            {
+                showStyleGallery && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
+                        <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={() => setShowStyleGallery(false)} />
+                        <div className="bg-[var(--admin-bg-surface)] w-full max-w-3xl rounded-[3rem] p-10 relative z-10 shadow-2xl border border-[var(--admin-border)] animate-in zoom-in-95 duration-500">
+                            <div className="flex justify-between items-center mb-10">
+                                <h3 className="text-2xl font-black text-[var(--admin-text-primary)] uppercase italic tracking-tighter">Style <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Repository</span></h3>
+                                <button onClick={() => setShowStyleGallery(false)} className="w-12 h-12 rounded-2xl bg-[var(--admin-border)]/50 flex items-center justify-center text-[var(--admin-text-primary)] hover:bg-[var(--admin-primary)] hover:text-white transition-all font-bold">✕</button>
+                            </div>
 
-                        <div className="grid grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto pr-2">
-                            {styles.map(s => (
-                                <div
-                                    key={s.id}
-                                    onClick={() => {
-                                        fetch(s.imageUrl)
-                                            .then(r => r.blob())
-                                            .then(b => {
-                                                const reader = new FileReader();
-                                                reader.onload = () => {
-                                                    setModelImage(reader.result as string);
-                                                    setShowStyleGallery(false);
-                                                };
-                                                reader.readAsDataURL(b);
-                                            });
-                                    }}
-                                    className="group cursor-pointer relative aspect-square rounded-2xl overflow-hidden border-2 border-slate-100 hover:border-indigo-500 transition-all"
-                                >
-                                    <img src={s.imageUrl} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                    <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 p-3 pt-10">
-                                        <p className="text-white text-[10px] font-bold uppercase tracking-wider truncate">{s.name}</p>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 max-h-[60vh] overflow-y-auto pr-4 scrollbar-premium">
+                                {styles.map(s => (
+                                    <div
+                                        key={s.id}
+                                        onClick={() => {
+                                            fetch(s.imageUrl)
+                                                .then(r => r.blob())
+                                                .then(b => {
+                                                    const reader = new FileReader();
+                                                    reader.onload = () => {
+                                                        setModelImage(reader.result as string);
+                                                        setShowStyleGallery(false);
+                                                    };
+                                                    reader.readAsDataURL(b);
+                                                });
+                                        }}
+                                        className="group cursor-pointer relative aspect-square rounded-[1.5rem] overflow-hidden border-2 border-[var(--admin-border)] hover:border-[var(--admin-primary)] transition-all duration-500 hover:-translate-y-1"
+                                    >
+                                        <img src={s.imageUrl} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-5 flex items-end opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <p className="text-white text-[9px] font-black uppercase tracking-[0.2em] truncate italic">{s.name}</p>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                ))}
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
+                )
+            }
 
             {/* TEMPLATE MANAGER MODAL */}
-            {showTemplateManager && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowTemplateManager(false)} />
-                    <div className="bg-white w-full max-w-lg rounded-[2.5rem] p-8 relative z-10 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+            {
+                showTemplateManager && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
+                        <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={() => setShowTemplateManager(false)} />
+                        <div className="bg-[var(--admin-bg-surface)] w-full max-w-lg rounded-[3rem] p-10 relative z-10 shadow-2xl border border-[var(--admin-border)] animate-in zoom-in-95 duration-500 max-h-[90vh] overflow-y-auto scrollbar-premium">
 
-                        <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-xl font-black text-slate-900">Save Custom Style</h3>
-                            <button onClick={() => setShowTemplateManager(false)} className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
-                        </div>
-
-                        <div className="space-y-5">
-                            <div>
-                                <label className="text-[10px] font-900 text-slate-400 uppercase tracking-widest block mb-2">Template Name</label>
-                                <input
-                                    value={newTemplateName}
-                                    onChange={(e) => setNewTemplateName(e.target.value)}
-                                    placeholder="e.g. 'Luxury Dark Mode'"
-                                    className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-50 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none font-bold text-slate-700 text-sm"
-                                />
+                            <div className="flex justify-between items-center mb-8">
+                                <h3 className="text-xl font-black text-[var(--admin-text-primary)] uppercase italic tracking-tighter">Manifest <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Logic</span></h3>
+                                <button onClick={() => setShowTemplateManager(false)} className="w-10 h-10 rounded-2xl bg-[var(--admin-border)]/50 flex items-center justify-center text-[var(--admin-text-primary)] font-bold">✕</button>
                             </div>
 
-                            {/* Visual Preview / Cover Selection */}
-                            {resultImage && (
-                                <div className="p-4 bg-indigo-50 rounded-2xl border border-indigo-100 flex items-center gap-4">
-                                    <img src={resultImage} className="w-16 h-16 rounded-lg object-cover bg-white shadow-sm" />
-                                    <div className="flex-1">
-                                        <h5 className="font-bold text-indigo-900 text-sm">Use Generated Image?</h5>
-                                        <p className="text-[10px] text-indigo-600">This will be the cover image for your template.</p>
-                                    </div>
-                                </div>
-                            )}
-
-                            <div>
-                                <label className="text-[10px] font-900 text-slate-400 uppercase tracking-widest block mb-2">Description (Optional)</label>
-                                <input
-                                    value={newTemplateDesc}
-                                    onChange={(e) => setNewTemplateDesc(e.target.value)}
-                                    placeholder="What is this used for?"
-                                    className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-50 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none font-medium text-slate-600 text-sm"
-                                />
-                            </div>
-                            <div>
-                                <label className="text-[10px] font-900 text-slate-400 uppercase tracking-widest block mb-2">Detailed Prompt Logic</label>
-                                <textarea
-                                    value={newTemplatePrompt}
-                                    onChange={(e) => setNewTemplatePrompt(e.target.value)}
-                                    placeholder="Enter the full instruction set..."
-                                    className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-50 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none font-medium text-slate-600 text-sm h-32 resize-none"
-                                />
-                            </div>
-
-                            {/* Option to save current style reference */}
-                            {modelImage && (
-                                <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <div className="space-y-6">
+                                <div>
+                                    <label className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest block mb-3 opacity-60">Logic Designation</label>
                                     <input
-                                        type="checkbox"
-                                        checked={saveModelReference}
-                                        onChange={(e) => setSaveModelReference(e.target.checked)}
-                                        className="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500 cursor-pointer"
+                                        value={newTemplateName}
+                                        onChange={(e) => setNewTemplateName(e.target.value)}
+                                        placeholder="e.g. 'Cyber-Luxe Obsidian'"
+                                        className="w-full px-5 py-4 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none font-black text-[var(--admin-text-primary)] text-xs uppercase tracking-widest shadow-inner"
                                     />
-                                    <div className="flex-1">
-                                        <label className="text-xs font-bold text-slate-700 block">Include Style Reference</label>
-                                        <p className="text-[10px] text-slate-400">Save the current active style image with this template so it auto-loads next time.</p>
-                                    </div>
-                                    <img src={modelImage} className="w-10 h-10 rounded-lg object-cover bg-white" />
                                 </div>
-                            )}
 
-                            <button
-                                onClick={() => handleSaveTemplate(resultImage)}
-                                disabled={!newTemplateName || !newTemplatePrompt || isSavingTemplate}
-                                className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl shadow-lg shadow-indigo-200 transition-all disabled:opacity-50 disabled:shadow-none"
-                            >
-                                {isSavingTemplate ? "💾 Saving..." : "💾 Save Template"}
-                            </button>
+                                {/* Visual Preview / Cover Selection */}
+                                {resultImage && (
+                                    <div className="p-5 bg-indigo-500/5 rounded-2xl border border-indigo-500/20 flex items-center gap-5">
+                                        <img src={resultImage} className="w-20 h-20 rounded-xl object-cover bg-white shadow-2xl border border-indigo-500/20" />
+                                        <div className="flex-1">
+                                            <h5 className="font-black text-indigo-400 text-[10px] uppercase tracking-widest mb-1 italic">Visual Signature Captured</h5>
+                                            <p className="text-[8px] text-[var(--admin-text-muted)] leading-tight uppercase tracking-tighter opacity-70">This asset will represent the creative vector in the library.</p>
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div>
+                                    <label className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest block mb-3 opacity-60">Intelligence Dossier</label>
+                                    <input
+                                        value={newTemplateDesc}
+                                        onChange={(e) => setNewTemplateDesc(e.target.value)}
+                                        placeholder="Operational objective..."
+                                        className="w-full px-5 py-4 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none font-black text-[var(--admin-text-primary)] text-xs uppercase tracking-widest shadow-inner placeholder:opacity-30"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[9px] font-900 text-[var(--admin-text-muted)] uppercase tracking-widest block mb-3 opacity-60">Neural Instruction Set</label>
+                                    <textarea
+                                        value={newTemplatePrompt}
+                                        onChange={(e) => setNewTemplatePrompt(e.target.value)}
+                                        placeholder="Full logic payload..."
+                                        className="w-full px-5 py-4 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:bg-[var(--admin-bg-surface)] focus:outline-none font-black text-[var(--admin-text-primary)] text-xs uppercase tracking-widest h-40 resize-none shadow-inner italic"
+                                    />
+                                </div>
+
+                                {/* Option to save current style reference */}
+                                {modelImage && (
+                                    <div className="flex items-center gap-4 p-5 bg-[var(--admin-border)]/10 rounded-2xl border border-[var(--admin-border)]">
+                                        <input
+                                            type="checkbox"
+                                            checked={saveModelReference}
+                                            onChange={(e) => setSaveModelReference(e.target.checked)}
+                                            className="w-6 h-6 rounded-lg border-2 border-[var(--admin-border)] bg-[var(--admin-bg-surface)] text-[var(--admin-primary)] transition-all cursor-pointer accent-[var(--admin-primary)]"
+                                        />
+                                        <div className="flex-1">
+                                            <label className="text-[10px] font-black text-[var(--admin-text-primary)] block uppercase tracking-widest mb-1">Persistent Style</label>
+                                            <p className="text-[8px] text-[var(--admin-text-muted)] leading-tight uppercase tracking-tighter opacity-60">Anchor the visual reference to this manifestation logic.</p>
+                                        </div>
+                                        <img src={modelImage} className="w-12 h-12 rounded-xl object-cover bg-white shadow-lg border border-[var(--admin-border)]" />
+                                    </div>
+                                )}
+
+                                <button
+                                    onClick={() => handleSaveTemplate(resultImage)}
+                                    disabled={!newTemplateName || !newTemplatePrompt || isSavingTemplate}
+                                    className="w-full group relative px-10 py-5 bg-[var(--admin-text-primary)] text-[var(--admin-bg-surface)] font-black rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-[11px] tracking-[0.3em] uppercase overflow-hidden disabled:opacity-30"
+                                >
+                                    <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    {isSavingTemplate ? "💾 Uploading Logic..." : "💾 Manifest Archive"}
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
+                )
+            }
         </div>
     );
 }

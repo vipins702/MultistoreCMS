@@ -83,105 +83,129 @@ export default function PaymentSettingsPage() {
     const cod = paymentMethods.find(m => m.provider === 'cod') || { isEnabled: false };
 
     return (
-        <div className="max-w-4xl mx-auto space-y-8 pb-12">
-            <div>
-                <h1 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">Payment Gateways</h1>
-                <p className="text-slate-500 font-medium tracking-tight">Normalized SQL Data | Superior Reporting</p>
+        <div className="max-w-4xl mx-auto space-y-12 animate-in fade-in duration-1000 pb-20">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+                <div>
+                    <h1 className="text-5xl font-black text-[var(--admin-text-primary)] mb-4 tracking-tighter uppercase italic leading-none">
+                        Financial <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Vault</span>
+                    </h1>
+                    <div className="flex items-center gap-3">
+                        <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
+                        <p className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] opacity-60">Payment Protocols Active & Secure</p>
+                    </div>
+                </div>
+                <button
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="group relative px-10 py-5 bg-[var(--admin-text-primary)] text-[var(--admin-bg-surface)] font-black rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-[11px] tracking-[0.3em] uppercase overflow-hidden italic shadow-indigo-500/10"
+                >
+                    <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {saving ? (
+                        <div className="flex items-center gap-3">
+                            <div className="w-5 h-5 border-2 border-[var(--admin-bg-surface)]/30 border-t-[var(--admin-bg-surface)] rounded-full animate-spin" />
+                            Authorizing...
+                        </div>
+                    ) : (
+                        <span className="relative z-10 flex items-center gap-3">
+                            🛡️ Commmit Gateway
+                        </span>
+                    )}
+                </button>
             </div>
 
-            <div className="space-y-6">
-                {/* Stripe */}
-                <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-xl shadow-slate-200/40 group">
-                    <div className="flex items-center justify-between mb-8">
-                        <div className="flex items-center gap-6">
-                            <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-3xl shadow-lg ring-4 ring-indigo-50">
-                                💳
+            <div className="grid grid-cols-1 gap-10">
+                {/* Stripe Component */}
+                <div className={`relative bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border transition-all duration-700 overflow-hidden group ${stripe.isEnabled ? 'border-indigo-500/50 shadow-indigo-500/10 shadow-2xl' : 'border-[var(--admin-border)] opacity-60 hover:opacity-100'}`}>
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 -mr-32 -mt-32 rounded-full blur-3xl pointer-events-none group-hover:opacity-10 transition-opacity" />
+
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-10 relative z-10">
+                        <div className="flex items-center gap-8">
+                            <div className={`w-20 h-20 rounded-[2rem] flex items-center justify-center text-4xl shadow-2xl transition-all duration-500 ${stripe.isEnabled ? 'bg-indigo-600 text-white scale-110' : 'bg-[var(--admin-border)]/20 grayscale text-[var(--admin-text-muted)] shadow-inner'}`}>
+                                <span className={stripe.isEnabled ? 'animate-pulse' : ''}>💳</span>
                             </div>
                             <div>
-                                <h3 className="text-xl font-900 text-slate-900 tracking-tight">Stripe</h3>
-                                <p className="text-sm font-bold text-slate-400 uppercase tracking-tighter">Credit & Debit Cards</p>
+                                <h3 className="text-2xl font-black text-[var(--admin-text-primary)] tracking-tighter uppercase italic leading-none mb-3">Stripe Gateway</h3>
+                                <p className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] opacity-40 italic">Global Credit & Debit Card Processing</p>
                             </div>
                         </div>
-                        <label className="relative inline-flex items-center cursor-pointer scale-125 mr-4">
-                            <input
-                                type="checkbox"
-                                checked={stripe.isEnabled}
-                                onChange={e => updateMethod('stripe', { isEnabled: e.target.checked })}
-                                className="sr-only peer"
-                            />
-                            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                        </label>
+
+                        <div
+                            onClick={() => updateMethod('stripe', { isEnabled: !stripe.isEnabled })}
+                            className={`w-20 h-10 rounded-full relative p-1.5 transition-all duration-500 cursor-pointer shadow-inner ${stripe.isEnabled ? 'bg-indigo-600' : 'bg-[var(--admin-border)]'}`}
+                        >
+                            <div className={`h-7 w-7 bg-white rounded-full shadow-2xl transition-all duration-500 transform ${stripe.isEnabled ? 'translate-x-10' : 'translate-x-0'}`} />
+                        </div>
                     </div>
 
-                    {stripe.isEnabled && (
-                        <div className="grid md:grid-cols-2 gap-6 pt-8 border-t border-slate-50">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-900 text-slate-400 uppercase tracking-widest ml-1">Publishable Key</label>
+                    <div className={`transition-all duration-700 overflow-hidden ${stripe.isEnabled ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0 pointer-events-none'}`}>
+                        <div className="grid md:grid-cols-2 gap-8 pt-10 border-t border-[var(--admin-border)]">
+                            <div className="space-y-3">
+                                <label className="block text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.25em] ml-4 opacity-60 italic">Publishable Terminal Key</label>
                                 <input
                                     type="text"
                                     value={stripe.publicKey || ''}
                                     onChange={e => updateMethod('stripe', { publicKey: e.target.value })}
                                     placeholder="pk_live_..."
-                                    className="w-full px-5 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900"
+                                    className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl font-mono font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] focus:outline-none focus:border-indigo-500 italic shadow-inner"
                                 />
                             </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-900 text-slate-400 uppercase tracking-widest ml-1">Secret Key</label>
+                            <div className="space-y-3">
+                                <label className="block text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.25em] ml-4 opacity-60 italic">Secret Encryption Key</label>
                                 <input
                                     type="password"
                                     value={stripe.apiKey || ''}
                                     onChange={e => updateMethod('stripe', { apiKey: e.target.value })}
                                     placeholder="sk_live_..."
-                                    className="w-full px-5 py-4 bg-slate-50 border-2 border-slate-50 rounded-2xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-bold text-slate-900"
+                                    className="w-full px-8 py-5 bg-[var(--admin-border)]/10 border-2 border-[var(--admin-border)] rounded-2xl font-mono font-black text-xs uppercase tracking-widest text-[var(--admin-text-primary)] focus:outline-none focus:border-indigo-500 italic shadow-inner"
                                 />
                             </div>
                         </div>
-                    )}
+                    </div>
                 </div>
 
-                {/* Cash on Delivery */}
-                <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-xl shadow-slate-200/40">
-                    <div className="flex items-center justify-between mb-8">
-                        <div className="flex items-center gap-6">
-                            <div className="w-16 h-16 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-2xl flex items-center justify-center text-3xl shadow-lg ring-4 ring-emerald-50">
-                                💵
+                {/* COD Component */}
+                <div className={`relative bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border transition-all duration-700 overflow-hidden group ${cod.isEnabled ? 'border-emerald-500/50 shadow-emerald-500/10 shadow-2xl' : 'border-[var(--admin-border)] opacity-60 hover:opacity-100'}`}>
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 -mr-32 -mt-32 rounded-full blur-3xl pointer-events-none group-hover:opacity-10 transition-opacity" />
+
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 relative z-10">
+                        <div className="flex items-center gap-8">
+                            <div className={`w-20 h-20 rounded-[2rem] flex items-center justify-center text-4xl shadow-2xl transition-all duration-500 ${cod.isEnabled ? 'bg-emerald-600 text-white scale-110' : 'bg-[var(--admin-border)]/20 grayscale text-[var(--admin-text-muted)] shadow-inner'}`}>
+                                <span className={cod.isEnabled ? 'animate-bounce' : ''}>💵</span>
                             </div>
                             <div>
-                                <h3 className="text-xl font-900 text-slate-900 tracking-tight">Manual / COD</h3>
-                                <p className="text-sm font-bold text-slate-400 uppercase tracking-tighter">Cash on Delivery</p>
+                                <h3 className="text-2xl font-black text-[var(--admin-text-primary)] tracking-tighter uppercase italic leading-none mb-3">Direct Protocol</h3>
+                                <p className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] opacity-40 italic">Cash on Delivery & Manual Transfers</p>
                             </div>
                         </div>
-                        <label className="relative inline-flex items-center cursor-pointer scale-125 mr-4">
-                            <input
-                                type="checkbox"
-                                checked={cod.isEnabled}
-                                onChange={e => updateMethod('cod', { isEnabled: e.target.checked })}
-                                className="sr-only peer"
-                            />
-                            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                        </label>
+
+                        <div
+                            onClick={() => updateMethod('cod', { isEnabled: !cod.isEnabled })}
+                            className={`w-20 h-10 rounded-full relative p-1.5 transition-all duration-500 cursor-pointer shadow-inner ${cod.isEnabled ? 'bg-emerald-600' : 'bg-[var(--admin-border)]'}`}
+                        >
+                            <div className={`h-7 w-7 bg-white rounded-full shadow-2xl transition-all duration-500 transform ${cod.isEnabled ? 'translate-x-10' : 'translate-x-0'}`} />
+                        </div>
                     </div>
 
-                    {cod.isEnabled && (
-                        <div className="space-y-4 pt-8 border-t border-slate-50">
-                            <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-6">
-                                <p className="text-emerald-700 font-bold text-sm">
-                                    Offline payments are active. Customers will be able to complete checkout without immediate payment. This is now stored in the `payment_methods` SQL table.
+                    <div className={`transition-all duration-700 overflow-hidden ${cod.isEnabled ? 'max-h-[200px] opacity-100' : 'max-h-0 opacity-0 pointer-events-none'}`}>
+                        <div className="pt-10 mt-10 border-t border-[var(--admin-border)]">
+                            <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-[2rem] p-8">
+                                <p className="text-emerald-400 font-black text-[11px] uppercase tracking-widest leading-loose italic">
+                                    Manual checkout vectors are initialized. Customers will bypass primary payment gateways. Ledger entries will be tagged as "Pending Field Collection".
                                 </p>
                             </div>
                         </div>
-                    )}
+                    </div>
                 </div>
+            </div>
 
-                {/* Save Button */}
-                <div className="pt-6 flex justify-end">
-                    <button
-                        onClick={handleSave}
-                        disabled={saving}
-                        className="btn-primary flex items-center gap-3"
-                    >
-                        {saving ? "Deploying..." : <><span>🛡️</span> Secure Save Settings</>}
-                    </button>
+            {/* Security Notice */}
+            <div className="bg-amber-500/5 border border-amber-500/10 rounded-[3rem] p-10 flex items-center gap-8 group hover:bg-amber-500/10 transition-colors">
+                <div className="w-14 h-14 bg-amber-500/20 rounded-2xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">⚠️</div>
+                <div className="flex-1">
+                    <p className="text-amber-500 font-black text-[10px] uppercase tracking-[0.3em] mb-2 italic">Security Protocol Alert</p>
+                    <p className="text-[11px] font-black text-[var(--admin-text-muted)] uppercase tracking-widest leading-relaxed opacity-60 italic">
+                        All transaction credentials are encrypted at the edge. Ensure keys are correctly formatted to prevent payment vector failure.
+                    </p>
                 </div>
             </div>
         </div>
