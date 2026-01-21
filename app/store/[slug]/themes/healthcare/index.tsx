@@ -25,23 +25,29 @@ export function TopInfoBar({ config }: { config: any }) {
         <div className="bg-gray-900 text-white py-2 text-sm">
             <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
                 <div className="flex items-center gap-6">
-                    <span className="flex items-center gap-2">
-                        <i className="fas fa-phone-alt text-teal-400"></i>
-                        <a href={`tel:${config?.phone}`} className="hover:text-teal-400 transition">
-                            {config?.phone || "+91 98765 43210"}
-                        </a>
-                    </span>
-                    <span className="hidden md:flex items-center gap-2">
-                        <i className="fas fa-envelope text-teal-400"></i>
-                        <a href={`mailto:${config?.email}`} className="hover:text-teal-400 transition">
-                            {config?.email || "info@company.com"}
-                        </a>
-                    </span>
+                    {config?.phone && (
+                        <span className="flex items-center gap-2">
+                            <i className="fas fa-phone-alt text-teal-400"></i>
+                            <a href={`tel:${config.phone}`} className="hover:text-teal-400 transition">
+                                {config.phone}
+                            </a>
+                        </span>
+                    )}
+                    {config?.email && (
+                        <span className="hidden md:flex items-center gap-2">
+                            <i className="fas fa-envelope text-teal-400"></i>
+                            <a href={`mailto:${config.email}`} className="hover:text-teal-400 transition">
+                                {config.email}
+                            </a>
+                        </span>
+                    )}
                 </div>
                 <div className="flex items-center gap-4">
-                    <span className="hidden lg:flex items-center gap-2 text-gray-400">
-                        <i className="fas fa-globe"></i> {config?.exportText || "Exporting Globally"}
-                    </span>
+                    {config?.exportText && (
+                        <span className="hidden lg:flex items-center gap-2 text-gray-400">
+                            <i className="fas fa-globe"></i> {config.exportText}
+                        </span>
+                    )}
                     <div className="flex items-center gap-3 ml-4">
                         {config?.socialLinks?.map((link: any, idx: number) => (
                             <a key={idx} href={link.url} className="hover:text-teal-400 transition">
@@ -77,9 +83,11 @@ export function HealthcareHeader({ config, tenant, slug }: { config: any; tenant
                             </div>
                             <div>
                                 <h1 className="text-xl font-bold text-gray-900 leading-tight">
-                                    {config?.logoText || tenant?.name || "Healthcare"}
+                                    {config?.logoText || tenant?.name}
                                 </h1>
-                                <p className="text-xs text-gray-500 font-medium">{config?.logoSubtext || "Pvt. Ltd."}</p>
+                                {config?.logoSubtext && (
+                                    <p className="text-xs text-gray-500 font-medium">{config.logoSubtext}</p>
+                                )}
                             </div>
                         </Link>
 
@@ -239,11 +247,15 @@ export function HealthcareHero({ config }: { config: any }) {
     return (
         <section className="relative min-h-[90vh] flex items-center">
             <div className="absolute inset-0">
-                <img
-                    src={config?.backgroundImage || "https://images.unsplash.com/photo-1631815588090-d4bfec5b1ccb?w=1920&h=1080&fit=crop"}
-                    alt="Healthcare"
-                    className="w-full h-full object-cover"
-                />
+                {config?.backgroundImage ? (
+                    <img
+                        src={config.backgroundImage}
+                        alt="Healthcare"
+                        className="w-full h-full object-cover"
+                    />
+                ) : (
+                    <div className="w-full h-full bg-[#003D6B]" />
+                )}
                 <div
                     className="absolute inset-0"
                     style={{ background: `linear-gradient(135deg, rgba(0, 61, 107, ${opacityHigh}) 0%, rgba(0, 102, 179, ${opacityMid}) 50%, rgba(0, 166, 166, ${opacityLow}) 100%)` }}
@@ -262,25 +274,31 @@ export function HealthcareHero({ config }: { config: any }) {
                         <span className="text-teal-300">{config?.titleHighlight}</span>
                         {config?.title?.split(config?.titleHighlight)?.[1]}
                     </h1>
-                    <p className="text-xl text-white/90 mb-8 leading-relaxed max-w-2xl">
-                        {config?.subtitle}
-                    </p>
+                    {config?.subtitle && (
+                        <p className="text-xl text-white/90 mb-8 leading-relaxed max-w-2xl">
+                            {config.subtitle}
+                        </p>
+                    )}
                     <div className="flex flex-wrap gap-4 mb-12">
-                        <a
-                            href={config?.primaryCta?.href || "#products"}
-                            className="text-white px-8 py-4 rounded-full font-semibold inline-flex items-center gap-2 shadow-xl transition-all hover:-translate-y-0.5 hover:shadow-2xl"
-                            style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.teal} 100%)` }}
-                        >
-                            <i className={`fas fa-${config?.primaryCta?.icon || "box-open"}`}></i>
-                            {config?.primaryCta?.text || "Explore Products"}
-                        </a>
-                        <a
-                            href={config?.secondaryCta?.href || "#solutions"}
-                            className="bg-white text-[#0066B3] px-8 py-4 rounded-full font-semibold inline-flex items-center gap-2 hover:bg-gray-100 transition shadow-xl"
-                        >
-                            <i className={`fas fa-${config?.secondaryCta?.icon || "file-invoice"}`}></i>
-                            {config?.secondaryCta?.text || "Request Quote"}
-                        </a>
+                        {config?.primaryCta && (
+                            <a
+                                href={config.primaryCta.href || "#products"}
+                                className="text-white px-8 py-4 rounded-full font-semibold inline-flex items-center gap-2 shadow-xl transition-all hover:-translate-y-0.5 hover:shadow-2xl"
+                                style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.teal} 100%)` }}
+                            >
+                                <i className={`fas fa-${config.primaryCta.icon || "box-open"}`}></i>
+                                {config.primaryCta.text}
+                            </a>
+                        )}
+                        {config?.secondaryCta && (
+                            <a
+                                href={config.secondaryCta.href || "#solutions"}
+                                className="bg-white text-[#0066B3] px-8 py-4 rounded-full font-semibold inline-flex items-center gap-2 hover:bg-gray-100 transition shadow-xl"
+                            >
+                                <i className={`fas fa-${config.secondaryCta.icon || "file-invoice"}`}></i>
+                                {config.secondaryCta.text}
+                            </a>
+                        )}
                     </div>
                     {/* Hero Stats */}
                     <div className="flex flex-wrap gap-8 lg:gap-12">
@@ -341,27 +359,21 @@ export function TrustStrip({ config }: { config: any }) {
 // CATEGORY CARDS
 // =========================================
 export function HealthcareCategoryCards({ config, categories, slug }: { config: any; categories: any[]; slug: string }) {
-    // Default categories if none from CMS
-    const defaultCategories = [
-        { name: "Medical Gloves", subtitle: "Nitrile, Latex, Vinyl", image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&h=400&fit=crop", productCount: 24 },
-        { name: "Face Masks", subtitle: "Surgical, N95, 3-Ply", image: "https://images.unsplash.com/photo-1584634731339-252c581abfc5?w=600&h=400&fit=crop", productCount: 18 },
-        { name: "Caps & Head Covers", subtitle: "Bouffant, Surgeon Caps", image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=600&h=400&fit=crop", productCount: 12 },
-        { name: "Shoe Covers", subtitle: "Non-woven, Anti-skid", image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=600&h=400&fit=crop", productCount: 8 },
-        { name: "Disposable Wear", subtitle: "Gowns, Coveralls, Aprons", image: "https://images.unsplash.com/photo-1579154204601-01588f351e67?w=600&h=400&fit=crop", productCount: 20 },
-        { name: "Medical Waste Bags", subtitle: "Bio-hazard, Garbage Bags", image: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=600&h=400&fit=crop", productCount: 15 }
-    ];
+    const displayCategories = categories || [];
 
-    const displayCategories = categories?.length > 0 ? categories : defaultCategories;
+    if (displayCategories.length === 0) return null;
 
     return (
         <section id="products" className="py-20 bg-gray-50">
             <div className="max-w-7xl mx-auto px-4">
                 <div className="text-center mb-16">
-                    <span className="inline-block bg-blue-100 text-[#0066B3] text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
-                        {config?.badge || "OUR PRODUCT RANGE"}
-                    </span>
+                    {config?.badge && (
+                        <span className="inline-block bg-blue-100 text-[#0066B3] text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+                            {config.badge}
+                        </span>
+                    )}
                     <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{config?.title || "Product Categories"}</h2>
-                    <p className="text-gray-600 max-w-2xl mx-auto">{config?.subtitle}</p>
+                    {config?.subtitle && <p className="text-gray-600 max-w-2xl mx-auto">{config.subtitle}</p>}
                 </div>
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -371,20 +383,28 @@ export function HealthcareCategoryCards({ config, categories, slug }: { config: 
                             href={`/store/${slug}/products?category=${cat.slug || cat.name.toLowerCase().replace(/\s+/g, '-')}`}
                             className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-400 hover:-translate-y-2 group"
                         >
-                            <div className="relative h-48 overflow-hidden">
-                                <img
-                                    src={cat.image || "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&h=400&fit=crop"}
-                                    alt={cat.name}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                />
+                            <div className="relative h-48 overflow-hidden bg-gray-100 flex items-center justify-center">
+                                {cat.image ? (
+                                    <img
+                                        src={cat.image}
+                                        alt={cat.name}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    />
+                                ) : (
+                                    <div className="text-6xl">{cat.icon || "📁"}</div>
+                                )}
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                                 <div className="absolute bottom-4 left-4 text-white">
                                     <h3 className="text-xl font-bold">{cat.name}</h3>
-                                    <p className="text-sm text-white/80">{cat.subtitle || cat.description}</p>
+                                    {(cat.subtitle || cat.description) && (
+                                        <p className="text-sm text-white/80 line-clamp-1">{cat.subtitle || cat.description}</p>
+                                    )}
                                 </div>
                             </div>
                             <div className="p-6">
-                                <p className="text-gray-600 text-sm mb-4">{cat.description || "Premium quality products with superior performance."}</p>
+                                {cat.description && (
+                                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">{cat.description}</p>
+                                )}
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs text-gray-500">
                                         <i className="fas fa-box mr-1"></i> {cat.productCount || cat._count?.products || "10+"}+ Products
@@ -442,26 +462,39 @@ export function HealthcareProductGrid({ config, products, slug }: { config: any;
                             key={product.id || idx}
                             className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 group"
                         >
-                            <div className="relative overflow-hidden bg-gray-50 p-6">
-                                <img
-                                    src={product.images?.[0]?.url || "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=300&fit=crop"}
-                                    alt={product.name}
-                                    className="w-full h-40 object-contain group-hover:scale-105 transition-transform duration-500"
-                                />
+                            <Link href={`/store/${slug}/product/${product.slug}`} className="relative h-80 block overflow-hidden bg-gray-50">
+                                {product.images?.[0]?.url ? (
+                                    <img
+                                        src={product.images[0].url}
+                                        alt={product.name}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-5xl">📦</div>
+                                )}
                                 {product.isFeatured && (
                                     <div className="absolute top-3 left-3 bg-[#0066B3] text-white text-xs font-bold px-2 py-1 rounded">
                                         BESTSELLER
                                     </div>
                                 )}
-                            </div>
+                            </Link>
                             <div className="p-5">
-                                <div className="text-xs text-[#00A6A6] font-semibold mb-1">{product.category?.name || "Medical Supplies"}</div>
+                                <div className="text-xs text-[#00A6A6] font-semibold mb-1 uppercase tracking-wide">
+                                    {product.brand ? `${product.brand} • ` : ""}{product.category?.name || "Medical Supplies"}
+                                </div>
                                 <Link href={`/store/${slug}/product/${product.slug}`}>
-                                    <h3 className="font-bold text-gray-900 mb-2 hover:text-[#0066B3] transition cursor-pointer">{product.name}</h3>
+                                    <h3 className="font-bold text-gray-900 mb-1 hover:text-[#0066B3] transition cursor-pointer">{product.name}</h3>
                                 </Link>
-                                <p className="text-gray-500 text-sm mb-4 line-clamp-2">{product.shortDesc || product.description}</p>
+                                <div className="text-[#0066B3] font-bold text-lg mb-3">
+                                    ₹{product.price}
+                                </div>
+                                {(product.shortDesc || product.description) && (
+                                    <p className="text-gray-500 text-sm mb-4 line-clamp-2">{product.shortDesc || product.description}</p>
+                                )}
                                 <div className="flex items-center justify-between">
-                                    <div className="text-xs text-gray-400">{config?.showMOQ ? `MOQ: ${product.moq || "100"} units` : ""}</div>
+                                    <div className="text-xs text-gray-400">
+                                        {config?.showMOQ && product.moq && `MOQ: ${product.moq} units`}
+                                    </div>
                                     <div className="flex gap-2">
                                         <Link
                                             href={`/store/${slug}/product/${product.slug}`}

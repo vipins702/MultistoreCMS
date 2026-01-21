@@ -1,6 +1,7 @@
 // Placeholder components - will be fully implemented later
 // These allow the theme to render without errors
 
+import Link from "next/link";
 export { default as AnnouncementBar } from './AnnouncementBar';
 
 export function Header({ config, tenant, slug }: any) {
@@ -66,12 +67,18 @@ export function CategoryStrip({ config, categories, slug }: any) {
             <div className="max-w-7xl mx-auto px-4">
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-6">
                     {cats.slice(0, 5).map((cat: any, i: number) => (
-                        <div key={i} className="text-center">
-                            <div className="w-24 h-24 mx-auto rounded-full bg-gray-200 mb-2 overflow-hidden">
-                                {cat.image && <img src={cat.image} alt={cat.name} className="w-full h-full object-cover" />}
+                        <Link key={i} href={`/store/${slug}/products?category=${cat.slug || cat.name.toLowerCase().replace(/\s+/g, '-')}`} className="text-center group cursor-pointer">
+                            <div className="w-24 h-24 mx-auto rounded-full bg-gray-100 border border-gray-100 mb-3 overflow-hidden relative group-hover:shadow-lg transition-all duration-500">
+                                {cat.image ? (
+                                    <img src={cat.image} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                                ) : cat.icon ? (
+                                    <div className="w-full h-full flex items-center justify-center text-4xl">{cat.icon}</div>
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-3xl opacity-20">📁</div>
+                                )}
                             </div>
-                            <p className="text-sm font-medium">{cat.name}</p>
-                        </div>
+                            <p className="text-xs font-black uppercase tracking-widest text-gray-900 group-hover:text-purple-600 transition-colors italic">{cat.name}</p>
+                        </Link>
                     ))}
                 </div>
             </div>

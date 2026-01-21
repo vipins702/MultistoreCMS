@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
             slug,
             parentId,
             icon,
+            image,
             isFeatured,
         } = body;
 
@@ -84,6 +85,7 @@ export async function POST(request: NextRequest) {
                 slug: categorySlug,
                 description: description || "",
                 parentId: parentId || null,
+                image: image || null,
                 icon: icon || null,
                 isFeatured: isFeatured || false,
                 isActive: true,

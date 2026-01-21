@@ -5,6 +5,8 @@ import { createContext, useContext, useState, useEffect, ReactNode } from "react
 interface CartItem {
     id: string;
     productId: string;
+    variantId?: string;
+    variantName?: string;
     name: string;
     price: number;
     quantity: number;
@@ -13,9 +15,9 @@ interface CartItem {
 
 interface CartContextType {
     items: CartItem[];
-    addToCart: (product: any) => void;
-    removeFromCart: (productId: string) => void;
-    updateQuantity: (productId: string, quantity: number) => void;
+    addToCart: (product: any, variant?: any, quantity?: number) => void;
+    removeFromCart: (cartItemId: string) => void;
+    updateQuantity: (cartItemId: string, quantity: number) => void;
     clearCart: () => void;
     total: number;
     itemCount: number;
@@ -28,49 +30,62 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const saved = localStorage.getItem("cart");
-        if (saved) setItems(JSON.parse(saved));
+        if (saved) {
+            try {
+                setItems(JSON.parse(saved));
+            } catch (e) {
+                console.error("Failed to parse cart", e);
+            }
+        }
     }, []);
 
     useEffect(() => {
         localStorage.setItem("cart", JSON.stringify(items));
     }, [items]);
 
-    const addToCart = (product: any) => {
+    const addToCart = (product: any, variant?: any, quantity: number = 1) => {
         setItems((prev) => {
-            const existing = prev.find((item) => item.productId === product.id);
+            const existing = prev.find((item) =>
+                item.productId === product.id &&
+                (variant ? item.variantId === variant.id : !item.variantId)
+            );
+
             if (existing) {
                 return prev.map((item) =>
-                    item.productId === product.id
-                        ? { ...item, quantity: item.quantity + 1 }
+                    (item.productId === product.id && (variant ? item.variantId === variant.id : !item.variantId))
+                        ? { ...item, quantity: item.quantity + quantity }
                         : item
                 );
             }
+
             return [
                 ...prev,
                 {
-                    id: Date.now().toString(),
+                    id: `${product.id}-${variant?.id || 'base'}-${Date.now()}`,
                     productId: product.id,
-                    name: product.name,
-                    price: product.price,
-                    quantity: 1,
+                    variantId: variant?.id,
+                    variantName: variant?.name,
+                    name: variant ? `${product.name} (${variant.name})` : product.name,
+                    price: variant?.price || product.price,
+                    quantity: quantity,
                     image: product.images?.[0]?.url || "📦",
                 },
             ];
         });
     };
 
-    const removeFromCart = (productId: string) => {
-        setItems((prev) => prev.filter((item) => item.productId !== productId));
+    const removeFromCart = (id: string) => {
+        setItems((prev) => prev.filter((item) => item.id !== id));
     };
 
-    const updateQuantity = (productId: string, quantity: number) => {
+    const updateQuantity = (id: string, quantity: number) => {
         if (quantity <= 0) {
-            removeFromCart(productId);
+            removeFromCart(id);
             return;
         }
         setItems((prev) =>
             prev.map((item) =>
-                item.productId === productId ? { ...item, quantity } : item
+                item.id === id ? { ...item, quantity } : item
             )
         );
     };

@@ -28,6 +28,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         include: {
             images: { orderBy: { position: 'asc' } },
             category: true,
+            variants: true,
         },
     });
 

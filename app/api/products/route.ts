@@ -66,14 +66,22 @@ export async function POST(request: NextRequest) {
             tenantId,
             name,
             description,
+            shortDesc,
             price,
             comparePrice,
+            costPrice,
             categoryId,
             stock,
             sku,
             images,
             isFeatured,
             tags,
+            brand,
+            weight,
+            lowStockThreshold,
+            barcode,
+            status,
+            variants,
         } = body;
 
         // Validation
@@ -102,25 +110,32 @@ export async function POST(request: NextRequest) {
             categoryId,
             stock: stock ? parseInt(stock) : 0,
             imageCount: images?.length || 0,
+            variantCount: variants?.length || 0,
         });
 
-        // Create product with images
+        // Create product with images and variants
         const product = await prisma.product.create({
             data: {
                 tenantId,
                 name,
                 slug,
                 description: description || "",
+                shortDesc: shortDesc || "",
                 price: parseFloat(price),
                 comparePrice: comparePrice ? parseFloat(comparePrice) : null,
+                costPrice: costPrice ? parseFloat(costPrice) : null,
                 categoryId,
                 stock: stock ? parseInt(stock) : 0,
                 sku: sku || `SKU-${Date.now()}`,
                 isFeatured: isFeatured || false,
                 isActive: true,
-                status: "published",
+                status: status || "published",
                 trackInventory: true,
                 tags: tags || "",
+                brand: brand || "",
+                weight: weight ? parseFloat(weight) : null,
+                lowStockThreshold: lowStockThreshold ? parseInt(lowStockThreshold) : 5,
+                barcode: barcode || "",
                 images: {
                     create: images?.map((img: any, index: number) => ({
                         url: img.url,
@@ -129,10 +144,21 @@ export async function POST(request: NextRequest) {
                         position: index,
                     })) || [],
                 },
+                variants: {
+                    create: variants?.map((v: any) => ({
+                        name: v.name,
+                        sku: v.sku,
+                        price: v.price ? parseFloat(v.price) : null,
+                        stock: parseInt(v.stock) || 0,
+                        attributes: v.attributes || {},
+                        isActive: v.isActive !== undefined ? v.isActive : true,
+                    })) || [],
+                },
             },
             include: {
                 images: true,
                 category: true,
+                variants: true,
             },
         });
 

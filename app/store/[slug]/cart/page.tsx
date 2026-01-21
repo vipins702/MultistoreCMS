@@ -126,14 +126,14 @@ export default function CartPage() {
                                         {/* Quantity Controls */}
                                         <div className="flex items-center border border-gray-300">
                                             <button
-                                                onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
                                                 className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 transition-colors"
                                             >
                                                 −
                                             </button>
                                             <span className="w-12 text-center font-semibold">{item.quantity}</span>
                                             <button
-                                                onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
                                                 className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 transition-colors"
                                             >
                                                 +
@@ -142,7 +142,7 @@ export default function CartPage() {
 
                                         {/* Remove Button */}
                                         <button
-                                            onClick={() => removeFromCart(item.productId)}
+                                            onClick={() => removeFromCart(item.id)}
                                             className="text-sm text-gray-500 hover:text-red-600 transition-colors uppercase tracking-wide"
                                         >
                                             Remove

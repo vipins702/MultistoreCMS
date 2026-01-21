@@ -14,18 +14,26 @@ export default function EditProductPage() {
     const [saving, setSaving] = useState(false);
     const [categories, setCategories] = useState<any[]>([]);
     const [tenantId, setTenantId] = useState("");
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<any>({
         name: "",
         description: "",
+        shortDesc: "",
         price: "",
         comparePrice: "",
+        costPrice: "",
         categoryId: "",
         stock: "",
         sku: "",
+        brand: "",
+        weight: "",
+        lowStockThreshold: "5",
+        barcode: "",
+        status: "draft",
         isFeatured: false,
         isActive: true,
         tags: "",
         images: [{ url: "", alt: "" }],
+        variants: []
     });
 
     useEffect(() => {
@@ -43,17 +51,25 @@ export default function EditProductPage() {
                 setFormData({
                     name: p.name,
                     description: p.description || "",
+                    shortDesc: p.shortDesc || "",
                     price: p.price.toString(),
                     comparePrice: p.comparePrice?.toString() || "",
+                    costPrice: p.costPrice?.toString() || "",
                     categoryId: p.categoryId,
                     stock: p.stock.toString(),
                     sku: p.sku || "",
+                    brand: p.brand || "",
+                    weight: p.weight?.toString() || "",
+                    lowStockThreshold: p.lowStockThreshold?.toString() || "5",
+                    barcode: p.barcode || "",
+                    status: p.status || "draft",
                     isFeatured: p.isFeatured,
                     isActive: p.isActive,
                     tags: p.tags || "",
                     images: p.images.length > 0
                         ? p.images.map((img: any) => ({ url: img.url, alt: img.alt || "" }))
                         : [{ url: "", alt: "" }],
+                    variants: p.variants || []
                 });
 
                 // Store tenantId
@@ -120,6 +136,45 @@ export default function EditProductPage() {
         const newImages = [...formData.images];
         newImages[index] = { ...newImages[index], [field]: value };
         setFormData({ ...formData, images: newImages });
+    };
+
+    // Variant Helpers
+    const addVariant = () => {
+        setFormData({
+            ...formData,
+            variants: [
+                ...formData.variants,
+                { name: "", sku: "", price: "", stock: "0", attributes: {}, isActive: true }
+            ]
+        });
+    };
+
+    const removeVariant = (index: number) => {
+        setFormData({
+            ...formData,
+            variants: formData.variants.filter((_: any, i: number) => i !== index)
+        });
+    };
+
+    const updateVariant = (index: number, field: string, value: any) => {
+        const newVariants = [...formData.variants];
+        newVariants[index] = { ...newVariants[index], [field]: value };
+        setFormData({ ...formData, variants: newVariants });
+    };
+
+    const updateVariantAttribute = (vIndex: number, key: string, value: string) => {
+        const newVariants = [...formData.variants];
+        const newAttributes = { ...newVariants[vIndex].attributes, [key]: value };
+        newVariants[vIndex] = { ...newVariants[vIndex], attributes: newAttributes };
+        setFormData({ ...formData, variants: newVariants });
+    };
+
+    const removeVariantAttribute = (vIndex: number, key: string) => {
+        const newVariants = [...formData.variants];
+        const newAttributes = { ...newVariants[vIndex].attributes };
+        delete newAttributes[key];
+        newVariants[vIndex] = { ...newVariants[vIndex], attributes: newAttributes };
+        setFormData({ ...formData, variants: newVariants });
     };
 
     if (loading) {
@@ -200,7 +255,7 @@ export default function EditProductPage() {
 
                                 <div>
                                     <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        Story & Description
+                                        The Story (Long Description)
                                     </label>
                                     <textarea
                                         value={formData.description}
@@ -211,10 +266,24 @@ export default function EditProductPage() {
                                     />
                                 </div>
 
+                                <div>
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
+                                        Quick Summary (Short Description) *
+                                    </label>
+                                    <textarea
+                                        required
+                                        value={formData.shortDesc}
+                                        onChange={(e) => setFormData({ ...formData, shortDesc: e.target.value })}
+                                        rows={2}
+                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900 placeholder-gray-300"
+                                        placeholder="A brief punchy summary for lists..."
+                                    />
+                                </div>
+
                                 <div className="grid md:grid-cols-2 gap-6">
                                     <div>
                                         <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                            Category Segment
+                                            Category Domain
                                         </label>
                                         <select
                                             required
@@ -223,7 +292,7 @@ export default function EditProductPage() {
                                             className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
                                         >
                                             <option value="">Choose category</option>
-                                            {categories.map((cat) => (
+                                            {categories.map((cat: any) => (
                                                 <option key={cat.id} value={cat.id}>{cat.name}</option>
                                             ))}
                                         </select>
@@ -231,14 +300,14 @@ export default function EditProductPage() {
 
                                     <div>
                                         <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                            Stock Keeping Unit (SKU)
+                                            Brand / Manufacturer
                                         </label>
                                         <input
                                             type="text"
-                                            value={formData.sku}
-                                            onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                                            value={formData.brand}
+                                            onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
                                             className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
-                                            placeholder="e.g. PRD-2024-X1"
+                                            placeholder="e.g. Pfizer, Sony, Nike"
                                         />
                                     </div>
                                 </div>
@@ -276,20 +345,158 @@ export default function EditProductPage() {
                                 ))}
                             </div>
                         </div>
+
+                        {/* Section: Product Variants */}
+                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+                            <div className="flex items-center justify-between mb-8">
+                                <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] flex items-center gap-2">
+                                    <span className="w-6 h-6 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-[10px]">05</span>
+                                    Product Variants (Options)
+                                </h2>
+                                <button
+                                    type="button"
+                                    onClick={addVariant}
+                                    className="px-4 py-2 bg-purple-600 text-white rounded-xl hover:shadow-lg transition-all text-[10px] font-black uppercase tracking-widest"
+                                >
+                                    + Add Variant
+                                </button>
+                            </div>
+
+                            {formData.variants.length === 0 ? (
+                                <div className="text-center py-12 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
+                                    <span className="text-4xl mb-4 block">🎭</span>
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">No variants defined yet</p>
+                                    <button onClick={addVariant} className="mt-4 text-purple-600 text-[10px] font-black underline uppercase tracking-widest">Create first option</button>
+                                </div>
+                            ) : (
+                                <div className="space-y-6">
+                                    {formData.variants.map((variant: any, vIndex: number) => (
+                                        <div key={vIndex} className="p-6 bg-gray-50 rounded-2xl border border-gray-100 relative group">
+                                            <button
+                                                onClick={() => removeVariant(vIndex)}
+                                                className="absolute top-4 right-4 text-rose-500 opacity-0 group-hover:opacity-100 transition-all hover:scale-110"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                                            </button>
+
+                                            <div className="grid md:grid-cols-4 gap-4 mb-4">
+                                                <div className="md:col-span-2">
+                                                    <label className="text-[9px] font-black text-gray-400 uppercase mb-1 block">Variant Name (e.g. 1kg / Chocolate)</label>
+                                                    <input
+                                                        type="text"
+                                                        value={variant.name}
+                                                        onChange={(e) => updateVariant(vIndex, "name", e.target.value)}
+                                                        className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold"
+                                                        placeholder="Small / Red / 500mg"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="text-[9px] font-black text-gray-400 uppercase mb-1 block">SKU Override</label>
+                                                    <input
+                                                        type="text"
+                                                        value={variant.sku}
+                                                        onChange={(e) => updateVariant(vIndex, "sku", e.target.value)}
+                                                        className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold"
+                                                        placeholder="SKU-VAR"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="text-[9px] font-black text-gray-400 uppercase mb-1 block">Status</label>
+                                                    <select
+                                                        value={variant.isActive ? "active" : "inactive"}
+                                                        onChange={(e) => updateVariant(vIndex, "isActive", e.target.value === "active")}
+                                                        className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold"
+                                                    >
+                                                        <option value="active">Active</option>
+                                                        <option value="inactive">Disabled</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="text-[9px] font-black text-gray-400 uppercase mb-1 block">Variant Price ($)</label>
+                                                    <input
+                                                        type="number"
+                                                        value={variant.price}
+                                                        onChange={(e) => updateVariant(vIndex, "price", e.target.value)}
+                                                        className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-black"
+                                                        placeholder="Inherit base price"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="text-[9px] font-black text-gray-400 uppercase mb-1 block">Stock Level</label>
+                                                    <input
+                                                        type="number"
+                                                        value={variant.stock}
+                                                        onChange={(e) => updateVariant(vIndex, "stock", e.target.value)}
+                                                        className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-black text-purple-600"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            {/* Attribute Builder */}
+                                            <div className="mt-4 pt-4 border-t border-gray-100">
+                                                <label className="text-[9px] font-black text-gray-400 uppercase mb-2 block">Technical Attributes (JSON)</label>
+                                                <div className="flex flex-wrap gap-2 mb-3">
+                                                    {Object.entries(variant.attributes || {}).map(([key, val]: [string, any]) => (
+                                                        <div key={key} className="flex items-center gap-2 bg-white border border-purple-100 px-3 py-1 rounded-lg">
+                                                            <span className="text-[10px] font-black text-purple-600 uppercase">{key}:</span>
+                                                            <span className="text-[10px] font-bold text-gray-700">{val}</span>
+                                                            <button onClick={() => removeVariantAttribute(vIndex, key)} className="text-gray-300 hover:text-rose-500">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <input
+                                                        type="text"
+                                                        id={`key-${vIndex}`}
+                                                        placeholder="Size / Color / Dosage"
+                                                        className="flex-1 px-4 py-2 bg-white border border-gray-100 rounded-xl text-[10px] font-bold"
+                                                    />
+                                                    <input
+                                                        type="text"
+                                                        id={`val-${vIndex}`}
+                                                        placeholder="Value"
+                                                        className="flex-1 px-4 py-2 bg-white border border-gray-100 rounded-xl text-[10px] font-bold"
+                                                    />
+                                                    <button
+                                                        onClick={() => {
+                                                            const k = (document.getElementById(`key-${vIndex}`) as HTMLInputElement).value;
+                                                            const v = (document.getElementById(`val-${vIndex}`) as HTMLInputElement).value;
+                                                            if (k && v) {
+                                                                updateVariantAttribute(vIndex, k, v);
+                                                                (document.getElementById(`key-${vIndex}`) as HTMLInputElement).value = "";
+                                                                (document.getElementById(`val-${vIndex}`) as HTMLInputElement).value = "";
+                                                            }
+                                                        }}
+                                                        className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-xl text-[9px] font-black uppercase tracking-widest"
+                                                    >
+                                                        Add Attr
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
-                    {/* Sidebar: Pricing & Meta */}
+                    {/* Sidebar: pricing & Meta reorder ... */}
                     <div className="space-y-10">
-                        {/* Section: Pricing */}
+                        {/* Section: Pricing & Logic */}
                         <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
                             <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
                                 <span className="w-6 h-6 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center text-[10px]">03</span>
-                                Revenue & Logic
+                                Financial Value
                             </h2>
 
-                            <div className="space-y-6">
+                            <div className="grid md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">List Price ($)</label>
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Market Price ($) *</label>
                                     <div className="relative">
                                         <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-gray-400 text-lg">$</span>
                                         <input
@@ -305,7 +512,7 @@ export default function EditProductPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Strike-through Price ($)</label>
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Retail Price (Comparison)</label>
                                     <div className="relative">
                                         <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-gray-300 text-lg">$</span>
                                         <input
@@ -320,7 +527,63 @@ export default function EditProductPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Available Inventory</label>
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Cost of Goods (Admin Only)</label>
+                                    <div className="relative">
+                                        <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-gray-300 text-lg">$</span>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            value={formData.costPrice}
+                                            onChange={(e) => setFormData({ ...formData, costPrice: e.target.value })}
+                                            className="w-full pl-10 pr-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
+                                            placeholder="25.00"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Target Margin (%)</label>
+                                    <div className="px-6 py-4 bg-emerald-50 text-emerald-700 rounded-2xl font-black text-lg">
+                                        {formData.price && formData.costPrice
+                                            ? Math.round(((parseFloat(formData.price) - parseFloat(formData.costPrice)) / parseFloat(formData.price)) * 100)
+                                            : 0}%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Section: Inventory & Supply Chain */}
+                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
+                                <span className="w-6 h-6 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-[10px]">04</span>
+                                Logistics & Inventory
+                            </h2>
+
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">SKU</label>
+                                    <input
+                                        type="text"
+                                        value={formData.sku}
+                                        onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-700"
+                                        placeholder="SKU-..."
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Barcode (EAN/UPC)</label>
+                                    <input
+                                        type="text"
+                                        value={formData.barcode}
+                                        onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
+                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-700"
+                                        placeholder="000000000000"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Current Stock Level</label>
                                     <input
                                         type="number"
                                         value={formData.stock}
@@ -329,13 +592,36 @@ export default function EditProductPage() {
                                         placeholder="0"
                                     />
                                 </div>
+
+                                <div>
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Low Stock Alert (Threshold)</label>
+                                    <input
+                                        type="number"
+                                        value={formData.lowStockThreshold}
+                                        onChange={(e) => setFormData({ ...formData, lowStockThreshold: e.target.value })}
+                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-rose-500"
+                                        placeholder="5"
+                                    />
+                                </div>
+
+                                <div className="md:col-span-2">
+                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Shipping Weight (kg)</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        value={formData.weight}
+                                        onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
+                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-700"
+                                        placeholder="0.00kg"
+                                    />
+                                </div>
                             </div>
                         </div>
 
                         {/* Section: Discovery & Meta */}
                         <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
                             <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-                                <span className="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-[10px]">04</span>
+                                <span className="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-[10px]">06</span>
                                 Discoverability
                             </h2>
 
@@ -397,6 +683,6 @@ export default function EditProductPage() {
                     margin: 0;
                 }
             `}</style>
-        </div>
+        </div >
     );
 }

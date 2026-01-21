@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { useCart } from "@/contexts/CartContext";
 
 interface Product {
     id: string;
@@ -14,6 +15,8 @@ interface Product {
     isActive: boolean;
     isFeatured: boolean;
     slug: string;
+    brand?: string;
+    shortDesc?: string;
     category?: { id: string; name: string };
     images: { url: string; alt?: string; isPrimary?: boolean }[];
 }
@@ -21,6 +24,7 @@ interface Product {
 interface Category {
     id: string;
     name: string;
+    slug: string;
 }
 
 export default function StoreProductsPage() {
@@ -30,21 +34,19 @@ export default function StoreProductsPage() {
     const [products, setProducts] = useState<Product[]>([]);
     const [categories, setCategories] = useState<Category[]>([]);
     const [tenant, setTenant] = useState<any>(null);
+    const [theme, setTheme] = useState<any>(null);
     const [loading, setLoading] = useState(true);
 
     // Filter State
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-    const [maxPrice, setMaxPrice] = useState(10000);
     const [priceRange, setPriceRange] = useState(10000);
+    const [maxPrice, setMaxPrice] = useState(10000);
     const [searchQuery, setSearchQuery] = useState("");
     const [sortBy, setSortBy] = useState("default");
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
     const [inStockOnly, setInStockOnly] = useState(false);
 
-    // Cart State
-    const [cart, setCart] = useState<string[]>([]);
-    const [wishlist, setWishlist] = useState<string[]>([]);
-    const [toast, setToast] = useState<{ message: string; type: string } | null>(null);
+    const { addToCart, itemCount } = useCart();
 
     useEffect(() => {
         loadData();
@@ -52,74 +54,73 @@ export default function StoreProductsPage() {
 
     const loadData = async () => {
         try {
-            console.log("🔍 Loading data for store:", slug);
-
             // Fetch tenant
             const tenantRes = await fetch(`/api/tenants/by-slug/${slug}`);
-            console.log("📦 Tenant response status:", tenantRes.status);
-
-            if (!tenantRes.ok) {
-                console.error("❌ Failed to fetch tenant");
-                return;
-            }
+            if (!tenantRes.ok) return;
             const tenantData = await tenantRes.json();
-            console.log("✅ Tenant loaded:", tenantData.tenant?.name, tenantData.tenant?.id);
-            setTenant(tenantData.tenant);
+            const currentTenant = tenantData.tenant;
+            setTenant(currentTenant);
+
+            // Fetch active theme
+            // NOTE: We're finding the theme from the tenant themes array or default
+            const activeTheme = currentTenant.themes?.find((t: any) => t.isActive)?.theme || { slug: 'healthcare' };
+            setTheme(activeTheme);
 
             // Fetch products
-            const productsUrl = `/api/products?tenantId=${tenantData.tenant.id}`;
-            console.log("🛒 Fetching products from:", productsUrl);
-            const productsRes = await fetch(productsUrl);
-            console.log("📦 Products response status:", productsRes.status);
-
+            const productsRes = await fetch(`/api/products?tenantId=${currentTenant.id}`);
             if (productsRes.ok) {
                 const productsData = await productsRes.json();
-                console.log("✅ Products loaded:", productsData.products?.length || 0, "products");
-                // API already filters for isActive, no need to filter again
                 const allProducts = productsData.products || [];
                 setProducts(allProducts);
 
-                // Calculate max price
                 if (allProducts.length > 0) {
                     const maxP = Math.max(...allProducts.map((p: Product) => p.price), 1000);
                     setMaxPrice(Math.ceil(maxP / 100) * 100);
                     setPriceRange(Math.ceil(maxP / 100) * 100);
                 }
-            } else {
-                console.error("❌ Failed to fetch products");
             }
 
             // Fetch categories
-            const categoriesRes = await fetch(`/api/categories?tenantId=${tenantData.tenant.id}`);
+            const categoriesRes = await fetch(`/api/categories?tenantId=${currentTenant.id}`);
             if (categoriesRes.ok) {
                 const categoriesData = await categoriesRes.json();
                 setCategories(categoriesData.categories || []);
             }
         } catch (err) {
-            console.error("Error loading store data:", err);
+            console.error("Error loading catalog data:", err);
         } finally {
             setLoading(false);
         }
     };
 
-    // Filtered and sorted products
+    const isHealthcare = theme?.slug === 'healthcare';
+
+    // Theme Colors
+    const colors = isHealthcare ? {
+        primary: "#0066B3",
+        teal: "#00A6A6",
+        bg: "bg-gray-50",
+        cardBg: "bg-white",
+        text: "text-gray-900",
+        subtext: "text-gray-500",
+        border: "border-gray-200"
+    } : {
+        primary: "#6366f1",
+        teal: "#8b5cf6",
+        bg: "bg-[#0f0f23]",
+        cardBg: "bg-white/5",
+        text: "text-white",
+        subtext: "text-gray-400",
+        border: "border-white/10"
+    };
+
     const filteredProducts = useMemo(() => {
         let result = [...products];
-
-        // Category filter
         if (selectedCategories.length > 0) {
             result = result.filter(p => p.category && selectedCategories.includes(p.category.id));
         }
-
-        // Price filter
         result = result.filter(p => p.price <= priceRange);
-
-        // Stock filter
-        if (inStockOnly) {
-            result = result.filter(p => p.stock > 0);
-        }
-
-        // Search filter
+        if (inStockOnly) result = result.filter(p => p.stock > 0);
         if (searchQuery) {
             const query = searchQuery.toLowerCase();
             result = result.filter(p =>
@@ -128,417 +129,270 @@ export default function StoreProductsPage() {
                 p.category?.name.toLowerCase().includes(query)
             );
         }
-
-        // Sort
         switch (sortBy) {
-            case "price-low":
-                result.sort((a, b) => a.price - b.price);
-                break;
-            case "price-high":
-                result.sort((a, b) => b.price - a.price);
-                break;
-            case "name":
-                result.sort((a, b) => a.name.localeCompare(b.name));
-                break;
-            case "newest":
-                result.reverse();
-                break;
+            case "price-low": result.sort((a, b) => a.price - b.price); break;
+            case "price-high": result.sort((a, b) => b.price - a.price); break;
+            case "name": result.sort((a, b) => a.name.localeCompare(b.name)); break;
+            case "newest": result.reverse(); break;
         }
-
         return result;
     }, [products, selectedCategories, priceRange, inStockOnly, searchQuery, sortBy]);
 
     const toggleCategory = (categoryId: string) => {
         setSelectedCategories(prev =>
-            prev.includes(categoryId)
-                ? prev.filter(c => c !== categoryId)
-                : [...prev, categoryId]
+            prev.includes(categoryId) ? prev.filter(c => c !== categoryId) : [...prev, categoryId]
         );
     };
 
-    const clearFilters = () => {
-        setSelectedCategories([]);
-        setPriceRange(maxPrice);
-        setInStockOnly(false);
-        setSearchQuery("");
-        setSortBy("default");
-    };
-
-    const addToCart = (productId: string) => {
-        if (cart.includes(productId)) return;
-        setCart([...cart, productId]);
-        showToast("Added to cart!", "success");
-    };
-
-    const toggleWishlist = (productId: string) => {
-        if (wishlist.includes(productId)) {
-            setWishlist(wishlist.filter(id => id !== productId));
-            showToast("Removed from wishlist", "info");
-        } else {
-            setWishlist([...wishlist, productId]);
-            showToast("Added to wishlist!", "success");
-        }
-    };
-
-    const showToast = (message: string, type: string) => {
-        setToast({ message, type });
-        setTimeout(() => setToast(null), 3000);
-    };
-
-    const getProductImage = (product: Product) => {
-        const primary = product.images?.find(img => img.isPrimary) || product.images?.[0];
-        return primary?.url || "";
-    };
-
     const formatCurrency = (amount: number) => {
-        const symbol = tenant?.currency === "INR" ? "₹" : "$";
-        return `${symbol}${amount.toFixed(2)}`;
+        return `₹${amount.toLocaleString()}`;
     };
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-[#0f0f23] via-[#1a1a2e] to-[#16213e] flex items-center justify-center">
+            <div className={`min-h-screen ${colors.bg} flex items-center justify-center`}>
                 <div className="text-center">
-                    <div className="w-16 h-16 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-4" />
-                    <p className="text-gray-400">Loading products...</p>
+                    <div className="w-12 h-12 border-4 border-t-transparent animate-spin rounded-full mx-auto mb-4" style={{ borderColor: `${colors.primary}33`, borderTopColor: colors.primary }}></div>
+                    <p className={colors.subtext}>Loading Catalog...</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#0f0f23] via-[#1a1a2e] to-[#16213e] p-4 md:p-8">
-            {/* Header */}
-            <header className="max-w-7xl mx-auto mb-8">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                        <Link href={`/store/${slug}`} className="inline-flex items-center gap-2 text-indigo-400 hover:text-indigo-300 mb-2 text-sm">
-                            ← Back to Store
-                        </Link>
-                        <h1 className="text-3xl md:text-4xl font-bold text-white mb-1">
-                            <span className="mr-3">🛍️</span>
-                            <span className="bg-gradient-to-r from-indigo-400 to-purple-500 bg-clip-text text-transparent">
-                                {tenant?.name || "Store"} Products
-                            </span>
-                        </h1>
-                        <p className="text-gray-400">Discover our premium collection</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <Link
-                            href={`/store/${slug}/cart`}
-                            className="glass-card rounded-xl px-4 py-2 text-white hover:bg-white/10 transition-colors relative"
-                            style={{ background: "rgba(255,255,255,0.05)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.1)" }}
+        <div className={`min-h-screen ${colors.bg} transition-colors duration-500`}>
+            {/* Professional Header */}
+            <header className={`${isHealthcare ? 'bg-white shadow-sm border-b' : 'bg-white/5 backdrop-blur-md border-b border-white/10'} sticky top-0 z-50`}>
+                <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+                    <Link href={`/store/${slug}`} className="flex items-center gap-3 group">
+                        <div
+                            className="w-10 h-10 rounded-xl flex items-center justify-center shadow-md group-hover:scale-110 transition-transform"
+                            style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.teal} 100%)` }}
                         >
-                            🛒
-                            {cart.length > 0 && (
-                                <span className="absolute -top-2 -right-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center font-bold">
-                                    {cart.length}
+                            <i className="fas fa-plus-circle text-white"></i>
+                        </div>
+                        <div>
+                            <h1 className={`text-lg font-bold ${isHealthcare ? 'text-gray-900' : 'text-white'}`}>
+                                {tenant?.name}
+                            </h1>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Medical Catalog</p>
+                        </div>
+                    </Link>
+
+                    <div className="flex items-center gap-6">
+                        <Link href={`/store/${slug}/cart`} className="relative p-2 group">
+                            <i className={`fas fa-shopping-cart text-xl ${isHealthcare ? 'text-gray-700 hover:text-[#0066B3]' : 'text-white/70 hover:text-indigo-400'}`}></i>
+                            {itemCount > 0 && (
+                                <span className="absolute -top-1 -right-1 w-5 h-5 bg-[#00A6A6] text-white text-[10px] rounded-full flex items-center justify-center font-bold shadow-sm">
+                                    {itemCount}
                                 </span>
                             )}
                         </Link>
-                        <button className="glass-card rounded-xl px-4 py-2 text-white hover:bg-white/10 transition-colors"
-                            style={{ background: "rgba(255,255,255,0.05)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                            ❤️
-                            {wishlist.length > 0 && (
-                                <span className="ml-2 text-sm">{wishlist.length}</span>
-                            )}
-                        </button>
                     </div>
                 </div>
             </header>
 
-            {/* Main Content */}
-            <main className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6">
-                {/* Filter Sidebar */}
-                <aside
-                    className="rounded-2xl p-6 w-full lg:w-72 flex-shrink-0"
-                    style={{ background: "rgba(255,255,255,0.03)", backdropFilter: "blur(5px)", border: "1px solid rgba(255,255,255,0.08)" }}
-                >
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-white font-semibold text-lg">
-                            <span className="mr-2 text-indigo-400">🔍</span>Filters
-                        </h2>
-                        <button onClick={clearFilters} className="text-indigo-400 hover:text-indigo-300 text-sm font-medium">
-                            Clear All
-                        </button>
-                    </div>
+            {/* Breadcrumbs */}
+            <div className={`${isHealthcare ? 'bg-white' : 'bg-transparent'} border-b ${colors.border}`}>
+                <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2 text-xs font-medium text-gray-500">
+                    <Link href={`/store/${slug}`} className="hover:text-[#0066B3]">Home</Link>
+                    <i className="fas fa-chevron-right text-[8px] opacity-30"></i>
+                    <span className={isHealthcare ? 'text-gray-900' : 'text-white'}>Products Catalog</span>
+                </div>
+            </div>
 
-                    {/* Categories */}
-                    <div className="mb-6">
-                        <h3 className="text-gray-300 font-medium mb-3">Categories</h3>
-                        <div className="space-y-2">
-                            {categories.map(cat => (
+            <main className="max-w-7xl mx-auto px-4 py-8 lg:py-12">
+                <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
+
+                    {/* Filter Sidebar */}
+                    <aside className="w-full lg:w-72 flex-shrink-0 space-y-8">
+                        <div className={`${isHealthcare ? 'bg-white border text-gray-900' : 'bg-white/5 border border-white/10 text-white'} rounded-3xl p-6 shadow-sm`}>
+                            <div className="flex items-center justify-between mb-8">
+                                <h2 className="font-bold flex items-center gap-2">
+                                    <i className="fas fa-filter text-sm opacity-50"></i> Filters
+                                </h2>
                                 <button
-                                    key={cat.id}
-                                    onClick={() => toggleCategory(cat.id)}
-                                    className={`w-full text-left px-3 py-2 rounded-lg border text-sm transition-all ${selectedCategories.includes(cat.id)
-                                        ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white border-transparent"
-                                        : "border-gray-700 text-gray-300 hover:border-indigo-500"
-                                        }`}
+                                    onClick={() => { setSelectedCategories([]); setPriceRange(maxPrice); setSearchQuery(""); }}
+                                    className="text-[10px] font-bold uppercase tracking-widest text-[#0066B3] hover:underline"
                                 >
-                                    {cat.name}
+                                    Reset
                                 </button>
-                            ))}
-                        </div>
-                    </div>
+                            </div>
 
-                    {/* Price Range */}
-                    <div className="mb-6">
-                        <h3 className="text-gray-300 font-medium mb-3">Price Range</h3>
-                        <input
-                            type="range"
-                            min="0"
-                            max={maxPrice}
-                            value={priceRange}
-                            onChange={(e) => setPriceRange(Number(e.target.value))}
-                            className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
-                        />
-                        <div className="flex justify-between text-sm text-gray-400 mt-2">
-                            <span>{formatCurrency(0)}</span>
-                            <span className="text-white font-semibold">{formatCurrency(priceRange)}</span>
-                        </div>
-                    </div>
-
-                    {/* Availability */}
-                    <div className="mb-6">
-                        <h3 className="text-gray-300 font-medium mb-3">Availability</h3>
-                        <button
-                            onClick={() => setInStockOnly(!inStockOnly)}
-                            className={`w-full text-left px-3 py-2 rounded-lg border text-sm transition-all ${inStockOnly
-                                ? "bg-gradient-to-r from-emerald-500 to-green-600 text-white border-transparent"
-                                : "border-gray-700 text-gray-300 hover:border-emerald-500"
-                                }`}
-                        >
-                            ✓ In Stock Only
-                        </button>
-                    </div>
-
-                    {/* Apply Button */}
-                    <button
-                        onClick={() => showToast("Filters applied!", "success")}
-                        className="w-full py-3 rounded-xl text-white font-semibold transition-all hover:translate-y-[-2px] hover:shadow-lg"
-                        style={{ background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" }}
-                    >
-                        ✓ Apply Filters
-                    </button>
-                </aside>
-
-                {/* Products Section */}
-                <section className="flex-1">
-                    {/* Toolbar */}
-                    <div
-                        className="rounded-2xl p-4 mb-6"
-                        style={{ background: "rgba(255,255,255,0.05)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.1)" }}
-                    >
-                        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                            {/* Search & Sort */}
-                            <div className="flex flex-col sm:flex-row gap-3 flex-1">
-                                <div className="relative flex-1">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
-                                    <input
-                                        type="text"
-                                        placeholder="Search products..."
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-2.5 rounded-xl text-white placeholder-gray-500 outline-none bg-white/5 border border-white/10 focus:border-indigo-500 transition-colors"
-                                    />
+                            {/* Categories */}
+                            <div className="mb-8">
+                                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">Categories</h3>
+                                <div className="space-y-2">
+                                    {categories.map(cat => (
+                                        <button
+                                            key={cat.id}
+                                            onClick={() => toggleCategory(cat.id)}
+                                            className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all ${selectedCategories.includes(cat.id)
+                                                    ? 'bg-blue-50 text-[#0066B3] border border-blue-100'
+                                                    : isHealthcare ? 'hover:bg-gray-50 text-gray-600' : 'hover:bg-white/10 text-white/70'
+                                                }`}
+                                        >
+                                            {cat.name}
+                                        </button>
+                                    ))}
                                 </div>
+                            </div>
+
+                            {/* Price Range */}
+                            <div className="mb-8">
+                                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">Price Limit</h3>
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max={maxPrice}
+                                    value={priceRange}
+                                    onChange={(e) => setPriceRange(Number(e.target.value))}
+                                    className="w-full h-1.5 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-[#0066B3]"
+                                />
+                                <div className="flex justify-between mt-3">
+                                    <span className="text-xs font-bold text-gray-400">₹0</span>
+                                    <span className="text-sm font-bold text-[#0066B3]">{formatCurrency(priceRange)}</span>
+                                </div>
+                            </div>
+
+                            <button className="w-full py-4 rounded-xl text-white font-bold text-xs uppercase tracking-widest shadow-lg transition-transform hover:-translate-y-0.5"
+                                style={{ background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.teal} 100%)` }}>
+                                Apply Filters
+                            </button>
+                        </div>
+                    </aside>
+
+                    {/* Product Listing */}
+                    <div className="flex-1">
+                        {/* Search & Sort Bar */}
+                        <div className={`${isHealthcare ? 'bg-white border' : 'bg-white/5 border border-white/10'} rounded-3xl p-4 mb-8 flex flex-col md:flex-row gap-4 items-center`}>
+                            <div className="relative flex-1 group w-full">
+                                <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#0066B3] transition-colors"></i>
+                                <input
+                                    type="text"
+                                    placeholder="Search by name, category, or brand..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className={`w-full pl-12 pr-4 py-3 rounded-2xl outline-none transition-all ${isHealthcare ? 'bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-100' : 'bg-white/5 focus:bg-white/10 text-white'
+                                        }`}
+                                />
+                            </div>
+                            <div className="flex gap-2 w-full md:w-auto">
                                 <select
                                     value={sortBy}
                                     onChange={(e) => setSortBy(e.target.value)}
-                                    className="px-4 py-2.5 rounded-xl text-white outline-none cursor-pointer bg-gray-800 border border-white/10"
+                                    className={`flex-1 md:w-48 px-4 py-3 rounded-2xl outline-none font-medium text-sm ${isHealthcare ? 'bg-gray-50 border text-gray-700' : 'bg-white/5 border border-white/10 text-white'
+                                        }`}
                                 >
-                                    <option value="default">Sort by</option>
+                                    <option value="default">Sort: Default</option>
                                     <option value="price-low">Price: Low to High</option>
                                     <option value="price-high">Price: High to Low</option>
-                                    <option value="name">Name A-Z</option>
+                                    <option value="name">Name: A-Z</option>
                                     <option value="newest">Newest First</option>
                                 </select>
-                            </div>
-
-                            {/* View Toggle & Results */}
-                            <div className="flex items-center gap-3">
-                                <div className="flex gap-1">
-                                    <button
-                                        onClick={() => setViewMode("grid")}
-                                        className={`px-3 py-2 rounded-lg text-white transition-all ${viewMode === "grid" ? "bg-gradient-to-r from-indigo-500 to-purple-600" : "bg-white/10 hover:bg-white/20"}`}
-                                    >
-                                        ▦
-                                    </button>
-                                    <button
-                                        onClick={() => setViewMode("list")}
-                                        className={`px-3 py-2 rounded-lg text-white transition-all ${viewMode === "list" ? "bg-gradient-to-r from-indigo-500 to-purple-600" : "bg-white/10 hover:bg-white/20"}`}
-                                    >
-                                        ☰
-                                    </button>
-                                </div>
-                                <div className="text-gray-400 text-sm">
-                                    <span className="text-white font-semibold">{filteredProducts.length}</span> products
+                                <div className="flex bg-gray-50 p-1 rounded-2xl border">
+                                    <button onClick={() => setViewMode("grid")} className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${viewMode === "grid" ? "bg-white shadow-sm text-[#0066B3]" : "text-gray-400 hover:text-gray-600"}`}><i className="fas fa-th-large"></i></button>
+                                    <button onClick={() => setViewMode("list")} className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${viewMode === "list" ? "bg-white shadow-sm text-[#0066B3]" : "text-gray-400 hover:text-gray-600"}`}><i className="fas fa-list"></i></button>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    {/* Products Grid/List */}
-                    {filteredProducts.length === 0 ? (
-                        <div
-                            className="rounded-2xl p-12 text-center"
-                            style={{ background: "rgba(255,255,255,0.05)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.1)" }}
-                        >
-                            <div className="text-5xl mb-4 opacity-50">🔍</div>
-                            <h3 className="text-xl text-white font-semibold mb-2">No products found</h3>
-                            <p className="text-gray-400">Try adjusting your filters or search terms</p>
-                        </div>
-                    ) : (
-                        <div className={viewMode === "grid"
-                            ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
-                            : "flex flex-col gap-4"
-                        }>
-                            {filteredProducts.map((product, index) => (
-                                <div
-                                    key={product.id}
-                                    className={`rounded-2xl overflow-hidden transition-all duration-400 hover:-translate-y-2 hover:scale-[1.02] hover:shadow-[0_25px_50px_rgba(99,102,241,0.3)] ${viewMode === "list" ? "flex flex-row items-center" : ""
-                                        }`}
-                                    style={{
-                                        background: "rgba(255,255,255,0.05)",
-                                        backdropFilter: "blur(10px)",
-                                        border: "1px solid rgba(255,255,255,0.1)",
-                                        animationDelay: `${index * 0.05}s`
-                                    }}
-                                >
-                                    {/* Image */}
-                                    <div className={`relative overflow-hidden ${viewMode === "list" ? "w-40 h-40 flex-shrink-0" : ""}`}>
-                                        {getProductImage(product) ? (
-                                            (getProductImage(product).startsWith("http") || getProductImage(product).startsWith("data:") || getProductImage(product).startsWith("/")) ? (
+                        {filteredProducts.length === 0 ? (
+                            <div className="py-20 text-center">
+                                <div className="w-24 h-24 bg-blue-50 text-[#00A6A6] rounded-3xl flex items-center justify-center mx-auto mb-6 text-4xl shadow-sm">
+                                    <i className="fas fa-box-open opacity-30"></i>
+                                </div>
+                                <h3 className={`text-xl font-bold mb-2 ${isHealthcare ? 'text-gray-900' : 'text-white'}`}>No matching supplies found</h3>
+                                <p className="text-gray-500 max-w-xs mx-auto text-sm">Adjust your filters or try a different search term to find what you're looking for.</p>
+                                <button onClick={() => { setSelectedCategories([]); setPriceRange(maxPrice); setSearchQuery(""); }} className="mt-8 text-[#0066B3] font-bold text-xs uppercase tracking-widest hover:underline">Clear all filters</button>
+                            </div>
+                        ) : (
+                            <div className={viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" : "flex flex-col gap-4"}>
+                                {filteredProducts.map((product) => (
+                                    <div
+                                        key={product.id}
+                                        className={`group rounded-3xl overflow-hidden transition-all duration-400 border hover:shadow-xl ${isHealthcare ? 'bg-white border-gray-100' : 'bg-white/5 border-white/10 shadow-2xl shadow-indigo-500/10'
+                                            } ${viewMode === "list" ? "flex flex-row items-center p-4 gap-6" : ""}`}
+                                    >
+                                        <Link
+                                            href={`/store/${slug}/product/${product.slug}`}
+                                            className={`relative overflow-hidden block bg-gray-50 ${viewMode === "list" ? "w-40 h-40 rounded-2xl shrink-0" : "h-72"}`}
+                                        >
+                                            {product.images?.[0]?.url ? (
                                                 <img
-                                                    src={getProductImage(product)}
+                                                    src={product.images[0].url}
                                                     alt={product.name}
-                                                    className={`w-full object-cover transition-transform duration-500 hover:scale-110 ${viewMode === "list" ? "h-40" : "h-48"}`}
+                                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                                 />
                                             ) : (
-                                                <div className={`w-full flex items-center justify-center text-6xl bg-gray-800 ${viewMode === "list" ? "h-40" : "h-48"}`}>
-                                                    {getProductImage(product)}
-                                                </div>
-                                            )
-                                        ) : (
-                                            <div className={`w-full flex items-center justify-center text-6xl bg-gray-800 opacity-30 ${viewMode === "list" ? "h-40" : "h-48"}`}>
-                                                📦
-                                            </div>
-                                        )}
-
-                                        {/* Tags */}
-                                        <div className="absolute top-3 left-3 flex gap-2">
+                                                <div className="w-full h-full flex items-center justify-center text-5xl opacity-20">📦</div>
+                                            )}
                                             {product.isFeatured && (
-                                                <span className="text-[10px] px-2 py-1 rounded-full font-semibold bg-gradient-to-r from-amber-500 to-orange-600 text-white">
-                                                    ⭐ Featured
-                                                </span>
+                                                <div className="absolute top-4 left-4 bg-[#0066B3] text-white text-[10px] font-black tracking-widest px-3 py-1 rounded-lg shadow-lg">
+                                                    FEATURED
+                                                </div>
                                             )}
-                                            {product.comparePrice && product.comparePrice > product.price && (
-                                                <span className="text-[10px] px-2 py-1 rounded-full font-semibold bg-gradient-to-r from-red-500 to-rose-600 text-white">
-                                                    SALE
-                                                </span>
+                                            {product.stock <= 0 && (
+                                                <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] flex items-center justify-center">
+                                                    <span className="bg-red-500 text-white text-[10px] font-black uppercase tracking-wider px-4 py-2 rounded-xl shadow-lg">Out of Stock</span>
+                                                </div>
                                             )}
-                                        </div>
-
-                                        {/* Wishlist Button */}
-                                        <button
-                                            onClick={() => toggleWishlist(product.id)}
-                                            className={`absolute top-3 right-3 w-8 h-8 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center transition-all hover:scale-125 ${wishlist.includes(product.id) ? "text-red-500" : "text-white hover:text-red-400"
-                                                }`}
-                                        >
-                                            ❤️
-                                        </button>
-
-                                        {/* Out of Stock Overlay */}
-                                        {product.stock <= 0 && (
-                                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                                <span className="bg-red-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
-                                                    Out of Stock
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Content */}
-                                    <div className={`p-5 ${viewMode === "list" ? "flex-1" : ""}`}>
-                                        <div className="flex items-center justify-between mb-2">
-                                            <span className="text-indigo-400 text-sm font-medium">
-                                                {product.category?.name || "Uncategorized"}
-                                            </span>
-                                            {product.stock > 0 && product.stock <= 5 && (
-                                                <span className="text-amber-400 text-xs">Only {product.stock} left!</span>
-                                            )}
-                                        </div>
-
-                                        <Link href={`/store/${slug}/product/${product.slug}`}>
-                                            <h3 className="text-white font-semibold text-lg mb-2 hover:text-indigo-400 transition-colors cursor-pointer">
-                                                {product.name}
-                                            </h3>
                                         </Link>
 
-                                        <p className="text-gray-400 text-sm mb-4 line-clamp-2">
-                                            {product.description}
-                                        </p>
-
-                                        <div className="flex items-center justify-between">
-                                            <div>
-                                                <span className="text-2xl font-bold text-white">
+                                        <div className={`p-6 ${viewMode === "list" ? "flex-1" : ""}`}>
+                                            <div className="flex items-center justify-between mb-4">
+                                                <span className="text-[10px] font-black uppercase tracking-widest text-[#00A6A6]">
+                                                    {product.brand || "EQUINOX MEDICAL"}
+                                                </span>
+                                                <div className="flex gap-1 text-teal-400 text-[10px]">
+                                                    <i className="fas fa-star"></i>
+                                                    <i className="fas fa-star"></i>
+                                                    <i className="fas fa-star"></i>
+                                                    <i className="fas fa-star"></i>
+                                                    <i className="fas fa-star-half-alt"></i>
+                                                </div>
+                                            </div>
+                                            <Link href={`/store/${slug}/product/${product.slug}`}>
+                                                <h3 className={`font-bold text-lg mb-2 transition-colors ${isHealthcare ? 'text-gray-900 hover:text-[#0066B3]' : 'text-white hover:text-indigo-400'}`}>
+                                                    {product.name}
+                                                </h3>
+                                            </Link>
+                                            <p className={`text-sm mb-6 line-clamp-2 ${isHealthcare ? 'text-gray-500 font-medium' : 'text-gray-400'}`}>
+                                                {product.shortDesc || product.description}
+                                            </p>
+                                            <div className="flex items-center justify-between pt-2">
+                                                <span className={`text-2xl font-black ${isHealthcare ? 'text-gray-900' : 'text-white'}`}>
                                                     {formatCurrency(product.price)}
                                                 </span>
-                                                {product.comparePrice && product.comparePrice > product.price && (
-                                                    <span className="ml-2 text-gray-500 line-through text-sm">
-                                                        {formatCurrency(product.comparePrice)}
-                                                    </span>
-                                                )}
+                                                <button
+                                                    onClick={() => addToCart(product.id as any)}
+                                                    disabled={product.stock <= 0}
+                                                    className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-lg ${product.stock <= 0 ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'text-white hover:scale-110 active:scale-95'
+                                                        }`}
+                                                    style={product.stock > 0 ? { background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.teal} 100%)` } : {}}
+                                                >
+                                                    <i className="fas fa-cart-plus"></i>
+                                                </button>
                                             </div>
-
-                                            <button
-                                                onClick={() => addToCart(product.id)}
-                                                disabled={cart.includes(product.id) || product.stock <= 0}
-                                                className={`px-4 py-2 rounded-lg text-white text-sm font-semibold flex items-center gap-2 transition-all hover:-translate-y-0.5 ${cart.includes(product.id)
-                                                    ? "bg-gray-600 cursor-not-allowed"
-                                                    : product.stock <= 0
-                                                        ? "bg-gray-600 cursor-not-allowed"
-                                                        : "hover:shadow-[0_10px_30px_rgba(102,126,241,0.4)]"
-                                                    }`}
-                                                style={!cart.includes(product.id) && product.stock > 0 ? { background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" } : {}}
-                                            >
-                                                {cart.includes(product.id) ? "✓ Added" : product.stock <= 0 ? "Sold Out" : "+ Add"}
-                                            </button>
                                         </div>
                                     </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
             </main>
 
-            {/* Toast Notification */}
-            {toast && (
-                <div
-                    className="fixed bottom-6 right-6 rounded-xl px-6 py-4 text-white flex items-center gap-3 z-50 animate-fade-in"
-                    style={{
-                        background: "rgba(255,255,255,0.05)",
-                        backdropFilter: "blur(10px)",
-                        border: "1px solid rgba(255,255,255,0.1)"
-                    }}
-                >
-                    <span className={toast.type === "success" ? "text-green-400" : "text-blue-400"}>
-                        {toast.type === "success" ? "✅" : "ℹ️"}
-                    </span>
-                    <span>{toast.message}</span>
-                </div>
-            )}
+            {/* Notification Toast */}
+            <div className="fixed bottom-8 right-8 z-[100] flex flex-col gap-3 pointer-events-none">
+                {/* To be implemented with real toast system if needed, but styled for now */}
+            </div>
 
-            <style jsx>{`
-                @keyframes fade-in {
-                    from { opacity: 0; transform: translateY(20px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
-                .animate-fade-in {
-                    animation: fade-in 0.3s ease-out forwards;
-                }
+            <style jsx global>{`
+                .no-scrollbar::-webkit-scrollbar { display: none; }
+                .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+                @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+                .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
             `}</style>
         </div>
     );

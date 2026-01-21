@@ -268,8 +268,12 @@ model Product {
   status         String           @default("draft")
   isActive       Boolean          @default(true)
   isFeatured     Boolean          @default(false)
-  tags           String?
-  createdAt      DateTime         @default(now())
+  tags               String?
+  brand              String?
+  weight             Float?
+  lowStockThreshold  Int              @default(5)
+  barcode            String?
+  createdAt          DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
   cartItems      CartItem[]
   orderItems     OrderItem[]
@@ -304,7 +308,7 @@ model ProductVariant {
   sku        String?
   price      Float?
   stock      Int      @default(0)
-  attributes String   @default("{}")
+  attributes Json     @default("{}")
   isActive   Boolean  @default(true)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt

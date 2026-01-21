@@ -57,97 +57,129 @@ export default function CategoriesManagement() {
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center">
                 <div className="text-center">
-                    <div className="text-6xl mb-4">⏳</div>
-                    <p className="text-xl text-gray-600">Loading categories...</p>
+                    <div className="w-16 h-16 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mb-4" />
+                    <p className="text-sm font-black text-gray-400 uppercase tracking-widest">Loading categories...</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-gray-50 pb-20">
             {/* Header */}
-            <header className="bg-white border-b sticky top-0 z-50">
+            <header className="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-16">
+                    <div className="flex items-center justify-between h-20">
                         <div className="flex items-center gap-8">
-                            <Link href="/admin" className="text-2xl font-bold text-gray-900">
-                                <span className="text-purple-600">Categories</span> Management
-                            </Link>
+                            <h1 className="text-2xl font-black tracking-tight text-gray-900 uppercase italic">
+                                <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Categories</span> Management
+                            </h1>
                         </div>
                         <Link
                             href="/admin/categories/new"
-                            className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-full hover:shadow-lg transition-all"
+                            className="px-8 py-3 bg-black text-white font-black rounded-xl hover:shadow-[0_8px_30px_rgb(0,0,0,0.2)] transition-all transform hover:-translate-y-0.5 active:scale-95 text-xs tracking-widest uppercase flex items-center gap-2"
                         >
-                            + Add Category
+                            <span>+</span> Add Category
                         </Link>
                     </div>
                 </div>
             </header>
 
             {/* Content */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
                 {categories.length > 0 ? (
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
                         {categories.map((category) => (
                             <div
                                 key={category.id}
-                                className="bg-white rounded-xl shadow-sm border p-6 hover:shadow-lg transition-all"
+                                className="group bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden hover:shadow-[0_20px_50px_rgba(0,0,0,0.05)] transition-all duration-500"
                             >
-                                <div className="flex items-start justify-between mb-4">
-                                    <div className="flex-1">
-                                        <h3 className="text-xl font-bold text-gray-900 mb-2">{category.name}</h3>
-                                        <p className="text-sm text-gray-600 mb-2">{category.slug}</p>
-                                        {category.description && (
-                                            <p className="text-sm text-gray-500 line-clamp-2">{category.description}</p>
+                                {/* Banner Preview */}
+                                <div className="aspect-video w-full bg-gray-100 relative overflow-hidden">
+                                    {category.image ? (
+                                        <img
+                                            src={category.image}
+                                            alt={category.name}
+                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center text-6xl opacity-20 grayscale">
+                                            {category.icon || "📁"}
+                                        </div>
+                                    )}
+                                    <div className="absolute top-4 left-4 flex gap-2">
+                                        {category.isFeatured && (
+                                            <span className="px-3 py-1 bg-amber-500 text-white text-[8px] font-black uppercase tracking-widest rounded-lg shadow-lg">
+                                                Featured
+                                            </span>
+                                        )}
+                                        {!category.isActive && (
+                                            <span className="px-3 py-1 bg-gray-500 text-white text-[8px] font-black uppercase tracking-widest rounded-lg shadow-lg">
+                                                Hidden
+                                            </span>
                                         )}
                                     </div>
-                                    {category.icon && (
-                                        <div className="text-4xl ml-4">{category.icon}</div>
-                                    )}
-                                </div>
-
-                                <div className="flex items-center gap-4 mb-4">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-2xl">📦</span>
-                                        <span className="text-sm font-medium text-gray-600">
-                                            {category._count?.products || 0} products
-                                        </span>
+                                    <div className="absolute bottom-4 right-4 w-12 h-12 bg-white/90 backdrop-blur-md rounded-2xl flex items-center justify-center text-2xl shadow-xl">
+                                        {category.icon || "📁"}
                                     </div>
-                                    {category.isFeatured && (
-                                        <span className="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded">
-                                            ⭐ Featured
-                                        </span>
-                                    )}
                                 </div>
 
-                                <div className="flex gap-2">
-                                    <Link
-                                        href={`/admin/categories/${category.id}/edit`}
-                                        className="flex-1 py-2 bg-blue-100 text-blue-600 font-semibold rounded-lg hover:bg-blue-200 transition-all text-center"
-                                    >
-                                        Edit
-                                    </Link>
-                                    <button
-                                        onClick={() => deleteCategory(category.id, category.name)}
-                                        className="flex-1 py-2 bg-red-100 text-red-600 font-semibold rounded-lg hover:bg-red-200 transition-all"
-                                    >
-                                        Delete
-                                    </button>
+                                <div className="p-8">
+                                    <div className="flex items-start justify-between mb-4">
+                                        <div className="flex-1">
+                                            <h3 className="text-xl font-black text-gray-900 group-hover:text-purple-600 transition-colors uppercase italic tracking-tight">{category.name}</h3>
+                                            <div className="flex items-center gap-2 mt-1">
+                                                <span className="text-[10px] font-bold text-gray-400 font-mono tracking-tighter uppercase">Slug:</span>
+                                                <span className="text-[10px] font-black text-purple-600/50">{category.slug}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {category.description && (
+                                        <p className="text-sm text-gray-500 line-clamp-2 mb-6 font-medium leading-relaxed">
+                                            {category.description}
+                                        </p>
+                                    )}
+
+                                    <div className="flex items-center gap-6 mb-8 py-4 border-y border-gray-50">
+                                        <div className="flex flex-col">
+                                            <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Inventory</span>
+                                            <span className="text-sm font-black text-gray-900">{category._count?.products || 0} Products</span>
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Priority</span>
+                                            <span className="text-sm font-black text-gray-900">#{category.displayOrder}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex gap-3">
+                                        <Link
+                                            href={`/admin/categories/${category.id}/edit`}
+                                            className="flex-1 py-3 bg-gray-50 text-gray-900 font-black rounded-xl hover:bg-purple-600 hover:text-white transition-all text-[10px] tracking-widest uppercase text-center"
+                                        >
+                                            Modify
+                                        </Link>
+                                        <button
+                                            onClick={() => deleteCategory(category.id, category.name)}
+                                            className="w-12 h-12 bg-gray-50 text-gray-400 font-black rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-all flex items-center justify-center"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         ))}
                     </div>
                 ) : (
-                    <div className="text-center py-20 bg-white rounded-xl shadow-sm border">
-                        <div className="text-8xl mb-6">📁</div>
-                        <h2 className="text-3xl font-bold text-gray-900 mb-4">No Categories Yet</h2>
-                        <p className="text-xl text-gray-600 mb-8">Start organizing your products with categories!</p>
+                    <div className="text-center py-32 bg-white rounded-[3rem] shadow-sm border border-gray-100">
+                        <div className="text-8xl mb-8 animate-bounce">📁</div>
+                        <h2 className="text-4xl font-black text-gray-900 mb-4 uppercase italic tracking-tight">Empty Archive</h2>
+                        <p className="text-gray-500 mb-10 font-medium tracking-wide">Ready to categorize your luxury inventory?</p>
                         <Link
                             href="/admin/categories/new"
-                            className="inline-block px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-full hover:shadow-xl transition-all"
+                            className="inline-block px-12 py-5 bg-black text-white font-black rounded-2xl hover:shadow-[0_20px_50px_rgba(0,0,0,0.15)] transition-all transform hover:-translate-y-1 active:scale-95 text-sm tracking-[0.2em] uppercase"
                         >
-                            + Add Your First Category
+                            Init Category Layer
                         </Link>
                     </div>
                 )}

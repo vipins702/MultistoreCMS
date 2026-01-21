@@ -17,6 +17,7 @@ export async function GET(
                     orderBy: { position: "asc" },
                 },
                 category: true,
+                variants: true,
             },
         });
 
@@ -49,8 +50,10 @@ export async function PATCH(
         const {
             name,
             description,
+            shortDesc,
             price,
             comparePrice,
+            costPrice,
             categoryId,
             stock,
             sku,
@@ -58,11 +61,24 @@ export async function PATCH(
             isFeatured,
             isActive,
             tags,
+            brand,
+            weight,
+            lowStockThreshold,
+            barcode,
+            status,
+            variants,
         } = body;
 
         // Delete existing images if new ones provided
         if (images && images.length > 0) {
             await prisma.productImage.deleteMany({
+                where: { productId: id },
+            });
+        }
+
+        // Delete existing variants if new ones provided (Replace Strategy)
+        if (variants && variants.length > 0) {
+            await prisma.productVariant.deleteMany({
                 where: { productId: id },
             });
         }
@@ -79,9 +95,13 @@ export async function PATCH(
                 ...(name && { name }),
                 ...(slug && { slug }),
                 ...(description !== undefined && { description }),
+                ...(shortDesc !== undefined && { shortDesc }),
                 ...(price && { price: parseFloat(price) }),
                 ...(comparePrice !== undefined && {
                     comparePrice: comparePrice ? parseFloat(comparePrice) : null,
+                }),
+                ...(costPrice !== undefined && {
+                    costPrice: costPrice ? parseFloat(costPrice) : null,
                 }),
                 ...(categoryId && { categoryId }),
                 ...(stock !== undefined && { stock: parseInt(stock) }),
@@ -89,6 +109,11 @@ export async function PATCH(
                 ...(isFeatured !== undefined && { isFeatured }),
                 ...(isActive !== undefined && { isActive }),
                 ...(tags !== undefined && { tags }),
+                ...(brand !== undefined && { brand }),
+                ...(weight !== undefined && { weight: weight ? parseFloat(weight) : null }),
+                ...(lowStockThreshold !== undefined && { lowStockThreshold: parseInt(lowStockThreshold) }),
+                ...(barcode !== undefined && { barcode }),
+                ...(status && { status }),
                 updatedAt: new Date(),
                 ...(images && images.length > 0 && {
                     images: {
@@ -100,10 +125,23 @@ export async function PATCH(
                         })),
                     },
                 }),
+                ...(variants && variants.length > 0 && {
+                    variants: {
+                        create: variants.map((v: any) => ({
+                            name: v.name,
+                            sku: v.sku,
+                            price: v.price ? parseFloat(v.price) : null,
+                            stock: parseInt(v.stock) || 0,
+                            attributes: v.attributes || {},
+                            isActive: v.isActive !== undefined ? v.isActive : true,
+                        })),
+                    },
+                }),
             },
             include: {
                 images: true,
                 category: true,
+                variants: true,
             },
         });
 
