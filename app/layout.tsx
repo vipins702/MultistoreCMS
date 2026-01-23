@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { Albert_Sans, Inter, Playfair_Display } from "next/font/google";
+import { Albert_Sans, Outfit, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/contexts/CartContext";
 import ToastProvider from "@/components/ToastProvider";
 import AuthProvider from "@/components/AuthProvider";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 const albertSans = Albert_Sans({
   subsets: ["latin"],
@@ -11,10 +13,10 @@ const albertSans = Albert_Sans({
   variable: "--font-albert-sans",
 });
 
-const inter = Inter({
+const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "900"],
-  variable: "--font-inter",
+  weight: ["300", "400", "500", "600", "700", "900"],
+  variable: "--font-outfit",
 });
 
 const playfair = Playfair_Display({
@@ -28,11 +30,13 @@ export const metadata: Metadata = {
   description: "Build and manage your online store",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await getServerSession(authOptions);
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -44,8 +48,8 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
       </head>
-      <body className={`${albertSans.variable} ${inter.variable} ${playfair.variable} font-sans antialiased`} suppressHydrationWarning>
-        <AuthProvider>
+      <body className={`${albertSans.variable} ${outfit.variable} ${playfair.variable} font-sans antialiased`} suppressHydrationWarning>
+        <AuthProvider session={session}>
           <CartProvider>
             {children}
             <ToastProvider />

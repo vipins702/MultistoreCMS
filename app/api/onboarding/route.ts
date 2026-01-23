@@ -32,9 +32,9 @@ export async function POST(request: NextRequest) {
         } = body;
 
         // Validate required fields
-        if (!storeName || !storeSlug) {
+        if (!storeName || !storeSlug || !email || !password) {
             return NextResponse.json(
-                { error: "Store name and slug are required" },
+                { error: "Store name, slug, email, and password are required" },
                 { status: 400 }
             );
         }

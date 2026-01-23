@@ -31,6 +31,8 @@ import {
     HealthcareFooter
 } from './themes/healthcare';
 
+import CakeScrollytelling from './themes/scrollytelling/CakeScrollytelling';
+
 export function DynamicSectionRenderer({ section, tenant, products, categories, slug }: any) {
     if (!section.enabled) return null;
 
@@ -146,7 +148,12 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
                     ...overrides,
                     // Special handling for deep objects like colors and fonts
                     colors: { ...(baseConfig.colors || {}), ...(overrides.colors || {}) },
-                    fonts: { ...(baseConfig.fonts || {}), ...(overrides.fonts || {}) },
+                    fonts: {
+                        heading: overrides.fonts?.heading || baseConfig.fonts?.heading || (theme.slug === 'healthcare' ? 'Outfit' : 'Jost'),
+                        body: overrides.fonts?.body || baseConfig.fonts?.body || (theme.slug === 'healthcare' ? 'Inter' : 'Poppins'),
+                        ...(baseConfig.fonts || {}),
+                        ...(overrides.fonts || {})
+                    },
                     // sections should be replaced or merged based on ID?
                     // For now, if overrides has sections, we use them (Visual Builder saves full sections list)
                     sections: overrides.sections || baseConfig.sections || []
@@ -166,6 +173,11 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
         return <div className="min-h-screen flex items-center justify-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
         </div>;
+    }
+
+    // Special Case: Scrollytelling Themes
+    if (theme.slug === 'cake-scrollytelling') {
+        return <CakeScrollytelling tenant={tenant} config={themeConfig} products={products} categories={categories} />;
     }
 
     const { sections = [], colors = {}, fonts = {}, customCSS = '' } = themeConfig;
@@ -226,7 +238,7 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
             `}</style>
 
             {/* Wrap all content in themed container */}
-            <div className="luxe-theme">
+            <div className={`${theme.slug}-theme ${theme.slug === 'healthcare' ? 'premium-medical-glow' : ''}`}>
                 {/* Render sections dynamically based on database config */}
                 {sections.map((section: any) => (
                     <DynamicSectionRenderer

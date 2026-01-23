@@ -59,7 +59,7 @@ export default function TaxSettingsPage() {
             });
 
             if (res.ok) {
-                alert("✅ Relational Tax settings saved to SQL!");
+                alert("Tax settings saved successfully");
                 const ov = overrides as any;
                 if (ov.hasOwnProperty('taxIncluded')) {
                     setTaxIncluded(ov['taxIncluded']);
@@ -78,81 +78,79 @@ export default function TaxSettingsPage() {
 
     if (!selectedTenantId) {
         return (
-            <div className="text-center py-20 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
-                <div className="text-7xl mb-6 text-slate-200">💰</div>
-                <h3 className="text-2xl font-black text-slate-300 uppercase tracking-tighter">No Tenant Selected</h3>
-                <p className="text-slate-400 font-medium mt-2">Select a store to manage fiscal & tax compliance</p>
+            <div className="text-center py-24 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                <div className="text-7xl mb-6 opacity-20 grayscale">💰</div>
+                <h3 className="text-xl font-800 text-slate-300 uppercase tracking-tight">No Tenant Selected</h3>
+                <p className="text-slate-400 font-500 mt-2">Select a store to manage tax settings and regional compliance</p>
             </div>
         );
     }
 
     return (
-        <div className="max-w-4xl mx-auto space-y-12 animate-in fade-in duration-1000 pb-20">
+        <div className="max-w-4xl mx-auto space-y-10 animate-in fade-in duration-700 pb-16">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-                <div>
-                    <h1 className="text-5xl font-black text-[var(--admin-text-primary)] mb-4 tracking-tighter uppercase italic leading-none">
-                        Fiscal <span className="text-[var(--admin-text-muted)] font-400 opacity-50">Sentries</span>
+                <div className="animate-in fade-in slide-in-from-left duration-700">
+                    <h1 className="text-4xl font-800 text-slate-900 mb-2 tracking-tight">
+                        Tax & Compliance
                     </h1>
-                    <div className="flex items-center gap-3">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-                        <p className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] opacity-60">Tax & Compliance Matrix Synchronized</p>
+                    <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <p className="text-[10px] font-700 text-slate-400 uppercase tracking-widest leading-none">Regional tax rates & fiscal configuration</p>
                     </div>
                 </div>
                 <button
                     onClick={() => handleSave()}
                     disabled={saving}
-                    className="group relative px-10 py-5 bg-[var(--admin-text-primary)] text-[var(--admin-bg-surface)] font-black rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-[11px] tracking-[0.3em] uppercase overflow-hidden italic shadow-indigo-500/10"
+                    className="px-10 py-4 bg-indigo-600 text-white font-800 rounded-xl shadow-lg shadow-indigo-100 hover:bg-indigo-700 active:scale-95 transition-all text-[10px] uppercase tracking-widest disabled:opacity-50"
                 >
-                    <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                     {saving ? (
                         <div className="flex items-center gap-3">
-                            <div className="w-5 h-5 border-2 border-[var(--admin-bg-surface)]/30 border-t-[var(--admin-bg-surface)] rounded-full animate-spin" />
-                            Transmitting...
+                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            Saving...
                         </div>
                     ) : (
-                        <span className="relative z-10 flex items-center gap-3">
-                            🛡️ Commmit Compliance
+                        <span className="flex items-center gap-2">
+                            Save Settings
                         </span>
                     )}
                 </button>
             </div>
 
-            {/* Tax Matrix Table */}
-            <div className="bg-[var(--admin-bg-surface)] rounded-[3rem] border border-[var(--admin-border)] shadow-2xl overflow-hidden relative">
-                <div className="absolute inset-0 pattern-bg opacity-5 pointer-events-none" />
-                <div className="overflow-x-auto relative z-10">
-                    <table className="w-full text-left border-collapse">
+            {/* Tax Rates Table */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left">
                         <thead>
-                            <tr className="bg-[var(--admin-border)]/10 text-[10px] uppercase tracking-[0.3em] font-black text-[var(--admin-text-muted)] italic">
-                                <th className="px-10 py-8">Jurisdiction Region</th>
-                                <th className="px-10 py-8">Ledger Type</th>
-                                <th className="px-10 py-8 text-center">Vector Rate (%)</th>
-                                <th className="px-10 py-8 text-right underline underline-offset-8 decoration-emerald-500/30">Pulse Status</th>
+                            <tr className="bg-slate-50 border-b border-slate-100 text-[10px] uppercase tracking-wider font-800 text-slate-400">
+                                <th className="px-8 py-6">Country / Region</th>
+                                <th className="px-8 py-6">Tax Name</th>
+                                <th className="px-8 py-6 text-center">Tax Rate (%)</th>
+                                <th className="px-8 py-6 text-right">Status</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--admin-border)]">
+                        <tbody className="divide-y divide-slate-100">
                             {taxRates.map((rate: any, idx: number) => (
-                                <tr key={idx} className="group hover:bg-[var(--admin-border)]/10 transition-all duration-300">
-                                    <td className="px-10 py-8">
+                                <tr key={idx} className="group hover:bg-slate-50 transition-colors duration-300">
+                                    <td className="px-8 py-6">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-10 h-10 rounded-xl bg-[var(--admin-border)]/20 flex items-center justify-center grayscale group-hover:grayscale-0 transition-all duration-500 text-lg">🌎</div>
+                                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center text-lg border border-slate-200 group-hover:bg-indigo-600 transition-all duration-300">🌎</div>
                                             <div>
-                                                <p className="font-black text-[var(--admin-text-primary)] text-[13px] uppercase tracking-widest italic leading-none mb-1.5">{rate.country}</p>
-                                                <p className="text-[9px] text-[var(--admin-text-muted)] font-black uppercase tracking-tighter opacity-40">Fiscal Object: {rate.id || 'SYNC_PENDING'}</p>
+                                                <p className="font-800 text-slate-700 text-xs uppercase tracking-tight leading-none mb-1.5">{rate.country}</p>
+                                                <p className="text-[9px] text-slate-400 font-700 uppercase tracking-widest">ID: {rate.id?.substring(0, 8) || 'STORED'}</p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-10 py-8">
-                                        <span className="px-4 py-1.5 bg-indigo-500/5 text-indigo-400 rounded-xl text-[9px] font-black tracking-[0.2em] border border-indigo-500/20 uppercase italic shadow-inner">{rate.taxType}</span>
+                                    <td className="px-8 py-6">
+                                        <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-800 tracking-wider border border-indigo-100 uppercase">{rate.taxType}</span>
                                     </td>
-                                    <td className="px-10 py-8 text-center">
-                                        <span className="text-lg font-black text-[var(--admin-text-primary)] tracking-tight">{rate.rate}%</span>
+                                    <td className="px-8 py-6 text-center">
+                                        <span className="text-base font-800 text-slate-900 tracking-tight">{rate.rate}%</span>
                                     </td>
-                                    <td className="px-10 py-8 text-right">
-                                        <div className="flex items-center justify-end gap-3">
-                                            <div className={`w-2 h-2 rounded-full ${rate.isActive ? 'bg-emerald-500 shadow-[0_0_10px_#10b981]' : 'bg-rose-500 animate-pulse'}`} />
-                                            <span className={`text-[9px] font-black uppercase tracking-[0.2em] italic ${rate.isActive ? 'text-emerald-500' : 'text-[var(--admin-text-muted)] opacity-40'}`}>
-                                                {rate.isActive ? 'Operational' : 'Dormant'}
+                                    <td className="px-8 py-6 text-right">
+                                        <div className="flex items-center justify-end gap-2">
+                                            <div className={`w-1.5 h-1.5 rounded-full ${rate.isActive ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                                            <span className={`text-[10px] font-800 uppercase tracking-widest ${rate.isActive ? 'text-emerald-600' : 'text-slate-400'}`}>
+                                                {rate.isActive ? 'Active' : 'Inactive'}
                                             </span>
                                         </div>
                                     </td>
@@ -163,29 +161,27 @@ export default function TaxSettingsPage() {
                 </div>
             </div>
 
-            {/* Logic Switches */}
+            {/* Settings Cards */}
             <div className="grid md:grid-cols-2 gap-8">
                 <div
-                    className="relative bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border border-[var(--admin-border)] shadow-2xl overflow-hidden cursor-pointer group hover:border-[var(--admin-primary)]/50 transition-all duration-700"
+                    className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm cursor-pointer group hover:border-indigo-200 transition-all duration-300"
                     onClick={() => handleSave({ taxIncluded: !taxIncluded })}
                 >
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--admin-primary)]/5 -mr-16 -mt-16 rounded-full blur-3xl pointer-events-none group-hover:opacity-20 transition-opacity" />
-
-                    <div className="relative z-10 flex items-center justify-between gap-6">
+                    <div className="flex items-center justify-between gap-6">
                         <div>
-                            <h4 className="text-lg font-black text-[var(--admin-text-primary)] tracking-tight uppercase italic leading-none mb-3">Gross Ledger Ingress</h4>
-                            <p className="text-[10px] font-black underline underline-offset-4 decoration-indigo-500/30 text-[var(--admin-text-muted)] uppercase tracking-widest opacity-40 italic">Include tax in primary pricing tokens</p>
+                            <h4 className="text-sm font-800 text-slate-900 tracking-wider uppercase leading-none mb-3">Tax-Inclusive Pricing</h4>
+                            <p className="text-[10px] text-slate-400 font-700 uppercase tracking-widest">Prices on storefront already include tax</p>
                         </div>
-                        <div className={`w-14 h-7 rounded-full relative p-1.5 transition-all duration-500 ${taxIncluded ? 'bg-[var(--admin-primary)]' : 'bg-[var(--admin-border)]'}`}>
-                            <div className={`w-4 h-4 bg-white rounded-full shadow-2xl transition-all duration-500 transform ${taxIncluded ? 'translate-x-7' : 'translate-x-0'}`} />
+                        <div className={`w-12 h-6 rounded-full relative p-1 transition-all duration-300 ${taxIncluded ? 'bg-indigo-600' : 'bg-slate-200'}`}>
+                            <div className={`w-4 h-4 bg-white rounded-full shadow-md transition-all duration-300 transform ${taxIncluded ? 'translate-x-6' : 'translate-x-0'}`} />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-indigo-500/5 rounded-[3rem] p-10 border border-indigo-500/10 flex flex-col justify-center gap-2">
-                    <p className="text-[9px] font-black text-indigo-400 uppercase tracking-[0.3em] mb-2 italic">Neural Notification</p>
-                    <p className="text-[11px] font-black text-[var(--admin-text-muted)] uppercase tracking-widest leading-relaxed opacity-60 italic">
-                        All fiscal adjustments are committed to the SQL matrix in real-time. Regional compliance is auto-synchronized with global clearing protocols.
+                <div className="bg-slate-50 rounded-2xl p-8 border border-slate-200 flex flex-col justify-center">
+                    <p className="text-[10px] font-800 text-indigo-600 uppercase tracking-widest mb-2">Configuration Note</p>
+                    <p className="text-xs text-slate-500 font-500 leading-relaxed uppercase tracking-tight">
+                        Tax regulations are applied to orders based on the shipping destination. Tax settings are automatically calculated during checkout for all supported jurisdictions.
                     </p>
                 </div>
             </div>

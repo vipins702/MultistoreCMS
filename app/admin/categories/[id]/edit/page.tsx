@@ -112,45 +112,48 @@ export default function EditCategoryPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen bg-[var(--admin-bg-base)] flex items-center justify-center">
                 <div className="text-center">
-                    <div className="w-16 h-16 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mb-4" />
-                    <p className="text-sm font-black text-gray-400 uppercase tracking-widest">Loading Category...</p>
+                    <div className="w-12 h-12 border-2 border-[var(--admin-border)] border-t-[var(--admin-primary)] rounded-full animate-spin mx-auto mb-4" />
+                    <p className="text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.4em] opacity-40">Accessing Node Database...</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-20">
+        <div className="min-h-screen bg-[var(--admin-bg-base)] pb-20">
             {/* Header */}
-            <header className="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-20">
+            <header className="bg-[var(--admin-bg-surface)]/80 backdrop-blur-xl border-b border-[var(--admin-border)] sticky top-0 z-50">
+                <div className="max-w-7xl mx-auto px-6 lg:px-8">
+                    <div className="flex items-center justify-between h-16">
                         <div className="flex items-center gap-6">
                             <Link
                                 href="/admin/categories"
-                                className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 hover:bg-purple-600 hover:text-white transition-all duration-300"
+                                className="w-9 h-9 bg-[var(--admin-bg-base)] border border-[var(--admin-border)] rounded-lg flex items-center justify-center text-[var(--admin-text-muted)] hover:bg-[var(--admin-primary)] hover:text-white transition-all shadow-inner group"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="group-hover:scale-110 transition-transform"><path d="m15 18-6-6 6-6" /></svg>
                             </Link>
-                            <h1 className="text-2xl font-black tracking-tight text-gray-900 uppercase italic">
-                                Edit <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Category</span>
-                            </h1>
+                            <div>
+                                <h1 className="text-base font-black tracking-tight text-[var(--admin-text-primary)] uppercase italic leading-none">
+                                    Modify <span className="text-[var(--admin-primary)]">Node</span>
+                                </h1>
+                                <p className="text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-widest mt-1 opacity-40">Update Category Logic State</p>
+                            </div>
                         </div>
                         <div className="flex gap-3">
                             <Link
                                 href="/admin/categories"
-                                className="px-6 py-2.5 bg-gray-100 text-gray-600 font-black rounded-xl hover:bg-gray-200 transition-all text-xs tracking-widest uppercase"
+                                className="px-5 py-2.5 bg-[var(--admin-bg-base)] text-[var(--admin-text-muted)] font-black rounded-xl hover:bg-[var(--admin-border)] transition-all text-[9px] tracking-widest uppercase border border-[var(--admin-border)]"
                             >
                                 Cancel
                             </Link>
                             <button
                                 onClick={handleSubmit}
                                 disabled={saving}
-                                className="px-8 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-black rounded-xl hover:shadow-[0_8px_30px_rgb(147,51,234,0.3)] transition-all transform hover:-translate-y-0.5 active:scale-95 text-xs tracking-widest uppercase disabled:opacity-50"
+                                className="px-6 py-2.5 bg-[var(--admin-primary)] text-white font-black rounded-xl shadow-glow hover:scale-[1.02] active:scale-95 transition-all text-[9px] tracking-widest uppercase disabled:opacity-50"
                             >
-                                {saving ? "Saving..." : "Save Changes"}
+                                {saving ? "Syncing..." : "Sync Changes"}
                             </button>
                         </div>
                     </div>
@@ -158,112 +161,114 @@ export default function EditCategoryPage() {
             </header>
 
             {/* Content */}
-            <div className="max-w-5xl mx-auto px-4 mt-10">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            <div className="max-w-6xl mx-auto px-6 mt-10">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
 
                     {/* Main Form */}
-                    <div className="lg:col-span-2 space-y-10">
+                    <div className="lg:col-span-8 space-y-8">
 
                         {/* Section 01: Basics */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-                                <span className="w-6 h-6 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-[10px]">01</span>
-                                Essential Details
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
+                            <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] mb-8 flex items-center gap-3 opacity-40">
+                                <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">01</span>
+                                Essential Logic
                             </h2>
 
                             <div className="space-y-6">
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        Category Name *
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        Node Designation *
                                     </label>
                                     <input
                                         type="text"
                                         required
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-black text-base text-[var(--admin-text-primary)] shadow-inner"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        URL Slug
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        System Protocol (Slug)
                                     </label>
                                     <input
                                         type="text"
                                         value={formData.slug}
                                         onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-400"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-muted)] shadow-inner opacity-70"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        Description
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        Data Summary
                                     </label>
                                     <textarea
                                         value={formData.description}
                                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                         rows={4}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-medium text-[var(--admin-text-primary)] shadow-inner text-sm"
                                     />
                                 </div>
                             </div>
                         </div>
 
                         {/* Section 02: Visual Assets */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-                                <span className="w-6 h-6 bg-pink-100 text-pink-600 rounded-lg flex items-center justify-center text-[10px]">02</span>
-                                Visual Assets
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
+                            <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] mb-8 flex items-center gap-3 opacity-40">
+                                <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">02</span>
+                                Interface Assets
                             </h2>
 
                             <div className="space-y-6">
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        Icon (Emoji or Symbol)
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        Symbol / Glyph
                                     </label>
                                     <input
                                         type="text"
                                         value={formData.icon}
                                         onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900 text-2xl"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-2xl shadow-inner w-24 text-center"
                                         maxLength={2}
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        Banner Image
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        Visual Matrix (Banner)
                                     </label>
-                                    <CategoryImageUploader
-                                        value={formData.image}
-                                        onChange={(url) => setFormData({ ...formData, image: url })}
-                                        tenantId={tenantId}
-                                    />
+                                    <div className="rounded-2xl border border-[var(--admin-border)] overflow-hidden shadow-inner">
+                                        <CategoryImageUploader
+                                            value={formData.image}
+                                            onChange={(url) => setFormData({ ...formData, image: url })}
+                                            tenantId={tenantId}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     {/* Sidebar */}
-                    <div className="space-y-10">
+                    <div className="lg:col-span-4 space-y-8">
                         {/* Section 03: Organization */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-                                <span className="w-6 h-6 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-[10px]">03</span>
-                                Organization
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
+                            <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] mb-8 flex items-center gap-3 opacity-40">
+                                <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">03</span>
+                                Hierarchy
                             </h2>
 
                             <div className="space-y-6">
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        Parent Category
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        Parent Origin
                                     </label>
                                     <select
                                         value={formData.parentId}
                                         onChange={(e) => setFormData({ ...formData, parentId: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] shadow-inner appearance-none"
                                     >
                                         <option value="">None (Top Level)</option>
                                         {categories
@@ -276,50 +281,56 @@ export default function EditCategoryPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        Display Order
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        Priority Index
                                     </label>
                                     <input
                                         type="number"
                                         value={formData.displayOrder}
                                         onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-black text-[var(--admin-text-primary)] shadow-inner"
                                     />
                                 </div>
                             </div>
                         </div>
 
                         {/* Section 04: Visibility */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-                                <span className="w-6 h-6 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center text-[10px]">04</span>
-                                Visibility
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
+                            <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] mb-8 flex items-center gap-3 opacity-40">
+                                <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">04</span>
+                                Broadcasting
                             </h2>
 
                             <div className="space-y-4">
-                                <label className="group flex items-center justify-between p-4 rounded-2xl hover:bg-amber-50 cursor-pointer transition-all border border-transparent hover:border-amber-100">
+                                <label className="group flex items-center justify-between p-4 rounded-2xl hover:bg-[var(--admin-bg-base)]/30 cursor-pointer transition-all border border-transparent hover:border-[var(--admin-border)]/50">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center text-sm">⭐</div>
-                                        <span className="text-[10px] font-black text-gray-900 uppercase">Featured Category</span>
+                                        <div className="w-10 h-10 bg-[var(--admin-primary)]/10 rounded-xl flex items-center justify-center text-xl shadow-glow">⭐</div>
+                                        <div className="flex flex-col">
+                                            <span className="text-[10px] font-black text-[var(--admin-text-primary)] uppercase">Promoted Node</span>
+                                            <span className="text-[8px] text-[var(--admin-text-muted)] font-bold uppercase opacity-50">Priority Display</span>
+                                        </div>
                                     </div>
                                     <input
                                         type="checkbox"
                                         checked={formData.isFeatured}
                                         onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
-                                        className="w-10 h-6 bg-gray-200 checked:bg-amber-500 rounded-full appearance-none transition-all cursor-pointer relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all checked:after:translate-x-4 shadow-inner"
+                                        className="w-10 h-6 bg-[var(--admin-border)] checked:bg-[var(--admin-primary)] rounded-full appearance-none transition-all cursor-pointer relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all checked:after:translate-x-4 shadow-inner"
                                     />
                                 </label>
 
-                                <label className="group flex items-center justify-between p-4 rounded-2xl hover:bg-emerald-50 cursor-pointer transition-all border border-transparent hover:border-emerald-100">
+                                <label className="group flex items-center justify-between p-4 rounded-2xl hover:bg-[var(--admin-bg-base)]/30 cursor-pointer transition-all border border-transparent hover:border-[var(--admin-border)]/50">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center text-sm">🌐</div>
-                                        <span className="text-[10px] font-black text-gray-900 uppercase">Active Status</span>
+                                        <div className="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center text-xl">🌐</div>
+                                        <div className="flex flex-col">
+                                            <span className="text-[10px] font-black text-[var(--admin-text-primary)] uppercase">Active Link</span>
+                                            <span className="text-[8px] text-[var(--admin-text-muted)] font-bold uppercase opacity-50">Visible to Public</span>
+                                        </div>
                                     </div>
                                     <input
                                         type="checkbox"
                                         checked={formData.isActive}
                                         onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                                        className="w-10 h-6 bg-gray-200 checked:bg-emerald-500 rounded-full appearance-none transition-all cursor-pointer relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all checked:after:translate-x-4 shadow-inner"
+                                        className="w-10 h-6 bg-[var(--admin-border)] checked:bg-emerald-500 rounded-full appearance-none transition-all cursor-pointer relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all checked:after:translate-x-4 shadow-inner"
                                     />
                                 </label>
                             </div>

@@ -161,35 +161,35 @@ export default function NewProductPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-20">
+        <div className="min-h-screen bg-[var(--admin-bg-base)] pb-20">
             {/* Header */}
-            <header className="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-20">
+            <header className="bg-[var(--admin-bg-surface)]/80 backdrop-blur-3xl border-b border-[var(--admin-border)] sticky top-0 z-50">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8">
+                    <div className="flex items-center justify-between h-16">
                         <div className="flex items-center gap-6">
                             <Link
                                 href="/admin/products"
-                                className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 hover:bg-purple-600 hover:text-white transition-all duration-300"
+                                className="w-9 h-9 bg-[var(--admin-border)]/20 rounded-lg flex items-center justify-center text-[var(--admin-text-muted)] hover:bg-[var(--admin-primary)] hover:text-white transition-all duration-300"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                             </Link>
-                            <h1 className="text-2xl font-black tracking-tight text-gray-900 uppercase italic">
-                                New <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Product</span>
+                            <h1 className="text-xl font-black tracking-tight text-[var(--admin-text-primary)] uppercase italic">
+                                Manifest <span className="text-[var(--admin-text-muted)] font-400 opacity-50 uppercase">New Asset</span>
                             </h1>
                         </div>
                         <div className="flex gap-3">
                             <Link
                                 href="/admin/products"
-                                className="px-6 py-2.5 bg-gray-100 text-gray-600 font-black rounded-xl hover:bg-gray-200 transition-all text-xs tracking-widest uppercase"
+                                className="px-5 py-2.5 bg-[var(--admin-border)]/20 text-[var(--admin-text-muted)] font-black rounded-lg hover:bg-[var(--admin-border)] hover:text-[var(--admin-text-primary)] transition-all text-[9px] tracking-widest uppercase"
                             >
-                                Back
+                                Abort
                             </Link>
                             <button
                                 onClick={handleSubmit}
                                 disabled={loading}
-                                className="px-8 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-black rounded-xl hover:shadow-[0_8px_30px_rgb(147,51,234,0.3)] transition-all transform hover:-translate-y-0.5 active:scale-95 text-xs tracking-widest uppercase disabled:opacity-50"
+                                className="px-6 py-2.5 bg-[var(--admin-primary)] text-white font-black rounded-lg shadow-glow hover:opacity-90 transition-all active:scale-95 text-[9px] tracking-widest uppercase disabled:opacity-50"
                             >
-                                {loading ? "Creating..." : "Launch Product"}
+                                {loading ? "Synchronizing..." : "Initiate Manifest"}
                             </button>
                         </div>
                     </div>
@@ -204,66 +204,66 @@ export default function NewProductPage() {
                     <div className="lg:col-span-2 space-y-10">
 
                         {/* Section: Basic Info */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-                                <span className="w-6 h-6 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-[10px]">01</span>
-                                Essential Details
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
+                            <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] mb-8 flex items-center gap-3 opacity-40">
+                                <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">01</span>
+                                Essential Payload
                             </h2>
 
                             <div className="space-y-6">
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        Product Reference Name *
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        Asset Identity *
                                     </label>
                                     <input
                                         type="text"
                                         required
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900 placeholder-gray-300"
-                                        placeholder="e.g. Minimalist Gold Watch"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm placeholder-[var(--admin-text-muted)]/20 shadow-inner"
+                                        placeholder="e.g. Ultra-Light Combat Boots"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        The Story (Long Description)
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        Intelligence Dossier (Long Description)
                                     </label>
                                     <textarea
                                         value={formData.description}
                                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                         rows={6}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900 placeholder-gray-300"
-                                        placeholder="Describe the magic behind this product..."
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm placeholder-[var(--admin-text-muted)]/20 shadow-inner"
+                                        placeholder="Synchronize detailed product specifications..."
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                        Quick Summary (Short Description) *
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                        Burst Update (Short Description) *
                                     </label>
                                     <textarea
                                         required
                                         value={formData.shortDesc}
                                         onChange={(e) => setFormData({ ...formData, shortDesc: e.target.value })}
                                         rows={2}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900 placeholder-gray-300"
-                                        placeholder="A brief punchy summary for lists..."
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm placeholder-[var(--admin-text-muted)]/20 shadow-inner"
+                                        placeholder="High-frequency summary for rapid scanning..."
                                     />
                                 </div>
 
                                 <div className="grid md:grid-cols-2 gap-6">
                                     <div>
-                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                            Category Domain
+                                        <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                            Quadrant Classification
                                         </label>
                                         <select
                                             required
                                             value={formData.categoryId}
                                             onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
-                                            className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
+                                            className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm shadow-inner"
                                         >
-                                            <option value="">Select a domain</option>
+                                            <option value="">Select a quadrant</option>
                                             {categories.map((cat) => (
                                                 <option key={cat.id} value={cat.id}>{cat.name}</option>
                                             ))}
@@ -271,15 +271,15 @@ export default function NewProductPage() {
                                     </div>
 
                                     <div>
-                                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">
-                                            Brand / Manufacturer
+                                        <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
+                                            Manufacturer / Origin
                                         </label>
                                         <input
                                             type="text"
                                             value={formData.brand}
                                             onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                                            className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
-                                            placeholder="e.g. Nike, Pfizer, Sony"
+                                            className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm shadow-inner"
+                                            placeholder="e.g. Atlas Corp, Lumina Tech"
                                         />
                                     </div>
                                 </div>
@@ -287,18 +287,18 @@ export default function NewProductPage() {
                         </div>
 
                         {/* Section: Image Gallery */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
                             <div className="flex items-center justify-between mb-8">
-                                <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] flex items-center gap-2">
-                                    <span className="w-6 h-6 bg-pink-100 text-pink-600 rounded-lg flex items-center justify-center text-[10px]">02</span>
-                                    Visual Assets
+                                <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] flex items-center gap-3 opacity-40">
+                                    <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">02</span>
+                                    Visual Capture
                                 </h2>
                                 <button
                                     type="button"
                                     onClick={addImageField}
-                                    className="px-4 py-2 bg-purple-50 text-purple-600 rounded-xl hover:bg-purple-100 transition-all text-[10px] font-black uppercase tracking-widest"
+                                    className="px-4 py-2 bg-[var(--admin-border)]/20 text-[var(--admin-text-primary)] rounded-lg hover:bg-[var(--admin-primary)] hover:text-white transition-all text-[9px] font-black uppercase tracking-widest border border-[var(--admin-border)]/50"
                                 >
-                                    + Add More
+                                    + Add Sensor
                                 </button>
                             </div>
 
@@ -319,18 +319,18 @@ export default function NewProductPage() {
                         </div>
 
                         {/* Section: Product Variants */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
                             <div className="flex items-center justify-between mb-8">
-                                <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] flex items-center gap-2">
-                                    <span className="w-6 h-6 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-[10px]">03</span>
-                                    Product Variants (Options)
+                                <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] flex items-center gap-3 opacity-40">
+                                    <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">03</span>
+                                    Variant Matrices
                                 </h2>
                                 <button
                                     type="button"
                                     onClick={addVariant}
-                                    className="px-4 py-2 bg-purple-600 text-white rounded-xl hover:shadow-lg transition-all text-[10px] font-black uppercase tracking-widest"
+                                    className="px-4 py-2 bg-[var(--admin-primary)] text-white rounded-lg hover:opacity-90 shadow-glow transition-all text-[9px] font-black uppercase tracking-widest"
                                 >
-                                    + Add Variant
+                                    + New Variant
                                 </button>
                             </div>
 
@@ -461,62 +461,62 @@ export default function NewProductPage() {
                     {/* Sidebar */}
                     <div className="space-y-10">
                         {/* Section: Pricing & Logic */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-                                <span className="w-6 h-6 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center text-[10px]">04</span>
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
+                            <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] mb-8 flex items-center gap-3 opacity-40">
+                                <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">04</span>
                                 Financial Value
                             </h2>
 
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Market Price ($) *</label>
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">Market Val ($) *</label>
                                     <div className="relative font-mono">
-                                        <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-gray-400 text-lg">$</span>
+                                        <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-[var(--admin-text-muted)] text-lg opacity-30">$</span>
                                         <input
                                             type="number"
                                             step="0.01"
                                             required
                                             value={formData.price}
                                             onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                                            className="w-full pl-10 pr-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-black text-xl text-gray-900"
+                                            className="w-full pl-10 pr-6 py-4 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-black text-2xl text-[var(--admin-text-primary)] shadow-inner"
                                             placeholder="0.00"
                                         />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Retail Price ($)</label>
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">Retail Anchor ($)</label>
                                     <div className="relative font-mono">
-                                        <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-gray-300 text-lg">$</span>
+                                        <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-[var(--admin-text-muted)] text-lg opacity-20">$</span>
                                         <input
                                             type="number"
                                             step="0.01"
                                             value={formData.comparePrice}
                                             onChange={(e) => setFormData({ ...formData, comparePrice: e.target.value })}
-                                            className="w-full pl-10 pr-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-400 line-through"
+                                            className="w-full pl-10 pr-6 py-4 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-muted)] line-through opacity-40 shadow-inner"
                                             placeholder="0.00"
                                         />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Cost of Goods ($)</label>
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">Logistics Cost ($)</label>
                                     <div className="relative font-mono">
-                                        <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-gray-300 text-lg">$</span>
+                                        <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-[var(--admin-text-muted)] text-lg opacity-20">$</span>
                                         <input
                                             type="number"
                                             step="0.01"
                                             value={formData.costPrice}
                                             onChange={(e) => setFormData({ ...formData, costPrice: e.target.value })}
-                                            className="w-full pl-10 pr-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-900"
+                                            className="w-full pl-10 pr-6 py-4 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-2xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] shadow-inner"
                                             placeholder="0.00"
                                         />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Margin (%)</label>
-                                    <div className="px-6 py-4 bg-emerald-50 text-emerald-700 rounded-2xl font-black text-lg">
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">Yield (%)</label>
+                                    <div className="px-6 py-4 bg-[var(--admin-primary)]/5 text-[var(--admin-text-primary)] border border-[var(--admin-primary)]/10 rounded-2xl font-black text-2xl shadow-glow">
                                         {formData.price && formData.costPrice
                                             ? Math.round(((parseFloat(formData.price) - parseFloat(formData.costPrice)) / parseFloat(formData.price)) * 100)
                                             : 0}%
@@ -526,65 +526,65 @@ export default function NewProductPage() {
                         </div>
 
                         {/* Section: Logistics */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-                                <span className="w-6 h-6 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-[10px]">05</span>
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
+                            <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] mb-8 flex items-center gap-3 opacity-40">
+                                <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">05</span>
                                 Logistics & Inventory
                             </h2>
 
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">SKU</label>
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">SKU Reference</label>
                                     <input
                                         type="text"
                                         value={formData.sku}
                                         onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-700"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm shadow-inner"
                                         placeholder="SKU-..."
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Barcode</label>
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">Barcode / EAN</label>
                                     <input
                                         type="text"
                                         value={formData.barcode}
                                         onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-700"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm shadow-inner"
                                         placeholder="000000000000"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Initial Stock</label>
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">Initial Reserve</label>
                                     <input
                                         type="number"
                                         value={formData.stock}
                                         onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-black text-gray-700"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-black text-[var(--admin-text-primary)] text-sm shadow-inner"
                                         placeholder="0"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Low Stock Alert</label>
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">Low Stock Trigger</label>
                                     <input
                                         type="number"
                                         value={formData.lowStockThreshold}
                                         onChange={(e) => setFormData({ ...formData, lowStockThreshold: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-rose-500"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-rose-500 text-sm shadow-inner"
                                         placeholder="5"
                                     />
                                 </div>
 
                                 <div className="md:col-span-2">
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Weight (kg)</label>
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">Mass Displacement (kg)</label>
                                     <input
                                         type="number"
                                         step="0.01"
                                         value={formData.weight}
                                         onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-700"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm shadow-inner"
                                         placeholder="0.00"
                                     />
                                 </div>
@@ -592,54 +592,54 @@ export default function NewProductPage() {
                         </div>
 
                         {/* Section: Settings */}
-                        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-                                <span className="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-[10px]">06</span>
-                                Final Settings
+                        <div className="bg-[var(--admin-bg-surface)] rounded-[2rem] shadow-xl border border-[var(--admin-border)] p-8">
+                            <h2 className="text-[9px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.3em] mb-8 flex items-center gap-3 opacity-40">
+                                <span className="w-6 h-6 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-[10px] border border-[var(--admin-primary)]/20 shadow-glow">06</span>
+                                Final Validation
                             </h2>
 
                             <div className="space-y-6">
                                 <div>
-                                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 ml-1">Search Metadata (Tags)</label>
+                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">Discovery Tags</label>
                                     <input
                                         type="text"
                                         value={formData.tags}
                                         onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-                                        className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-purple-100 transition-all font-bold text-gray-700 text-sm"
+                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm shadow-inner"
                                         placeholder="tag1, tag2, tag3"
                                     />
                                 </div>
 
-                                <div className="space-y-4 pt-4 border-t border-gray-50">
-                                    <label className="group flex items-center justify-between p-4 rounded-2xl hover:bg-purple-50 cursor-pointer transition-all border border-transparent hover:border-purple-100">
+                                <div className="space-y-4 pt-6 border-t border-[var(--admin-border)]/50">
+                                    <label className="group flex items-center justify-between p-4 rounded-xl hover:bg-[var(--admin-primary)]/5 cursor-pointer transition-all border border-transparent hover:border-[var(--admin-primary)]/20">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center text-xl">⭐</div>
+                                            <div className="w-9 h-9 bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] rounded-lg flex items-center justify-center text-lg border border-[var(--admin-primary)]/20">⭐</div>
                                             <div className="flex flex-col">
-                                                <span className="text-xs font-black text-gray-900 uppercase">Featured</span>
-                                                <span className="text-[10px] text-gray-400 font-bold">Front-row visibility</span>
+                                                <span className="text-[10px] font-black text-[var(--admin-text-primary)] uppercase tracking-tight">Priority Status</span>
+                                                <span className="text-[8px] text-[var(--admin-text-muted)] font-black uppercase tracking-widest opacity-40">Featured Exposure</span>
                                             </div>
                                         </div>
                                         <input
                                             type="checkbox"
                                             checked={formData.isFeatured}
                                             onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
-                                            className="w-10 h-6 bg-gray-200 checked:bg-purple-600 rounded-full appearance-none transition-all cursor-pointer relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all checked:after:translate-x-4 shadow-inner"
+                                            className="w-10 h-6 bg-[var(--admin-border)] checked:bg-[var(--admin-primary)] rounded-full appearance-none transition-all cursor-pointer relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all checked:after:translate-x-4 shadow-inner"
                                         />
                                     </label>
 
-                                    <label className="group flex items-center justify-between p-4 rounded-2xl hover:bg-emerald-50 cursor-pointer transition-all border border-transparent hover:border-emerald-100">
+                                    <label className="group flex items-center justify-between p-4 rounded-xl hover:bg-emerald-500/5 cursor-pointer transition-all border border-transparent hover:border-emerald-500/20">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center text-xl">🌐</div>
+                                            <div className="w-9 h-9 bg-emerald-500/10 text-emerald-500 rounded-lg flex items-center justify-center text-lg border border-emerald-500/20">🌐</div>
                                             <div className="flex flex-col">
-                                                <span className="text-xs font-black text-gray-900 uppercase">Live Publicly</span>
-                                                <span className="text-[10px] text-gray-400 font-bold">Visible to customers</span>
+                                                <span className="text-[10px] font-black text-[var(--admin-text-primary)] uppercase tracking-tight">Active Protocol</span>
+                                                <span className="text-[8px] text-[var(--admin-text-muted)] font-black uppercase tracking-widest opacity-40">Public Synchronization</span>
                                             </div>
                                         </div>
                                         <input
                                             type="checkbox"
                                             checked={formData.isActive}
                                             onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                                            className="w-10 h-6 bg-gray-200 checked:bg-emerald-500 rounded-full appearance-none transition-all cursor-pointer relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all checked:after:translate-x-4 shadow-inner"
+                                            className="w-10 h-6 bg-[var(--admin-border)] checked:bg-emerald-500 rounded-full appearance-none transition-all cursor-pointer relative after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all checked:after:translate-x-4 shadow-inner"
                                         />
                                     </label>
                                 </div>

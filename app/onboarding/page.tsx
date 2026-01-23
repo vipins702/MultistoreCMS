@@ -16,6 +16,7 @@ const themes = [
     { id: "fashion-boutique", name: "Fashion Boutique", colors: ["#E91E63", "#9C27B0"], industry: "Fashion", icon: "👗" },
     { id: "beauty-wellness", name: "Beauty & Wellness", colors: ["#FF6B9D", "#C44569"], industry: "Beauty", icon: "💄" },
     { id: "equinox-healthcare", name: "Equinox Healthcare", colors: ["#0066B3", "#00A6A6"], industry: "Healthcare", icon: "🏥" },
+    { id: "cake-scrollytelling", name: "Premium Cake", colors: ["#D32F2F", "#4E342E"], industry: "F&B / Stories", icon: "🎂" },
     { id: "minimal-clean", name: "Minimal Clean", colors: ["#607D8B", "#9E9E9E"], industry: "General", icon: "✨" },
 ];
 
@@ -111,8 +112,8 @@ export default function OnboardingPage() {
         // }
 
         // Validate required fields
-        if (!formData.storeName || !formData.storeSlug) {
-            alert("Please enter a store name");
+        if (!formData.storeName || !formData.storeSlug || !formData.email || !formData.password) {
+            alert("Please fill in all mandatory fields (Name, Slug, Email, Password)");
             return;
         }
 
@@ -310,12 +311,30 @@ export default function OnboardingPage() {
                                         <span className="text-gray-500 font-medium">.metastore.com</span>
                                     </div>
                                 </div>
-                                <div className="md:col-span-2">
+                                <div className="md:col-span-1">
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Admin Email *
+                                    </label>
+                                    <input
+                                        type="email"
+                                        required
+                                        value={formData.email}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, email: e.target.value })
+                                        }
+                                        placeholder="admin@example.com"
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
+                                    />
+                                    <p className="text-xs text-gray-500 mt-1">This will be your login identifier</p>
+                                </div>
+
+                                <div className="md:col-span-1">
                                     <label className="block text-sm font-medium text-gray-700 mb-2">
                                         Admin Password *
                                     </label>
                                     <input
                                         type="password"
+                                        required
                                         value={formData.password}
                                         onChange={(e) =>
                                             setFormData({ ...formData, password: e.target.value })
@@ -323,7 +342,7 @@ export default function OnboardingPage() {
                                         placeholder="••••••••"
                                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
                                     />
-                                    <p className="text-xs text-gray-500 mt-1">This will be your administrator password for the CMS</p>
+                                    <p className="text-xs text-gray-500 mt-1">Used for accessing the CMS</p>
                                 </div>
 
                                 <div>
@@ -562,12 +581,10 @@ export default function OnboardingPage() {
                                         <input
                                             type="email"
                                             value={formData.email}
-                                            onChange={(e) =>
-                                                setFormData({ ...formData, email: e.target.value })
-                                            }
-                                            placeholder="contact@yourstore.com"
-                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
+                                            readOnly
+                                            className="w-full px-4 py-3 border border-gray-200 bg-gray-50 rounded-lg text-gray-500"
                                         />
+                                        <p className="text-[10px] text-gray-400 mt-1">Email is set in Business Info (Step 1)</p>
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -687,6 +704,10 @@ export default function OnboardingPage() {
                                     <div>
                                         <span className="text-gray-600">URL:</span>
                                         <div className="font-semibold">{formData.storeSlug}.metastore.com</div>
+                                    </div>
+                                    <div>
+                                        <span className="text-gray-600">Admin Email:</span>
+                                        <div className="font-semibold text-purple-600">{formData.email}</div>
                                     </div>
                                     <div>
                                         <span className="text-gray-600">Country:</span>

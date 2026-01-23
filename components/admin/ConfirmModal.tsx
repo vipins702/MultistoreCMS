@@ -57,31 +57,28 @@ export default function ConfirmModal({
                             leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                         >
-                            <Dialog.Panel className="relative transform overflow-hidden rounded-3xl bg-white p-8 text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
-                                <div>
+                            <Dialog.Panel className="relative transform overflow-hidden rounded-[2.5rem] bg-[var(--admin-bg-surface)] p-10 text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-[var(--admin-border)]">
+                                <div className="absolute inset-0 bg-gradient-to-br from-[var(--admin-primary)]/5 via-transparent to-transparent opacity-50" />
+                                <div className="relative">
                                     {/* Icon */}
                                     <div className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${confirmColor === 'danger'
-                                            ? 'bg-rose-50'
-                                            : 'bg-indigo-50'
+                                        ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20 shadow-[0_0_20px_rgba(244,63,94,0.2)]'
+                                        : 'bg-[var(--admin-primary)]/10 text-[var(--admin-primary)] border border-[var(--admin-primary)]/20 shadow-glow'
                                         }`}>
                                         {confirmColor === 'danger' ? (
-                                            <svg className="h-7 w-7 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                            </svg>
+                                            <span className="text-2xl">⚠️</span>
                                         ) : (
-                                            <svg className="h-7 w-7 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
+                                            <span className="text-2xl">🛡️</span>
                                         )}
                                     </div>
 
                                     {/* Content */}
-                                    <div className="mt-6 text-center">
-                                        <Dialog.Title as="h3" className="text-2xl font-800 text-slate-800 mb-3">
+                                    <div className="mt-8 text-center px-4">
+                                        <Dialog.Title as="h3" className="text-xl font-black text-[var(--admin-text-primary)] mb-3 tracking-tight uppercase italic">
                                             {title}
                                         </Dialog.Title>
                                         <div className="mt-2">
-                                            <p className="text-sm text-slate-600 font-500 leading-relaxed">
+                                            <p className="text-[10px] text-[var(--admin-text-muted)] font-black uppercase tracking-widest leading-relaxed opacity-60">
                                                 {message}
                                             </p>
                                         </div>
@@ -89,28 +86,28 @@ export default function ConfirmModal({
                                 </div>
 
                                 {/* Actions */}
-                                <div className="mt-8 flex gap-3">
+                                <div className="mt-10 flex gap-3 relative">
                                     <button
                                         type="button"
-                                        className="flex-1 px-6 py-3 bg-slate-100 text-slate-700 font-700 rounded-xl hover:bg-slate-200 transition-colors disabled:opacity-50"
+                                        className="flex-1 px-6 py-4 bg-[var(--admin-border)]/20 text-[var(--admin-text-muted)] font-black text-[10px] uppercase tracking-[0.2em] rounded-xl hover:text-[var(--admin-text-primary)] hover:bg-[var(--admin-border)]/40 transition-all disabled:opacity-50"
                                         onClick={onClose}
                                         disabled={isLoading}
                                     >
-                                        Cancel
+                                        Abort
                                     </button>
                                     <button
                                         type="button"
-                                        className={`flex-1 px-6 py-3 text-white font-700 rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 ${confirmColor === 'danger'
-                                                ? 'bg-rose-600 hover:bg-rose-700 shadow-lg hover:shadow-rose-600/30'
-                                                : 'gradient-primary shadow-primary'
+                                        className={`flex-1 px-6 py-4 text-white font-black text-[10px] uppercase tracking-[0.2em] rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 ${confirmColor === 'danger'
+                                            ? 'bg-rose-500 hover:bg-rose-600 shadow-lg shadow-rose-500/20'
+                                            : 'bg-[var(--admin-primary)] hover:opacity-90 shadow-glow'
                                             }`}
                                         onClick={handleConfirm}
                                         disabled={isLoading}
                                     >
                                         {isLoading ? (
                                             <>
-                                                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                                Processing...
+                                                <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                                Processing
                                             </>
                                         ) : (
                                             confirmText

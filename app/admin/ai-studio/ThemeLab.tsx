@@ -190,120 +190,106 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
     };
 
     return (
-        <div className="space-y-8">
-            {/* Theme Generator Hero */}
-            <div className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 p-8 md:p-12">
-                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iYSIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVHJhbnNmb3JtPSJyb3RhdGUoNDUpIj48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3QgZmlsbD0idXJsKCNhKSIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIvPjwvc3ZnPg==')] opacity-30" />
+        <div className="space-y-6">
+            {/* Theme Generator Hero - Professional Version */}
+            <div className="relative overflow-hidden rounded-2xl bg-white border border-slate-200 p-8 md:p-12 shadow-sm">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full blur-3xl -mr-32 -mt-32 opacity-60" />
                 <div className="relative z-10">
-                    <div className="flex items-center gap-3 mb-4">
-                        <span className="text-4xl">✨</span>
-                        <span className="px-4 py-1.5 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-bold">AI-Powered</span>
+                    <div className="flex items-center gap-2 mb-4">
+                        <span className="text-2xl">✨</span>
+                        <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full text-[10px] font-800 uppercase tracking-wider border border-indigo-100">
+                            Neural Theme Engine
+                        </span>
                     </div>
-                    <h2 className="text-3xl md:text-4xl font-black text-white mb-3">Theme Generator</h2>
-                    <p className="text-white/80 text-lg max-w-2xl font-medium">
-                        Generate stunning, category-optimized themes with perfect color palettes, typography, and section layouts—all aligned with your CMS structure.
+                    <h2 className="text-3xl font-800 text-slate-900 mb-3 tracking-tight">Theme Generator</h2>
+                    <p className="text-slate-500 text-md max-w-2xl font-500 leading-relaxed">
+                        Generate category-optimized themes with perfect color palettes, typography, and section layouts—fully aligned with your store structure.
                     </p>
                 </div>
             </div>
 
-            <div className="grid lg:grid-cols-2 gap-8">
+            <div className="grid lg:grid-cols-2 gap-6">
                 {/* Configuration Panel */}
-                <div className="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-xl shadow-slate-200/40 space-y-8">
-                    <h3 className="text-xl font-black text-slate-900 flex items-center gap-3">
-                        <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-lg">1</span>
-                        Configure Your Theme
+                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm space-y-8">
+                    <h3 className="text-lg font-800 text-slate-900 flex items-center gap-3">
+                        <span className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white text-sm">1</span>
+                        Configure Theme
                     </h3>
 
                     {/* Category Selection */}
-                    <div>
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-4">Choose Industry Category</label>
+                    <div className="space-y-4">
+                        <label className="text-[10px] font-800 text-slate-400 uppercase tracking-widest block">Industry Category</label>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {themeCategories.map((cat) => (
                                 <button
                                     key={cat.id}
                                     onClick={() => setSelectedCategory(cat.id)}
-                                    className={`relative p-4 rounded-2xl border-2 transition-all text-left group ${selectedCategory === cat.id
-                                        ? 'border-purple-500 bg-purple-50 shadow-lg shadow-purple-100'
-                                        : 'border-slate-100 hover:border-purple-200 hover:bg-slate-50'
+                                    className={`relative p-4 rounded-xl border-2 transition-all text-left ${selectedCategory === cat.id
+                                        ? 'border-indigo-600 bg-indigo-50/30'
+                                        : 'border-slate-100 hover:border-slate-200 bg-slate-50/50'
                                         }`}
                                 >
-                                    <span className="text-2xl block mb-2">{CATEGORY_ICONS[cat.id] || '🏪'}</span>
-                                    <span className={`font-bold text-sm block ${selectedCategory === cat.id ? 'text-purple-700' : 'text-slate-700'}`}>
+                                    <span className="text-xl block mb-2">{CATEGORY_ICONS[cat.id] || '🏪'}</span>
+                                    <span className={`font-700 text-xs block ${selectedCategory === cat.id ? 'text-indigo-700' : 'text-slate-700'}`}>
                                         {cat.name}
                                     </span>
-                                    <span className="text-[10px] text-slate-400 line-clamp-1">{cat.mood?.split(',')[0]}</span>
-                                    {selectedCategory === cat.id && (
-                                        <div className="absolute top-2 right-2 w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center">
-                                            <span className="text-white text-xs">✓</span>
-                                        </div>
-                                    )}
                                 </button>
                             ))}
                         </div>
                         {isLoadingCategories && (
                             <div className="flex items-center gap-2 mt-4 text-slate-400">
-                                <div className="w-4 h-4 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
-                                <span className="text-sm">Loading categories...</span>
+                                <div className="w-3 h-3 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                                <span className="text-[10px] uppercase font-700">Loading industries...</span>
                             </div>
                         )}
                     </div>
 
                     {/* Style Selection */}
-                    <div>
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-4">Design Style</label>
+                    <div className="space-y-4">
+                        <label className="text-[10px] font-800 text-slate-400 uppercase tracking-widest block">Design Aesthetic</label>
                         <div className="flex flex-wrap gap-2">
                             {STYLE_OPTIONS.map((style) => (
                                 <button
                                     key={style.id}
                                     onClick={() => setSelectedStyle(style.id)}
-                                    className={`px-4 py-2.5 rounded-xl border-2 transition-all flex items-center gap-2 ${selectedStyle === style.id
-                                        ? 'border-purple-500 bg-purple-50 text-purple-700'
-                                        : 'border-slate-100 text-slate-600 hover:border-purple-200'
+                                    className={`px-4 py-2 rounded-lg border-2 text-xs font-700 transition-all flex items-center gap-2 ${selectedStyle === style.id
+                                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                                        : 'border-slate-100 text-slate-500 hover:border-slate-200'
                                         }`}
                                 >
                                     <span>{style.icon}</span>
-                                    <span className="font-bold text-sm">{style.name}</span>
+                                    {style.name}
                                 </button>
                             ))}
                         </div>
                     </div>
 
                     {/* Business Details */}
-                    <div className="space-y-4">
-                        <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Business Name (Optional)</label>
+                    <div className="space-y-5">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-800 text-slate-400 uppercase tracking-widest block">Business Name</label>
                             <input
                                 type="text"
                                 value={businessName}
                                 onChange={(e) => setBusinessName(e.target.value)}
-                                placeholder="e.g., Lumina Healthcare"
-                                className="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-50 rounded-xl focus:border-purple-500 focus:bg-white focus:outline-none transition-all font-medium text-slate-700"
+                                placeholder="e.g., Lumina Health"
+                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-600 text-sm text-slate-700"
                             />
                         </div>
-                        <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Description (Optional)</label>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-800 text-slate-400 uppercase tracking-widest block">Brand Narrative</label>
                             <textarea
                                 value={businessDescription}
                                 onChange={(e) => setBusinessDescription(e.target.value)}
-                                placeholder="Describe your business, target audience, and unique selling points..."
+                                placeholder="Describe your vision..."
                                 rows={3}
-                                className="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-50 rounded-xl focus:border-purple-500 focus:bg-white focus:outline-none transition-all font-medium text-slate-700 resize-none"
-                            />
-                        </div>
-                        <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Additional Notes</label>
-                            <input
-                                type="text"
-                                value={additionalNotes}
-                                onChange={(e) => setAdditionalNotes(e.target.value)}
-                                placeholder="e.g., Use dark mode, emphasize trust badges..."
-                                className="w-full px-4 py-3.5 bg-slate-50 border-2 border-slate-50 rounded-xl focus:border-purple-500 focus:bg-white focus:outline-none transition-all font-medium text-slate-700"
+                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-600 text-sm text-slate-700 resize-none"
                             />
                         </div>
 
                         {/* Section Selection */}
-                        <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-4">Included Sections</label>
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-800 text-slate-400 uppercase tracking-widest block">Component Structure</label>
                             <div className="flex flex-wrap gap-2">
                                 {availableSections.map((section) => (
                                     <button
@@ -315,13 +301,13 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
                                                     : [...prev, section]
                                             );
                                         }}
-                                        className={`px-3 py-1.5 rounded-lg border-2 text-xs font-bold transition-all ${selectedSections.includes(section)
-                                                ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                                                : 'border-slate-100 bg-slate-50 text-slate-400 opacity-60 hover:opacity-100'
+                                        className={`px-3 py-1.5 rounded-lg border text-[10px] font-700 transition-all uppercase tracking-wider ${selectedSections.includes(section)
+                                            ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                                            : 'border-slate-200 bg-white text-slate-400 hover:border-slate-300'
                                             }`}
                                     >
                                         {selectedSections.includes(section) ? '✓ ' : '+ '}
-                                        {section.charAt(0).toUpperCase() + section.slice(1).replace(/-/g, ' ')}
+                                        {section.replace(/-/g, ' ')}
                                     </button>
                                 ))}
                             </div>
@@ -332,17 +318,17 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
                     <button
                         onClick={handleGenerateTheme}
                         disabled={generating || !selectedCategory}
-                        className="w-full py-5 bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white font-black rounded-2xl shadow-xl shadow-purple-200 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed text-lg"
+                        className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-800 rounded-xl shadow-lg shadow-indigo-100 transition-all flex items-center justify-center gap-3 disabled:opacity-50 text-sm uppercase tracking-wider"
                     >
                         {generating ? (
                             <>
-                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                <span>Generating Theme...</span>
+                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                <span>Generating...</span>
                             </>
                         ) : (
                             <>
                                 <span>🎨</span>
-                                <span>Generate Stunning Theme</span>
+                                <span>Synthesize Theme</span>
                             </>
                         )}
                     </button>
@@ -350,62 +336,55 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
 
                 {/* Preview / Results Panel */}
                 <div className="space-y-6">
-                    {/* Current Preview */}
                     {!generatedTheme && !generating && (
-                        <div className="bg-slate-50 rounded-[2rem] border-4 border-dashed border-slate-200 p-12 text-center min-h-[400px] flex flex-col items-center justify-center">
-                            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center mb-6">
-                                <span className="text-4xl">🎨</span>
+                        <div className="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 p-12 text-center min-h-[400px] flex flex-col items-center justify-center shadow-inner">
+                            <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center mb-4 shadow-sm">
+                                <span className="text-3xl grayscale opacity-30">🎨</span>
                             </div>
-                            <h4 className="text-xl font-black text-slate-300 mb-2">Theme Preview</h4>
-                            <p className="text-slate-400 font-medium max-w-sm">
-                                Configure your preferences and click generate to create a beautiful theme
+                            <h4 className="text-sm font-800 text-slate-300 uppercase tracking-widest">Theme Manifestation</h4>
+                            <p className="text-[10px] text-slate-400 font-600 mt-2 uppercase tracking-wider">
+                                Choose parameters to initialize preview
                             </p>
                         </div>
                     )}
 
-                    {/* Loading State */}
                     {generating && (
-                        <div className="bg-white rounded-[2rem] border border-slate-100 p-12 text-center min-h-[400px] flex flex-col items-center justify-center shadow-xl">
-                            <div className="relative">
-                                <div className="w-24 h-24 border-4 border-purple-200 rounded-full animate-pulse" />
-                                <div className="absolute inset-0 w-24 h-24 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
-                            </div>
-                            <h4 className="text-xl font-black text-slate-900 mt-8 mb-2">AI is Crafting Your Theme</h4>
-                            <p className="text-slate-500 font-medium">Analyzing colors, typography, and layouts...</p>
+                        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center min-h-[400px] flex flex-col items-center justify-center shadow-xl">
+                            <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+                            <h4 className="text-sm font-800 text-slate-900 mt-6 uppercase tracking-widest">AI Synthesis Active</h4>
+                            <p className="text-[11px] text-slate-500 font-600 mt-2 uppercase tracking-wider">Crafting visual identity...</p>
                         </div>
                     )}
 
-                    {/* Generated Theme Preview */}
                     {generatedTheme && !generating && (
-                        <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl overflow-hidden">
-                            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+                        <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden animate-in zoom-in-95 duration-500">
+                            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                                 <div className="flex items-center gap-3">
-                                    <span className="text-2xl">✨</span>
+                                    <span className="text-xl">✨</span>
                                     <div>
-                                        <h4 className="font-black text-slate-900">{generatedTheme.siteSettings?.siteName || 'Generated Theme'}</h4>
-                                        <p className="text-sm text-slate-500">{themeMetadata?.category} • {themeMetadata?.sectionsGenerated} sections</p>
+                                        <h4 className="font-800 text-slate-900 text-sm">{generatedTheme.siteSettings?.siteName || 'Generated Theme'}</h4>
+                                        <p className="text-[10px] font-700 text-slate-400 uppercase tracking-widest">{themeMetadata?.category} • {themeMetadata?.sectionsGenerated} Components</p>
                                     </div>
                                 </div>
                                 <button
                                     onClick={() => setShowThemePreview(true)}
-                                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-bold text-slate-600 transition-colors"
+                                    className="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-800 text-slate-600 transition-all uppercase tracking-wider shadow-sm"
                                 >
-                                    View Details
+                                    JSON Config
                                 </button>
                             </div>
 
                             {/* Color Palette Preview */}
-                            <div className="p-6">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-4">Color Palette</label>
-                                <div className="flex gap-3">
+                            <div className="p-6 border-b border-slate-100">
+                                <label className="text-[10px] font-800 text-slate-400 uppercase tracking-widest block mb-4">Master Palette</label>
+                                <div className="flex gap-2">
                                     {themeMetadata?.colors && Object.entries(themeMetadata.colors).map(([key, color]) => (
                                         <div key={key} className="flex-1">
                                             <div
-                                                className="aspect-square rounded-xl shadow-sm border border-slate-100 mb-2"
+                                                className="aspect-square rounded-lg shadow-sm border border-slate-100 mb-2"
                                                 style={{ backgroundColor: color as string }}
                                             />
-                                            <p className="text-[9px] font-bold text-slate-400 uppercase text-center">{key}</p>
-                                            <p className="text-[10px] font-mono text-slate-500 text-center">{color as string}</p>
+                                            <p className="text-[8px] font-800 text-slate-400 uppercase text-center truncate">{key}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -413,68 +392,35 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
 
                             {/* Typography Preview */}
                             {themeMetadata?.fonts && (
-                                <div className="px-6 pb-6">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-3">Typography</label>
-                                    <div className="flex gap-4">
-                                        <div className="flex-1 p-3 bg-slate-50 rounded-xl">
-                                            <p className="text-[10px] text-slate-400 font-bold mb-1">HEADING</p>
-                                            <p className="font-bold text-slate-800">{themeMetadata.fonts.heading}</p>
+                                <div className="p-6 border-b border-slate-100 bg-slate-50/30">
+                                    <label className="text-[10px] font-800 text-slate-400 uppercase tracking-widest block mb-3">Modular Scale</label>
+                                    <div className="flex gap-3">
+                                        <div className="flex-1 p-3 bg-white border border-slate-100 rounded-xl">
+                                            <p className="text-[8px] text-slate-400 font-800 mb-1 uppercase">Header</p>
+                                            <p className="font-800 text-slate-800 text-sm truncate">{themeMetadata.fonts.heading}</p>
                                         </div>
-                                        <div className="flex-1 p-3 bg-slate-50 rounded-xl">
-                                            <p className="text-[10px] text-slate-400 font-bold mb-1">BODY</p>
-                                            <p className="font-medium text-slate-800">{themeMetadata.fonts.body}</p>
+                                        <div className="flex-1 p-3 bg-white border border-slate-100 rounded-xl">
+                                            <p className="text-[8px] text-slate-400 font-800 mb-1 uppercase">Body</p>
+                                            <p className="font-600 text-slate-600 text-sm truncate">{themeMetadata.fonts.body}</p>
                                         </div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Sections Preview */}
-                            {generatedTheme?.sections && (
-                                <div className="px-6 pb-6">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-3">Generated Sections</label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {generatedTheme.sections.slice(0, 8).map((section: any, idx: number) => (
-                                            <span key={idx} className="px-3 py-1.5 bg-slate-100 rounded-lg text-xs font-medium text-slate-600">
-                                                {section.type}
-                                            </span>
-                                        ))}
-                                        {generatedTheme.sections.length > 8 && (
-                                            <span className="px-3 py-1.5 bg-purple-100 rounded-lg text-xs font-bold text-purple-600">
-                                                +{generatedTheme.sections.length - 8} more
-                                            </span>
-                                        )}
                                     </div>
                                 </div>
                             )}
 
                             {/* Actions */}
-                            <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-3">
+                            <div className="p-6 flex gap-3">
                                 <button
                                     onClick={handleApplyTheme}
                                     disabled={applyingTheme}
-                                    className="flex-1 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black rounded-xl shadow-lg shadow-emerald-200 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                    className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-800 rounded-xl shadow-lg shadow-emerald-100 transition-all flex items-center justify-center gap-2 disabled:opacity-50 text-[11px] uppercase tracking-widest"
                                 >
-                                    {applyingTheme ? (
-                                        <>
-                                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                            Applying...
-                                        </>
-                                    ) : (
-                                        <>🚀 Apply to Store</>
-                                    )}
+                                    {applyingTheme ? "Deploying..." : "🚀 Deploy Theme"}
                                 </button>
                                 <button
                                     onClick={handleSaveThemeAsTemplate}
-                                    className="px-6 py-4 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-xl border border-slate-200 transition-all flex items-center gap-2"
+                                    className="px-6 py-4 bg-white hover:bg-slate-50 text-slate-700 font-800 rounded-xl border border-slate-200 transition-all flex items-center gap-2 text-[11px] uppercase tracking-widest"
                                 >
                                     💾 Save
-                                </button>
-                                <button
-                                    onClick={handleGenerateTheme}
-                                    className="px-6 py-4 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-xl border border-slate-200 transition-all flex items-center gap-2"
-                                    title="Regenerate"
-                                >
-                                    🔄
                                 </button>
                             </div>
                         </div>
@@ -482,55 +428,25 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
                 </div>
             </div>
 
-            {/* Quick Category Overview */}
-            <div className="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm">
-                <h3 className="text-lg font-black text-slate-900 mb-6 flex items-center gap-2">
-                    <span>📚</span> Available Theme Presets
-                </h3>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {themeCategories.map((cat) => (
-                        <div
-                            key={cat.id}
-                            className="p-4 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer group"
-                            onClick={() => {
-                                setSelectedCategory(cat.id);
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
-                        >
-                            <div className="flex items-center gap-3 mb-2">
-                                <span
-                                    className="w-8 h-8 rounded-lg flex items-center justify-center text-lg"
-                                    style={{ backgroundColor: cat.primaryColor + '20' }}
-                                >
-                                    {CATEGORY_ICONS[cat.id] || '🏪'}
-                                </span>
-                                <h4 className="font-bold text-slate-800 group-hover:text-purple-600 transition-colors">{cat.name}</h4>
-                            </div>
-                            <p className="text-xs text-slate-500 line-clamp-2">{cat.description}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
             {/* Theme Details Modal */}
             {showThemePreview && generatedTheme && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setShowThemePreview(false)} />
-                    <div className="bg-white w-full max-w-3xl max-h-[80vh] rounded-[2rem] overflow-hidden relative z-10 shadow-2xl">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-all">
+                    <div className="absolute inset-0" onClick={() => setShowThemePreview(false)} />
+                    <div className="bg-white w-full max-w-2xl max-h-[85vh] rounded-2xl overflow-hidden relative z-10 shadow-2xl flex flex-col border border-slate-200">
                         <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
                             <div>
-                                <h3 className="text-xl font-black text-slate-900">Theme Configuration</h3>
-                                <p className="text-sm text-slate-500">Full JSON preview of generated theme</p>
+                                <h3 className="text-lg font-800 text-slate-900 uppercase tracking-tight">System Configuration</h3>
+                                <p className="text-xs text-slate-500 uppercase font-600 tracking-wider">Raw Theme Manifest</p>
                             </div>
                             <button
                                 onClick={() => setShowThemePreview(false)}
-                                className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-slate-500 hover:bg-slate-100 font-bold shadow-sm"
+                                className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-slate-400 hover:text-slate-900 font-bold shadow-sm"
                             >
                                 ✕
                             </button>
                         </div>
-                        <div className="p-6 overflow-y-auto max-h-[60vh]">
-                            <pre className="text-xs text-slate-600 bg-slate-50 p-4 rounded-xl overflow-x-auto">
+                        <div className="p-6 overflow-y-auto bg-slate-900">
+                            <pre className="text-[11px] text-indigo-300 font-mono leading-relaxed">
                                 {JSON.stringify(generatedTheme, null, 2)}
                             </pre>
                         </div>
