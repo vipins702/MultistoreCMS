@@ -52,13 +52,37 @@ export async function POST(request: NextRequest) {
                 },
             });
 
+            // Create or find shipping address
+            let shippingAddress = await prisma.address.findFirst({
+                where: { customerId: customer.id, isDefault: true }
+            });
+
+            if (!shippingAddress) {
+                // Create a default address from Stripe session if available
+                shippingAddress = await prisma.address.create({
+                    data: {
+                        customerId: customer.id,
+                        fullName: customerName || "Guest",
+                        phone: metadata.customerPhone || "",
+                        address1: session.customer_details?.address?.line1 || "Pending",
+                        address2: session.customer_details?.address?.line2 || "",
+                        city: session.customer_details?.address?.city || "Pending",
+                        state: session.customer_details?.address?.state || "Pending",
+                        zipCode: session.customer_details?.address?.postal_code || "000000",
+                        country: session.customer_details?.address?.country || "India",
+                        isDefault: true,
+                    }
+                });
+            }
+
             // Create order
             const order = await prisma.order.create({
                 data: {
                     orderNumber: `ORD-${Date.now()}`,
                     tenantId,
                     customerId: customer.id,
-                    status: "PAID", // Webhook from Stripe means it's paid
+                    shippingAddressId: shippingAddress.id,
+                    status: "CONFIRMED", // Order confirmed after successful payment
                     total: session.amount_total / 100,
                     subtotal: session.amount_total / 100,
                     paymentMethod: "STRIPE",
