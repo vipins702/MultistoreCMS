@@ -1,9 +1,15 @@
 import { CartProvider } from "@/contexts/CartContext";
+import { CustomerSessionProvider } from "@/contexts/CustomerSessionContext";
 
 export default function StoreLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    return <CartProvider>{children}</CartProvider>;
+    return (
+        <CustomerSessionProvider>
+            <CartProvider>{children}</CartProvider>
+        </CustomerSessionProvider>
+    );
 }
+

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useCart } from "@/contexts/CartContext";
+import { useCustomerSession } from "@/contexts/CustomerSessionContext";
 import Link from "next/link";
 
 export default function CheckoutPage() {
@@ -10,6 +11,8 @@ export default function CheckoutPage() {
     const params = useParams();
     const slug = params.slug as string;
     const { items, total, clearCart } = useCart();
+    const { customer, isAuthenticated, isLoading: sessionLoading } = useCustomerSession();
+
     const [loading, setLoading] = useState(false);
     const [tenant, setTenant] = useState<any>(null);
     const [formData, setFormData] = useState({
@@ -23,12 +26,8 @@ export default function CheckoutPage() {
         paymentMethod: "COD",
     });
 
+    // Load tenant info
     useEffect(() => {
-        if (items.length === 0) {
-            router.push(`/store/${slug}/cart`);
-            return;
-        }
-
         const loadTenant = async () => {
             const res = await fetch(`/api/tenants/by-slug?slug=${slug}`);
             const data = await res.json();
@@ -37,7 +36,26 @@ export default function CheckoutPage() {
             }
         };
         loadTenant();
-    }, [items, slug, router]);
+    }, [slug]);
+
+    // Redirect if cart is empty
+    useEffect(() => {
+        if (items.length === 0 && !sessionLoading) {
+            router.push(`/store/${slug}/cart`);
+        }
+    }, [items.length, slug, router, sessionLoading]);
+
+    // Pre-fill form with customer data when authenticated
+    useEffect(() => {
+        if (customer) {
+            setFormData(prev => ({
+                ...prev,
+                customerName: customer.name || prev.customerName,
+                customerEmail: customer.email || prev.customerEmail,
+                customerPhone: customer.phone || prev.customerPhone,
+            }));
+        }
+    }, [customer]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -50,45 +68,35 @@ export default function CheckoutPage() {
                 return;
             }
 
-            console.log("Submitting order with data:", {
+            const orderData: any = {
                 tenantId: tenant.id,
                 customerName: formData.customerName,
                 customerEmail: formData.customerEmail,
-                itemsCount: items.length,
-                total
-            });
+                customerPhone: formData.customerPhone,
+                shippingAddress: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`,
+                items,
+                total,
+                paymentMethod: formData.paymentMethod,
+            };
+
+            // If authenticated, include customerId for proper linking
+            if (customer) {
+                orderData.customerId = customer.id;
+            }
 
             const res = await fetch("/api/orders", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    tenantId: tenant.id,
-                    customerName: formData.customerName,
-                    customerEmail: formData.customerEmail,
-                    customerPhone: formData.customerPhone,
-                    shippingAddress: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`,
-                    items,
-                    total,
-                    paymentMethod: formData.paymentMethod,
-                }),
+                body: JSON.stringify(orderData),
             });
 
             const data = await res.json();
-            console.log("Order API response:", data);
 
             if (res.ok && data.success && data.order) {
-                console.log("Order created successfully:", data.order.id);
                 clearCart();
-
-                // Show success message
                 alert(`✅ Order placed successfully! Order Number: ${data.order.orderNumber}`);
-
-                // Redirect to store homepage for now (simpler redirect)
-                const redirectUrl = `/store/${slug}`;
-                console.log("Redirecting to:", redirectUrl);
-                window.location.href = redirectUrl; // Use window.location for more reliable redirect
+                window.location.href = `/store/${slug}`;
             } else {
-                console.error("Order creation failed:", data);
                 alert(`Error: ${data.error || "Failed to create order"}`);
             }
         } catch (err) {
@@ -98,6 +106,63 @@ export default function CheckoutPage() {
             setLoading(false);
         }
     };
+
+    // Show loading while checking session
+    if (sessionLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-white">
+                <div className="text-center">
+                    <div className="w-10 h-10 border-4 border-gray-200 border-t-black rounded-full animate-spin mx-auto mb-4" />
+                    <p className="text-gray-500">Loading...</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Show login prompt if not authenticated
+    if (!isAuthenticated) {
+        return (
+            <div className="min-h-screen bg-white">
+                {/* Header */}
+                <header className="bg-white border-b border-gray-100">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex items-center justify-between h-16 lg:h-20">
+                            <Link href={`/store/${slug}`} className="flex-shrink-0">
+                                <h1 className="text-2xl lg:text-3xl font-bold tracking-[0.3em]">
+                                    {tenant?.name || 'STORE'}
+                                </h1>
+                            </Link>
+                        </div>
+                    </div>
+                </header>
+
+                {/* Login Required */}
+                <div className="max-w-md mx-auto px-4 py-20 text-center">
+                    <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
+                        🔐
+                    </div>
+                    <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                        Login Required
+                    </h2>
+                    <p className="text-gray-600 mb-8">
+                        Please sign in to your account to complete your purchase. This helps us keep track of your orders and provide a better experience.
+                    </p>
+                    <Link
+                        href={`/store/${slug}/login?callbackUrl=${encodeURIComponent(`/store/${slug}/checkout`)}`}
+                        className="block w-full bg-black text-white py-4 text-sm uppercase tracking-wide font-semibold hover:bg-gray-800 transition-colors mb-4"
+                    >
+                        Sign In to Continue
+                    </Link>
+                    <Link
+                        href={`/store/${slug}/cart`}
+                        className="block text-gray-600 hover:text-black transition-colors"
+                    >
+                        ← Back to Cart
+                    </Link>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-white">
@@ -123,7 +188,10 @@ export default function CheckoutPage() {
                                 {tenant?.name || 'LUXE'}
                             </h1>
                         </Link>
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
+                        <div className="flex items-center gap-4 text-sm">
+                            <span className="text-gray-500">
+                                Signed in as <strong className="text-gray-900">{customer?.email}</strong>
+                            </span>
                             <span className="text-gray-900 font-semibold">Checkout</span>
                         </div>
                     </div>
@@ -141,11 +209,16 @@ export default function CheckoutPage() {
                 <div className="grid lg:grid-cols-3 gap-12">
                     <div className="lg:col-span-2">
                         <form onSubmit={handleSubmit} className="space-y-8">
-                            {/* Contact Information */}
+                            {/* Contact Information - Pre-filled */}
                             <div className="bg-white border border-gray-200 p-8">
-                                <h2 className="text-xl font-bold text-gray-900 mb-6 heading-font uppercase tracking-wide">
-                                    Contact Information
-                                </h2>
+                                <div className="flex items-center justify-between mb-6">
+                                    <h2 className="text-xl font-bold text-gray-900 heading-font uppercase tracking-wide">
+                                        Contact Information
+                                    </h2>
+                                    <span className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-semibold">
+                                        ✓ Signed In
+                                    </span>
+                                </div>
                                 <div className="grid md:grid-cols-2 gap-6">
                                     <div>
                                         <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -168,10 +241,10 @@ export default function CheckoutPage() {
                                             type="email"
                                             required
                                             value={formData.customerEmail}
-                                            onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
-                                            className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-                                            placeholder="john@example.com"
+                                            readOnly
+                                            className="w-full px-4 py-3 border border-gray-300 bg-gray-50 text-gray-600 cursor-not-allowed"
                                         />
+                                        <p className="text-xs text-gray-500 mt-1">Email from your account</p>
                                     </div>
                                 </div>
                                 <div className="mt-6">

@@ -59,6 +59,7 @@ export async function POST(request: NextRequest) {
         const body = await request.json();
         const {
             tenantId,
+            customerId, // Accept customerId from authenticated session
             customerName,
             customerEmail,
             customerPhone,
@@ -78,25 +79,48 @@ export async function POST(request: NextRequest) {
         // Normalize email
         const normalizedEmail = customerEmail.toLowerCase().trim();
 
-        // Create or update customer (upsert based on tenantId and email unique constraint)
-        const customer = await prisma.customer.upsert({
-            where: {
-                tenantId_email: {
+        let customer;
+
+        // If customerId is provided (authenticated user), use it
+        if (customerId) {
+            customer = await prisma.customer.findUnique({
+                where: { id: customerId }
+            });
+
+            // Update customer info if provided
+            if (customer) {
+                customer = await prisma.customer.update({
+                    where: { id: customerId },
+                    data: {
+                        name: customerName || customer.name,
+                        phone: customerPhone || customer.phone,
+                    }
+                });
+            }
+        }
+
+        // Fallback: Create or update customer by email (for guest checkout if enabled)
+        if (!customer) {
+            customer = await prisma.customer.upsert({
+                where: {
+                    tenantId_email: {
+                        tenantId,
+                        email: normalizedEmail,
+                    }
+                },
+                update: {
+                    name: customerName || undefined,
+                    phone: customerPhone || undefined,
+                },
+                create: {
                     tenantId,
                     email: normalizedEmail,
-                }
-            },
-            update: {
-                name: customerName || undefined,
-                phone: customerPhone || undefined,
-            },
-            create: {
-                tenantId,
-                email: normalizedEmail,
-                name: customerName || "Guest",
-                phone: customerPhone,
-            },
-        });
+                    name: customerName || "Guest",
+                    phone: customerPhone,
+                },
+            });
+        }
+
 
         // Parse shipping address (assuming format: "address, city, state zipCode")
         const addressParts = shippingAddress?.split(',') || [];
