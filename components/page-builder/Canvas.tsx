@@ -196,17 +196,19 @@ function ElementPreview({ element }: ElementPreviewProps) {
 
     switch (type) {
         case 'heading':
-            const HeadingTag = (props.level || 'h2') as keyof JSX.IntrinsicElements;
-            return (
-                <HeadingTag
-                    className={`font-bold ${props.align === 'center' ? 'text-center' : props.align === 'right' ? 'text-right' : 'text-left'}`}
-                    style={{
-                        fontSize: props.level === 'h1' ? '2rem' : props.level === 'h3' ? '1.25rem' : '1.5rem'
-                    }}
-                >
-                    {props.text || 'Heading'}
-                </HeadingTag>
-            );
+            const headingStyle = {
+                fontSize: props.level === 'h1' ? '2rem' : props.level === 'h3' ? '1.25rem' : '1.5rem'
+            };
+            const headingClass = `font-bold ${props.align === 'center' ? 'text-center' : props.align === 'right' ? 'text-right' : 'text-left'}`;
+
+            if (props.level === 'h1') {
+                return <h1 className={headingClass} style={headingStyle}>{props.text || 'Heading'}</h1>;
+            } else if (props.level === 'h3') {
+                return <h3 className={headingClass} style={headingStyle}>{props.text || 'Heading'}</h3>;
+            } else if (props.level === 'h4') {
+                return <h4 className={headingClass} style={headingStyle}>{props.text || 'Heading'}</h4>;
+            }
+            return <h2 className={headingClass} style={headingStyle}>{props.text || 'Heading'}</h2>;
 
         case 'paragraph':
             return (
