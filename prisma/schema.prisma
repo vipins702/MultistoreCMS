@@ -18,6 +18,107 @@ model SystemSetting {
   @@map("system_settings")
 }
 
+// ============ NextAuth Adapter Models ============
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ============ Customer Auth Models ============
+
+model CustomerAccount {
+  id                String   @id @default(uuid())
+  customerId        String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?  @db.Text
+  access_token      String?  @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.Text
+  session_state     String?
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("customer_accounts")
+}
+
+model CustomerSession {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  customerId   String
+  expires      DateTime
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("customer_sessions")
+}
+
+model CustomerVerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  tenantId   String   // Required for tenant-scoped magic links
+
+  @@unique([identifier, token])
+  @@map("customer_verification_tokens")
+}
+
+// ============ Form Submissions (Phase 3) ============
+
+model FormSubmission {
+  id        String   @id @default(uuid())
+  tenantId  String
+  formId    String   // Element ID from page content
+  pageId    String?  // Which page the form was on
+  data      Json     // Submitted form values
+  metadata  Json?    // IP, user agent, referrer, etc.
+  createdAt DateTime @default(now())
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, formId])
+  @@map("form_submissions")
+}
+
+// ============ Core Models ============
+
 model Tenant {
   id                String             @id @default(uuid())
   name              String
@@ -72,6 +173,7 @@ model Tenant {
   users             User[]
   media             Media[]
   storage           TenantStorage?
+  formSubmissions   FormSubmission[]
 
   @@map("tenants")
 }
@@ -166,15 +268,18 @@ model User {
   id                String             @id @default(uuid())
   tenantId          String
   email             String
-  password          String
+  password          String?            // Optional for OAuth users
   name              String?
   phone             String?
   avatar            String?
+  image             String?            // NextAuth standard field
   role              UserRole           @default(TENANT_ADMIN)
   status            String             @default("active")
-  emailVerified     Boolean            @default(false)
+  emailVerified     DateTime?          // Changed to DateTime for NextAuth
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
+  accounts          Account[]          // NextAuth OAuth accounts
+  sessions          Session[]          // NextAuth sessions
   aiLogs            AILog[]
   aiPromptTemplates AIPromptTemplate[]
   aiStyleReferences AIStyleReference[]
@@ -187,18 +292,22 @@ model User {
 }
 
 model Customer {
-  id            String     @id @default(uuid())
+  id            String            @id @default(uuid())
   tenantId      String
   email         String
+  password      String?           // Optional: for email/password login
   name          String?
   phone         String?
-  status        String     @default("active")
-  emailVerified Boolean    @default(false)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  image         String?           // Profile picture from OAuth
+  status        String            @default("active")
+  emailVerified DateTime?         // Changed to DateTime for NextAuth
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  accounts      CustomerAccount[] // OAuth accounts
+  sessions      CustomerSession[] // Active sessions
   addresses     Address[]
   cartItems     CartItem[]
-  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant        Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   orders        Order[]
   reviews       Review[]
   wishlist      Wishlist[]
