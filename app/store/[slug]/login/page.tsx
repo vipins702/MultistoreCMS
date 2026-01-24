@@ -85,10 +85,13 @@ export default function CustomerLoginPage() {
 
         // Custom Google OAuth flow for customers
         // Create state with tenant info for callback
+        const redirectUri = `${window.location.origin}/api/auth/customer/google/callback`;
         const state = btoa(JSON.stringify({
             tenantSlug: slug,
             callbackUrl: callbackUrl,
+            redirectUri: redirectUri,
         }));
+
 
         const googleAuthUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
         googleAuthUrl.searchParams.set("client_id", googleClientId);

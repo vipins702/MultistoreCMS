@@ -14,23 +14,28 @@ export async function GET(request: NextRequest) {
             return NextResponse.redirect(new URL("/store?error=No authorization code", request.url));
         }
 
-        // Parse state (contains tenantSlug and callbackUrl)
+        // Parse state (contains tenantSlug, callbackUrl, and original redirectUri)
         let tenantSlug = "";
         let callbackUrl = "/store";
+        let stateRedirectUri = "";
 
         if (state) {
             try {
                 const stateData = JSON.parse(Buffer.from(state, "base64").toString());
                 tenantSlug = stateData.tenantSlug || "";
                 callbackUrl = stateData.callbackUrl || `/store/${tenantSlug}`;
+                stateRedirectUri = stateData.redirectUri || "";
             } catch {
-                // State parsing failed, try to extract from URL
+                // State parsing failed
             }
         }
 
         if (!tenantSlug) {
             return NextResponse.redirect(new URL("/store?error=Missing store information", request.url));
         }
+
+        // Determine which redirect URI to use for the exchange (must match the original request)
+        const finalRedirectUri = stateRedirectUri || `${process.env.NEXTAUTH_URL}/api/auth/customer/google/callback`;
 
         // Exchange code for tokens
         const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
@@ -40,10 +45,11 @@ export async function GET(request: NextRequest) {
                 code,
                 client_id: process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
                 client_secret: process.env.GOOGLE_CLIENT_SECRET || "",
-                redirect_uri: `${process.env.NEXTAUTH_URL}/api/auth/customer/google/callback`,
+                redirect_uri: finalRedirectUri,
                 grant_type: "authorization_code",
             }),
         });
+
 
 
         const tokens = await tokenResponse.json();
