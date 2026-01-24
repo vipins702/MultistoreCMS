@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -19,6 +19,15 @@ export default function CustomerLoginPage() {
     const [name, setName] = useState("");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
+    const [googleClientId, setGoogleClientId] = useState("");
+
+    // Fetch public config on mount
+    useEffect(() => {
+        fetch("/api/config/public")
+            .then(res => res.json())
+            .then(data => setGoogleClientId(data.googleClientId))
+            .catch(console.error);
+    }, []);
 
     const handleCredentialsLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -26,17 +35,19 @@ export default function CustomerLoginPage() {
         setMessage("");
 
         try {
-            const result = await signIn("credentials", {
-                email,
-                password,
-                tenantSlug: slug,
-                redirect: false,
+            // Use our custom login API instead of NextAuth
+            const res = await fetch("/api/auth/customer/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, tenantSlug: slug }),
             });
 
-            if (result?.error) {
-                setMessage(result.error);
-            } else {
+            const data = await res.json();
+
+            if (data.success) {
                 window.location.href = callbackUrl;
+            } else {
+                setMessage(data.error || "Login failed");
             }
         } catch (error: any) {
             setMessage(error.message || "Login failed");
@@ -46,15 +57,20 @@ export default function CustomerLoginPage() {
     };
 
     const handleGoogleLogin = () => {
+        if (!googleClientId) {
+            setMessage("Google login is not configured. Please try again.");
+            return;
+        }
+
         // Custom Google OAuth flow for customers
         // Create state with tenant info for callback
-        const state = Buffer.from(JSON.stringify({
+        const state = btoa(JSON.stringify({
             tenantSlug: slug,
             callbackUrl: callbackUrl,
-        })).toString("base64");
+        }));
 
         const googleAuthUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-        googleAuthUrl.searchParams.set("client_id", process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "");
+        googleAuthUrl.searchParams.set("client_id", googleClientId);
         googleAuthUrl.searchParams.set("redirect_uri", `${window.location.origin}/api/auth/customer/google/callback`);
         googleAuthUrl.searchParams.set("response_type", "code");
         googleAuthUrl.searchParams.set("scope", "openid email profile");
