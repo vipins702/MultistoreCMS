@@ -102,7 +102,7 @@ export function DynamicSectionRenderer({ section, tenant, products, categories, 
             return <GlobalExportSection key={section.id} config={section.settings} />;
 
         case 'quote-form':
-            return <QuoteForm key={section.id} config={section.settings} />;
+            return <QuoteForm key={section.id} config={section.settings} tenant={tenant} />;
 
         case 'testimonials':
             return <HealthcareTestimonials key={section.id} config={section.settings} />;
