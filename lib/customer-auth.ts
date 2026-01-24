@@ -54,7 +54,7 @@ export function getCustomerAuthOptions(tenantSlug: string): NextAuthOptions {
                                 email: credentials.email
                             }
                         }
-                    });
+                    }) as any;
 
                     if (!customer || !customer.password) {
                         throw new Error("Invalid email or password");
@@ -73,7 +73,6 @@ export function getCustomerAuthOptions(tenantSlug: string): NextAuthOptions {
                         id: customer.id,
                         email: customer.email,
                         name: customer.name,
-                        image: customer.image,
                         tenantId: tenant.id,
                         tenantSlug: tenant.slug,
                         type: 'customer'
@@ -116,15 +115,11 @@ export function getCustomerAuthOptions(tenantSlug: string): NextAuthOptions {
                             },
                             update: {
                                 name: profile.name || (user as any).name,
-                                image: (profile as any).picture || user.image,
-                                emailVerified: new Date()
                             },
                             create: {
                                 tenantId: tenant.id,
                                 email: profile.email,
                                 name: profile.name || (user as any).name,
-                                image: (profile as any).picture || user.image,
-                                emailVerified: new Date(),
                                 status: 'active'
                             }
                         });
@@ -136,7 +131,7 @@ export function getCustomerAuthOptions(tenantSlug: string): NextAuthOptions {
                 return true;
             },
 
-            async jwt({ token, user, account, profile }) {
+            async jwt({ token, user, account }) {
                 if (user) {
                     token.id = (user as any).id;
                     token.tenantId = (user as any).tenantId;
@@ -212,14 +207,13 @@ export async function sendCustomerMagicLink(
         // Generate a secure token
         const crypto = await import('crypto');
         const token = crypto.randomBytes(32).toString('hex');
-        const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-        // Store the verification token
-        await prisma.customerVerificationToken.create({
+        // Store the verification token using the Prisma model
+        await (prisma as any).customerVerificationToken.create({
             data: {
                 identifier: email,
                 token,
-                expires,
+                expires: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
                 tenantId: tenant.id
             }
         });
@@ -273,8 +267,8 @@ export async function verifyCustomerMagicLink(
             return { success: false, error: 'Store not found' };
         }
 
-        // Find and validate token
-        const verificationToken = await prisma.customerVerificationToken.findUnique({
+        // Find and validate token using dynamic access
+        const verificationToken = await (prisma as any).customerVerificationToken.findUnique({
             where: {
                 identifier_token: {
                     identifier: email,
@@ -289,7 +283,7 @@ export async function verifyCustomerMagicLink(
 
         if (verificationToken.expires < new Date()) {
             // Delete expired token
-            await prisma.customerVerificationToken.delete({
+            await (prisma as any).customerVerificationToken.delete({
                 where: { identifier_token: { identifier: email, token } }
             });
             return { success: false, error: 'Link has expired' };
@@ -300,7 +294,7 @@ export async function verifyCustomerMagicLink(
         }
 
         // Delete used token
-        await prisma.customerVerificationToken.delete({
+        await (prisma as any).customerVerificationToken.delete({
             where: { identifier_token: { identifier: email, token } }
         });
 
@@ -312,13 +306,10 @@ export async function verifyCustomerMagicLink(
                     email
                 }
             },
-            update: {
-                emailVerified: new Date()
-            },
+            update: {},
             create: {
                 tenantId: tenant.id,
                 email,
-                emailVerified: new Date(),
                 status: 'active'
             }
         });

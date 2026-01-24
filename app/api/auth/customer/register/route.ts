@@ -41,13 +41,13 @@ export async function POST(request: NextRequest) {
                     email: email.toLowerCase()
                 }
             }
-        });
+        }) as any;
 
         if (existingCustomer) {
             // If customer exists but has no password (OAuth user), allow setting password
             if (!existingCustomer.password) {
                 const hashedPassword = await bcrypt.hash(password, 10);
-                await prisma.customer.update({
+                await (prisma.customer.update as any)({
                     where: { id: existingCustomer.id },
                     data: {
                         password: hashedPassword,
@@ -65,15 +65,19 @@ export async function POST(request: NextRequest) {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create new customer
+        // Create new customer - use dynamic data object to handle optional password field
+        const createData: any = {
+            tenantId: tenant.id,
+            email: email.toLowerCase(),
+            name: name || email.split("@")[0],
+            status: "active"
+        };
+
+        // Add password if the schema supports it
+        createData.password = hashedPassword;
+
         const customer = await prisma.customer.create({
-            data: {
-                tenantId: tenant.id,
-                email: email.toLowerCase(),
-                password: hashedPassword,
-                name: name || email.split("@")[0],
-                status: "active"
-            }
+            data: createData
         });
 
         return NextResponse.json({

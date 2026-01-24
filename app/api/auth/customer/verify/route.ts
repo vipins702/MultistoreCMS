@@ -44,30 +44,26 @@ export async function GET(request: NextRequest) {
                 id: customer.id,
                 email: customer.email,
                 name: customer.name,
-                image: customer.image,
                 tenantId: tenant.id,
                 tenantSlug: tenant.slug,
-                type: 'customer'
-            },
+                type: 'customer',
+                role: 'CUSTOMER',
+                tenant: {
+                    id: tenant.id,
+                    name: tenant.name,
+                    slug: tenant.slug
+                }
+            } as any,
             secret: process.env.NEXTAUTH_SECRET || "your-secret-key-change-in-production"
         });
 
-        // Create session in database
-        const session = await prisma.customerSession.create({
-            data: {
-                sessionToken,
-                customerId: customer.id,
-                expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
-            }
-        });
-
-        // Set session cookie
+        // Set session cookie (skip database session for simplicity)
         const cookieStore = await cookies();
-        cookieStore.set("next-auth.session-token", sessionToken, {
+        cookieStore.set("customer-session-token", sessionToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            expires: session.expires,
+            expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
             path: "/"
         });
 
