@@ -46,7 +46,23 @@ export default function CustomerLoginPage() {
     };
 
     const handleGoogleLogin = () => {
-        signIn("google", { callbackUrl });
+        // Custom Google OAuth flow for customers
+        // Create state with tenant info for callback
+        const state = Buffer.from(JSON.stringify({
+            tenantSlug: slug,
+            callbackUrl: callbackUrl,
+        })).toString("base64");
+
+        const googleAuthUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+        googleAuthUrl.searchParams.set("client_id", process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "");
+        googleAuthUrl.searchParams.set("redirect_uri", `${window.location.origin}/api/auth/customer/google/callback`);
+        googleAuthUrl.searchParams.set("response_type", "code");
+        googleAuthUrl.searchParams.set("scope", "openid email profile");
+        googleAuthUrl.searchParams.set("state", state);
+        googleAuthUrl.searchParams.set("access_type", "offline");
+        googleAuthUrl.searchParams.set("prompt", "select_account");
+
+        window.location.href = googleAuthUrl.toString();
     };
 
     const handleMagicLinkRequest = async (e: React.FormEvent) => {
@@ -144,8 +160,8 @@ export default function CustomerLoginPage() {
 
                 {message && (
                     <div className={`mb-6 p-4 rounded-2xl text-center ${message.includes("✨")
-                            ? "bg-green-50 border border-green-200 text-green-700"
-                            : "bg-red-50 border border-red-200 text-red-600"
+                        ? "bg-green-50 border border-green-200 text-green-700"
+                        : "bg-red-50 border border-red-200 text-red-600"
                         }`}>
                         {message}
                     </div>
@@ -178,8 +194,8 @@ export default function CustomerLoginPage() {
                         <button
                             onClick={() => setMode("login")}
                             className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all ${mode === "login"
-                                    ? "bg-white shadow-sm text-slate-900"
-                                    : "text-slate-500 hover:text-slate-700"
+                                ? "bg-white shadow-sm text-slate-900"
+                                : "text-slate-500 hover:text-slate-700"
                                 }`}
                         >
                             Password
@@ -187,8 +203,8 @@ export default function CustomerLoginPage() {
                         <button
                             onClick={() => setMode("magic")}
                             className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all ${mode === "magic"
-                                    ? "bg-white shadow-sm text-slate-900"
-                                    : "text-slate-500 hover:text-slate-700"
+                                ? "bg-white shadow-sm text-slate-900"
+                                : "text-slate-500 hover:text-slate-700"
                                 }`}
                         >
                             Magic Link
@@ -196,8 +212,8 @@ export default function CustomerLoginPage() {
                         <button
                             onClick={() => setMode("register")}
                             className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all ${mode === "register"
-                                    ? "bg-white shadow-sm text-slate-900"
-                                    : "text-slate-500 hover:text-slate-700"
+                                ? "bg-white shadow-sm text-slate-900"
+                                : "text-slate-500 hover:text-slate-700"
                                 }`}
                         >
                             Register
