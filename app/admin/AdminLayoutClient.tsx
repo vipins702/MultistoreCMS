@@ -101,8 +101,15 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                     --admin-primary-50: ${adminPrimary}10;
                     --admin-primary-100: ${adminPrimary}20;
                     --sidebar-width: ${sidebarCollapsed ? '80px' : '280px'};
-                    --sidebar-bg: rgba(255, 255, 255, 0.8);
-                    --sidebar-border: rgba(226, 232, 240, 0.5);
+                    --sidebar-bg: var(--bg-secondary);
+                    --sidebar-border: var(--border-light);
+                    
+                    /* Admin System Aliases */
+                    --admin-text-primary: var(--text-primary);
+                    --admin-text-secondary: var(--text-secondary);
+                    --admin-text-muted: var(--text-muted);
+                    --admin-bg-surface: var(--bg-secondary);
+                    --admin-border: var(--border-light);
                 }
                 
                 body {
