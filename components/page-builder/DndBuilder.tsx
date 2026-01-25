@@ -34,6 +34,18 @@ export default function DndBuilder({ initialElements = [], onSave, pageId }: Dnd
     const [isDragging, setIsDragging] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
 
+    // Onboarding Tour State
+    const [showGuide, setShowGuide] = useState(false);
+    const [guideStep, setGuideStep] = useState(0);
+
+    // Show guide automatically for empty pages
+    useEffect(() => {
+        if (elements.length === 0 && !initialElements.length) {
+            const timer = setTimeout(() => setShowGuide(true), 1500);
+            return () => clearTimeout(timer);
+        }
+    }, [elements.length, initialElements.length]);
+
     // Load initial elements
     useEffect(() => {
         if (initialElements.length > 0) {
@@ -255,6 +267,66 @@ export default function DndBuilder({ initialElements = [], onSave, pageId }: Dnd
                     <span><kbd className="px-1 bg-slate-700 rounded">Ctrl+V</kbd> Paste</span>
                 </div>
             </div>
+
+            {/* Onboarding Guide Overlay */}
+            {showGuide && (
+                <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 pointer-events-none">
+                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm pointer-events-auto" onClick={() => setShowGuide(false)} />
+
+                    <div className="relative w-full max-w-md bg-white rounded-[3rem] p-10 shadow-2xl pointer-events-auto animate-in zoom-in-95 duration-500 border border-slate-100">
+                        <div className="flex items-center justify-between mb-8">
+                            <div className="flex items-center gap-3">
+                                <span className="text-2xl">💡</span>
+                                <h3 className="text-xl font-black text-slate-900 tracking-tighter">Architect Guide</h3>
+                            </div>
+                            <span className="px-3 py-1 bg-slate-100 rounded-full text-[10px] font-black uppercase tracking-widest text-slate-400">Step {guideStep + 1}/3</span>
+                        </div>
+
+                        <div className="space-y-6">
+                            {guideStep === 0 && (
+                                <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                    <div className="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center text-3xl mb-4">🧱</div>
+                                    <p className="text-slate-900 font-900 text-lg leading-tight tracking-tight">The Registry of Elements</p>
+                                    <p className="text-slate-500 text-sm font-medium leading-relaxed">
+                                        On your <b>left</b>, you have the Element Palette. Simply <b>drag any component</b> (Hero, Text, Grid) and drop it onto the center canvas to begin.
+                                    </p>
+                                </div>
+                            )}
+
+                            {guideStep === 1 && (
+                                <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                    <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center text-3xl mb-4">🎨</div>
+                                    <p className="text-slate-900 font-900 text-lg leading-tight tracking-tight">Styling Your Vision</p>
+                                    <p className="text-slate-500 text-sm font-medium leading-relaxed">
+                                        Once an element is on the canvas, <b>click it</b>. The Inspector on the <b>right</b> will light up, allowing you to change colors, text, and spacing.
+                                    </p>
+                                </div>
+                            )}
+
+                            {guideStep === 2 && (
+                                <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                    <div className="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center text-3xl mb-4">🚀</div>
+                                    <p className="text-slate-900 font-900 text-lg leading-tight tracking-tight">Persistence is Key</p>
+                                    <p className="text-slate-500 text-sm font-medium leading-relaxed">
+                                        Use <kbd className="px-1.5 py-0.5 bg-slate-100 rounded border border-slate-200">Ctrl+S</kbd> to save your progress. You can undo any mistakes with the history controls in the top bar.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex gap-4 mt-12">
+                            {guideStep < 2 ? (
+                                <>
+                                    <button onClick={() => setShowGuide(false)} className="px-6 py-4 text-slate-400 font-black text-[10px] uppercase tracking-widest hover:text-slate-600 transition-all">Skip Guide</button>
+                                    <button onClick={() => setGuideStep(s => s + 1)} className="flex-1 py-4 bg-slate-900 text-white font-black rounded-2xl text-[10px] uppercase tracking-widest hover:bg-indigo-600 transition-all shadow-xl shadow-indigo-100">Next Concept →</button>
+                                </>
+                            ) : (
+                                <button onClick={() => setShowGuide(false)} className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl text-[10px] uppercase tracking-widest hover:bg-slate-900 transition-all shadow-2xl shadow-indigo-100">Initialize Building 🧱</button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Drag Overlay */}
             <DragOverlay>

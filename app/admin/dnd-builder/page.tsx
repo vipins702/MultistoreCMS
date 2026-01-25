@@ -20,6 +20,8 @@ function DndBuilderContent() {
 
     // New state for empty state selection
     const [availablePages, setAvailablePages] = useState<any[]>([]);
+    const [templates, setTemplates] = useState<any[]>([]);
+    const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
     // Load page data or list of pages
@@ -28,10 +30,23 @@ function DndBuilderContent() {
             loadPage();
         } else if (selectedTenantId) {
             loadAvailablePages();
+            loadTemplates();
         } else {
             setLoading(false);
         }
     }, [pageId, selectedTenantId]);
+
+    const loadTemplates = async () => {
+        try {
+            const res = await fetch('/api/templates');
+            if (res.ok) {
+                const data = await res.json();
+                setTemplates(data.templates || []);
+            }
+        } catch (err) {
+            console.error('Failed to load templates');
+        }
+    };
 
     const loadAvailablePages = async () => {
         try {
@@ -120,7 +135,7 @@ function DndBuilderContent() {
                             Drag & Drop <span className="text-indigo-600">Architect</span>
                         </h1>
                         <p className="text-slate-500 font-medium max-w-lg mx-auto">
-                            Select an existing page to start building, or initialize a new digital workspace.
+                            Select an existing page to start building, or initialize a stunning new workspace with a conversion-optimized template.
                         </p>
                     </div>
 
@@ -161,9 +176,13 @@ function DndBuilderContent() {
                             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:scale-110 transition-transform duration-1000" />
                             <div className="relative z-10 flex flex-col h-full justify-between">
                                 <div>
-                                    <h2 className="text-2xl font-900 tracking-tighter mb-4 italic">Initialize New Matrix</h2>
+                                    <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 rounded-full text-[10px] font-black uppercase tracking-widest mb-6 border border-white/20">
+                                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                                        Stunning Presets Connected
+                                    </div>
+                                    <h2 className="text-3xl font-900 tracking-tighter mb-4 italic">Initialize New Matrix</h2>
                                     <p className="text-indigo-100/70 text-sm font-medium leading-relaxed">
-                                        Craft a fresh landing page, collection preview, or site section with zero friction.
+                                        Choose from high-performance templates or start from zero. Craft a fresh landing page in seconds.
                                     </p>
                                 </div>
                                 <button
@@ -186,8 +205,11 @@ function DndBuilderContent() {
                 {/* Create Page Modal */}
                 {isCreateModalOpen && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-xl animate-in fade-in duration-300">
-                        <div className="relative w-full max-w-xl bg-white rounded-[3rem] p-12 shadow-2xl animate-in zoom-in-95 duration-500 border border-slate-100">
-                            <h2 className="text-3xl font-black text-slate-900 tracking-tighter mb-10 italic">Page Initialization</h2>
+                        <div className="relative w-full max-w-4xl bg-white rounded-[4rem] p-12 shadow-2xl animate-in zoom-in-95 duration-500 border border-slate-100 max-h-[90vh] overflow-y-auto custom-scrollbar">
+                            <div className="flex items-center justify-between mb-10">
+                                <h2 className="text-4xl font-black text-slate-900 tracking-tighter italic">Page Initialization</h2>
+                                <button onClick={() => setIsCreateModalOpen(false)} className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-slate-100 transition-all">✕</button>
+                            </div>
 
                             <form onSubmit={async (e) => {
                                 e.preventDefault();
@@ -197,7 +219,7 @@ function DndBuilderContent() {
                                     title: formData.get('title'),
                                     slug: formData.get('slug'),
                                     isActive: true,
-                                    content: JSON.stringify({ elements: [] })
+                                    content: selectedTemplate ? selectedTemplate.content : JSON.stringify({ elements: [] })
                                 };
 
                                 try {
@@ -209,27 +231,69 @@ function DndBuilderContent() {
                                     if (res.ok) {
                                         const data = await res.json();
                                         showToast('success', 'Page forged successfully!');
-                                        router.push(`/admin/dnd-builder?pageId=${data.id}`);
+                                        router.push(`/admin/dnd-builder?pageId=${data.page.id}`);
                                     }
                                 } catch (err) {
                                     showToast('error', 'Forge failed');
                                 }
-                            }} className="space-y-8">
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-2">Display Designation</label>
-                                    <input name="title" required placeholder="e.g., Nexus Collection" className="w-full px-8 py-5 bg-slate-50 border-2 border-transparent rounded-[1.5rem] font-800 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none focus:shadow-xl transition-all" />
-                                </div>
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-2">Digital Path (Slug)</label>
-                                    <div className="flex items-center gap-4 bg-slate-50 px-8 py-5 rounded-[1.5rem] focus-within:bg-white focus-within:shadow-xl focus-within:border-indigo-500 border-2 border-transparent transition-all">
-                                        <span className="text-slate-300 font-mono text-lg">/</span>
-                                        <input name="slug" required placeholder="collection-v1" className="bg-transparent w-full font-800 text-sm focus:outline-none" />
+                            }} className="grid md:grid-cols-2 gap-12">
+                                <div className="space-y-8">
+                                    <div className="bg-slate-50 p-8 rounded-[2.5rem]">
+                                        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Registry Details</h3>
+                                        <div className="space-y-6">
+                                            <div>
+                                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-2">Display Designation</label>
+                                                <input name="title" required placeholder="e.g., Nexus Collection" className="w-full px-8 py-5 bg-white border-2 border-transparent rounded-[1.5rem] font-800 text-sm focus:border-indigo-500 focus:outline-none focus:shadow-xl transition-all shadow-sm" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-2">Digital Path (Slug)</label>
+                                                <div className="flex items-center gap-4 bg-white px-8 py-5 rounded-[1.5rem] focus-within:shadow-xl focus-within:border-indigo-500 border-2 border-transparent transition-all shadow-sm">
+                                                    <span className="text-slate-300 font-mono text-lg">/</span>
+                                                    <input name="slug" required placeholder="collection-v1" className="bg-transparent w-full font-800 text-sm focus:outline-none" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex gap-4 pt-4">
+                                        <button type="submit" className="flex-1 py-6 bg-slate-900 text-white font-900 rounded-3xl text-xs uppercase tracking-widest hover:bg-indigo-600 shadow-2xl shadow-indigo-100 transition-all">Initialize & Start Building</button>
                                     </div>
                                 </div>
 
-                                <div className="flex gap-4 pt-6">
-                                    <button type="button" onClick={() => setIsCreateModalOpen(false)} className="flex-1 py-5 bg-slate-100 text-slate-600 font-900 rounded-2xl text-[10px] uppercase tracking-widest hover:bg-slate-200 transition-all">Abort</button>
-                                    <button type="submit" className="flex-1 py-5 bg-slate-900 text-white font-900 rounded-2xl text-[10px] uppercase tracking-widest hover:bg-indigo-600 shadow-xl shadow-indigo-100 transition-all">Forge Reality</button>
+                                <div className="space-y-8">
+                                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 ml-2">Select Matrix Preset</h3>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <button
+                                            type="button"
+                                            onClick={() => setSelectedTemplate(null)}
+                                            className={`p-6 rounded-[2rem] border-2 transition-all text-left group ${!selectedTemplate ? 'border-indigo-600 bg-indigo-50' : 'border-slate-100 bg-slate-50 hover:bg-white hover:border-indigo-200'}`}
+                                        >
+                                            <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-xl mb-4 shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">📄</div>
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-900">Blank Node</p>
+                                            <p className="text-[8px] text-slate-400 mt-1 uppercase font-bold">Start from zero</p>
+                                        </button>
+
+                                        {templates.map(t => (
+                                            <button
+                                                key={t.id}
+                                                type="button"
+                                                onClick={() => setSelectedTemplate(t)}
+                                                className={`p-6 rounded-[2rem] border-2 transition-all text-left relative overflow-hidden group ${selectedTemplate?.id === t.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-100 bg-slate-50 hover:bg-white hover:border-indigo-200'}`}
+                                            >
+                                                <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-xl mb-4 shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
+                                                    {t.category === 'sales' ? '🔥' : '💎'}
+                                                </div>
+                                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-900 truncate">{t.name}</p>
+                                                <p className="text-[8px] text-slate-400 mt-1 uppercase font-bold">{t.category}</p>
+                                                {selectedTemplate?.id === t.id && <div className="absolute top-2 right-2 text-indigo-600 text-[8px] animate-pulse">●</div>}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <div className="p-6 bg-emerald-50 rounded-[2rem] border border-emerald-100">
+                                        <p className="text-[9px] text-emerald-700 font-bold uppercase tracking-wider leading-relaxed italic">
+                                            "Pro Tip: Choose a Stunning Template to get pre-optimized layouts for sales and promotions instantly."
+                                        </p>
+                                    </div>
                                 </div>
                             </form>
                         </div>

@@ -586,6 +586,21 @@ model Page {
   @@map("pages")
 }
 
+model PageTemplate {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  category    String   @default("general") // sales, landing, hero, etc.
+  content     String   // JSON string of BuilderElements
+  previewImage String?
+  isActive    Boolean  @default(true)
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("page_templates")
+}
+
 model AuditLog {
   id         String   @id @default(uuid())
   tenantId   String?
