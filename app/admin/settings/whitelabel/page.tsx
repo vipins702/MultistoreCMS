@@ -99,14 +99,19 @@ export default function WhitelabelSettingsPage() {
                             <div>
                                 <label className="block text-[10px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-6 ml-4 opacity-60 italic">Neural Profile Architecture</label>
                                 <div className="grid grid-cols-2 gap-4">
-                                    {['light', 'dark', 'obsidian', 'glass'].map(t => (
+                                    {['light', 'dark', 'obsidian', 'glass', 'antigravity'].map(t => (
                                         <button
                                             key={t}
                                             onClick={() => setConfig({ ...config, adminTheme: t })}
                                             className={`relative p-6 rounded-[2rem] border-2 transition-all text-left overflow-hidden group/btn ${config.adminTheme === t ? 'border-[var(--admin-primary)] bg-[var(--admin-primary)]/5' : 'border-[var(--admin-border)] bg-[var(--admin-border)]/5 hover:bg-[var(--admin-border)]/10'}`}
                                         >
                                             <p className={`text-[10px] font-black uppercase tracking-widest mb-3 italic ${config.adminTheme === t ? 'text-[var(--admin-primary)]' : 'text-[var(--admin-text-muted)] opacity-60'}`}>{t}</p>
-                                            <div className={`h-1.5 rounded-full w-2/3 ${t === 'dark' ? 'bg-slate-800' : t === 'obsidian' ? 'bg-black shadow-[0_0_10px_rgba(0,0,0,0.5)]' : t === 'glass' ? 'bg-white/20 backdrop-blur-md' : 'bg-white shadow-sm'}`} />
+                                            <div className={`h-1.5 rounded-full w-2/3 ${t === 'dark' ? 'bg-slate-800' :
+                                                    t === 'obsidian' ? 'bg-black shadow-[0_0_10px_rgba(0,0,0,0.5)]' :
+                                                        t === 'glass' ? 'bg-white/20 backdrop-blur-md' :
+                                                            t === 'antigravity' ? 'bg-gradient-to-r from-[#6366f1] to-[#ec4899] shadow-[0_0_15px_rgba(99,102,241,0.5)]' :
+                                                                'bg-white shadow-sm'
+                                                }`} />
                                             {config.adminTheme === t && <div className="absolute top-4 right-4 text-[var(--admin-primary)] text-xs animate-pulse">●</div>}
                                         </button>
                                     ))}

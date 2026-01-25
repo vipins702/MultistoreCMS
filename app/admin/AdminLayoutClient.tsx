@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useTenant } from "@/contexts/TenantContext";
 import TenantSelector from "@/components/TenantSelector";
+import AntigravityThemeEffects from "@/components/admin/AntigravityThemeEffects";
 
 interface AdminLayoutClientProps {
     children: ReactNode;
@@ -24,7 +25,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
 
     // Dynamic Branding Logic
     const adminPrimary = selectedTenant?.adminPrimaryColor || "#6366f1";
-    const adminTheme = selectedTenant?.adminTheme || "obsidian";
+    const adminTheme = selectedTenant?.adminTheme || "antigravity"; // Elevating default to Antigravity
     const storeUrl = selectedTenant ? `/store/${selectedTenant.slug}` : "/";
 
     // Show loading state
@@ -115,7 +116,17 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                 body {
                     background-color: #f1f5f9;
                     color: #1e293b;
-                    font-family: 'Inter', sans-serif;
+                    font-family: ${adminTheme === 'antigravity' ? "'Inter', 'Space Grotesk', sans-serif" : "'Inter', sans-serif"};
+                }
+
+                .admin-theme-antigravity .admin-sidebar {
+                    background: rgba(10, 10, 15, 0.95);
+                    border-right: 1px solid rgba(255, 255, 255, 0.05);
+                }
+
+                .admin-theme-antigravity .sidebar-item-active {
+                    background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+                    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
                 }
 
                 .admin-sidebar {
@@ -170,9 +181,11 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                 }
             `}</style>
 
-            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-            <div className={`min-h-screen flex admin-theme-${adminTheme}`}>
+            {adminTheme === 'antigravity' && <AntigravityThemeEffects />}
+
+            <div className={`min-h-screen flex admin-theme-${adminTheme} relative z-10`}>
                 {/* Sidebar */}
                 <aside className={`admin-sidebar fixed inset-y-0 left-0 shadow-2xl z-50 
                     ${sidebarCollapsed ? 'w-20' : 'w-72'} 
@@ -262,19 +275,19 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                     </nav>
 
                     {/* Footer User Section */}
-                    <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-100 bg-white/50 backdrop-blur-md">
-                        <div className={`p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3 transition-all ${sidebarCollapsed ? 'justify-center' : ''}`}>
-                            <div className="w-9 h-9 rounded-xl bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-600 text-xs font-900 uppercase shadow-sm">
+                    <div className={`absolute bottom-0 left-0 right-0 p-4 border-t transition-all ${adminTheme === 'antigravity' ? 'border-white/5 bg-slate-900/50 backdrop-blur-md' : 'border-slate-100 bg-white/50 backdrop-blur-md'}`}>
+                        <div className={`p-3 rounded-2xl border flex items-center gap-3 transition-all ${adminTheme === 'antigravity' ? 'bg-white/5 border-white/10' : 'bg-slate-50 border-slate-100'} ${sidebarCollapsed ? 'justify-center' : ''}`}>
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-900 uppercase shadow-sm ${adminTheme === 'antigravity' ? 'bg-indigo-500/20 border border-indigo-500/30 text-indigo-300' : 'bg-indigo-100 border border-indigo-200 text-indigo-600'}`}>
                                 {(session?.user?.name?.[0] || "U").toUpperCase()}
                             </div>
                             {!sidebarCollapsed && (
                                 <div className="flex-1 min-w-0 animate-in fade-in duration-500">
-                                    <p className="text-xs font-900 text-slate-900 truncate">{session?.user?.name}</p>
-                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Administrator</p>
+                                    <p className={`text-xs font-900 truncate ${adminTheme === 'antigravity' ? 'text-white' : 'text-slate-900'}`}>{session?.user?.name}</p>
+                                    <p className={`text-[9px] font-black uppercase tracking-widest mt-0.5 ${adminTheme === 'antigravity' ? 'text-slate-400' : 'text-slate-400'}`}>Administrator</p>
                                 </div>
                             )}
                             {!sidebarCollapsed && (
-                                <button onClick={handleLogout} className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-300 hover:text-rose-500 hover:border-rose-100 hover:bg-rose-50 transition-all shadow-sm">
+                                <button onClick={handleLogout} className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all shadow-sm ${adminTheme === 'antigravity' ? 'bg-white/5 border border-white/10 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10' : 'bg-white border border-slate-200 text-slate-300 hover:text-rose-500 hover:bg-rose-50'}`}>
                                     <span className="text-sm">🚪</span>
                                 </button>
                             )}
@@ -284,16 +297,16 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
 
                 {/* Main Content */}
                 <div className={`flex-1 transition-all duration-300 ${sidebarCollapsed ? 'xl:ml-20' : 'xl:ml-72'} ml-0`}>
-                    <header className="h-20 sticky top-0 bg-white/70 backdrop-blur-xl border-b border-slate-200 z-40 px-10 flex items-center justify-between">
+                    <header className={`h-20 sticky top-0 z-40 px-10 flex items-center justify-between border-b transition-all ${adminTheme === 'antigravity' ? 'bg-slate-900/60 backdrop-blur-2xl border-white/5' : 'bg-white/70 backdrop-blur-xl border-slate-200'}`}>
                         <div className="flex items-center gap-6">
                             <button
                                 onClick={() => setIsMobileOpen(!isMobileOpen)}
-                                className="xl:hidden w-10 h-10 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
+                                className={`xl:hidden w-10 h-10 flex items-center justify-center rounded-xl transition-all ${adminTheme === 'antigravity' ? 'text-slate-400 hover:bg-white/5' : 'text-slate-600 hover:bg-slate-100'}`}
                             >
                                 <span className="text-2xl">☰</span>
                             </button>
                             <div className="flex flex-col">
-                                <h2 className="text-lg font-900 text-slate-900 tracking-tight leading-none">
+                                <h2 className={`text-lg font-900 tracking-tight leading-none ${adminTheme === 'antigravity' ? 'text-white' : 'text-slate-900'}`}>
                                     {menuItems.flatMap(s => s.items).find(i => isActive(i.href))?.name || 'Omni-Channel Control'}
                                 </h2>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Terminal Session Active</p>
@@ -306,26 +319,26 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                             </div>
                             <Link
                                 href={storeUrl}
-                                className="hidden lg:flex items-center gap-2 px-6 py-3 bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-indigo-600 transition-all shadow-xl shadow-slate-200 group"
+                                className={`hidden lg:flex items-center gap-2 px-6 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-xl group ${adminTheme === 'antigravity' ? 'bg-white text-slate-900 hover:bg-indigo-50 shadow-white/5' : 'bg-slate-900 text-white hover:bg-indigo-600 shadow-slate-200'}`}
                             >
                                 <span className="group-hover:rotate-12 transition-transform">🌐</span> View Storefront
                             </Link>
                             <div className="relative">
                                 <button
                                     onClick={() => setShowUserMenu(!showUserMenu)}
-                                    className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center border border-slate-200 hover:border-indigo-200 hover:bg-white transition-all shadow-sm"
+                                    className={`w-10 h-10 rounded-xl flex items-center justify-center border transition-all shadow-sm ${adminTheme === 'antigravity' ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}`}
                                 >
                                     <span className="text-lg">👤</span>
                                 </button>
                                 {showUserMenu && (
-                                    <div className="absolute right-0 mt-4 w-64 bg-white/90 backdrop-blur-2xl rounded-2xl shadow-2xl border border-slate-100 py-3 z-50 animate-in zoom-in-95 duration-200">
-                                        <div className="px-5 py-3 border-b border-slate-100 mb-2">
-                                            <p className="text-sm font-900 text-slate-900">{session?.user?.name}</p>
+                                    <div className={`absolute right-0 mt-4 w-64 backdrop-blur-2xl rounded-2xl shadow-2xl border py-3 z-50 animate-in zoom-in-95 duration-200 ${adminTheme === 'antigravity' ? 'bg-slate-900/90 border-white/10' : 'bg-white/90 border-slate-100'}`}>
+                                        <div className={`px-5 py-3 border-b mb-2 ${adminTheme === 'antigravity' ? 'border-white/5' : 'border-slate-100'}`}>
+                                            <p className={`text-sm font-900 ${adminTheme === 'antigravity' ? 'text-white' : 'text-slate-900'}`}>{session?.user?.name}</p>
                                             <p className="text-[10px] font-bold text-slate-400 truncate mt-0.5">{session?.user?.email}</p>
                                         </div>
-                                        <button className="w-full px-5 py-2.5 text-left text-xs font-800 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors">Workspace Settings</button>
-                                        <button className="w-full px-5 py-2.5 text-left text-xs font-800 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors">API Keys</button>
-                                        <hr className="my-2 border-slate-50" />
+                                        <button className={`w-full px-5 py-2.5 text-left text-xs font-800 transition-colors ${adminTheme === 'antigravity' ? 'text-slate-400 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600'}`}>Workspace Settings</button>
+                                        <button className={`w-full px-5 py-2.5 text-left text-xs font-800 transition-colors ${adminTheme === 'antigravity' ? 'text-slate-400 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600'}`}>API Keys</button>
+                                        <hr className={`my-2 ${adminTheme === 'antigravity' ? 'border-white/5' : 'border-slate-50'}`} />
                                         <button onClick={handleLogout} className="w-full px-5 py-2.5 text-left text-xs font-900 text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Terminate Session</button>
                                     </div>
                                 )}
