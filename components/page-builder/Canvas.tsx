@@ -5,6 +5,7 @@ import { BuilderElement, ELEMENT_LIBRARY } from '@/lib/page-builder/element-libr
 import { useDroppable, useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { useSortable, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import * as Icons from 'lucide-react';
 
 interface CanvasProps {
     isDragActive?: boolean;
@@ -276,97 +277,105 @@ function ElementPreview({ element }: ElementPreviewProps) {
                 />
             );
 
-        case 'section':
-        case 'container':
         case 'columns':
             return (
-                <div className="text-xs text-slate-400 font-medium">
-                    {ELEMENT_LIBRARY[type]?.icon} {ELEMENT_LIBRARY[type]?.label}
+                <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${props.columns || 2}, 1fr)` }}>
+                    {Array.from({ length: Number(props.columns || 2) }).map((_, i) => (
+                        <div key={i} className="h-12 border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-[10px] text-slate-300">
+                            Column {i + 1}
+                        </div>
+                    ))}
                 </div>
             );
 
-        case 'form':
+        case 'accordion':
             return (
-                <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
-                    <p className="text-sm font-semibold text-slate-700 mb-2">📝 Form: {props.formId}</p>
-                    <p className="text-xs text-slate-500">Drop form fields inside</p>
+                <div className="border border-slate-200 rounded-lg overflow-hidden group/accordion">
+                    <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <span className="text-sm font-bold text-slate-700">{props.title || 'Accordion Title'}</span>
+                        <span className="text-slate-400 opacity-50">▼</span>
+                    </div>
+                    <div className="p-4 text-xs text-slate-400 italic">
+                        Accordion content area
+                    </div>
                 </div>
             );
 
-        case 'input':
+        case 'tabs':
+            const tabList = (props.tabs || 'Tab 1, Tab 2, Tab 3').split(',').map((t: string) => t.trim());
             return (
-                <div className="space-y-1">
-                    <label className="text-sm font-medium text-slate-700">{props.label || 'Label'}</label>
-                    <input
-                        type={props.type || 'text'}
-                        placeholder={props.placeholder || 'Enter value...'}
-                        className="w-full px-3 py-2 border border-slate-300 rounded-lg pointer-events-none"
-                        readOnly
-                    />
+                <div className="space-y-3">
+                    <div className="flex gap-1 border-b border-slate-200">
+                        {tabList.map((tab: string, i: number) => (
+                            <div key={i} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-widest border-b-2 ${i === 0 ? 'border-indigo-500 text-indigo-600 bg-indigo-50/50' : 'border-transparent text-slate-400'}`}>
+                                {tab}
+                            </div>
+                        ))}
+                    </div>
+                    <div className="p-4 bg-slate-50/50 rounded-lg text-xs text-slate-400 italic">
+                        Tab content area ({tabList[0]})
+                    </div>
                 </div>
             );
 
-        case 'textarea':
+        case 'carousel':
             return (
-                <div className="space-y-1">
-                    <label className="text-sm font-medium text-slate-700">{props.label || 'Label'}</label>
-                    <textarea
-                        placeholder={props.placeholder || 'Enter text...'}
-                        rows={props.rows || 4}
-                        className="w-full px-3 py-2 border border-slate-300 rounded-lg pointer-events-none resize-none"
-                        readOnly
-                    />
+                <div className="relative aspect-video bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center border-2 border-slate-200">
+                    <div className="absolute inset-0 flex items-center justify-between px-4">
+                        <div className="w-8 h-8 rounded-full bg-white/50 backdrop-blur-sm flex items-center justify-center text-slate-400">◀</div>
+                        <div className="w-8 h-8 rounded-full bg-white/50 backdrop-blur-sm flex items-center justify-center text-slate-400">▶</div>
+                    </div>
+                    <div className="text-center group-hover:scale-110 transition-transform">
+                        <span className="text-4xl block mb-2">🎞️</span>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Image Carousel</p>
+                    </div>
                 </div>
             );
 
-        case 'select':
+        case 'section':
             return (
-                <div className="space-y-1">
-                    <label className="text-sm font-medium text-slate-700">{props.label || 'Label'}</label>
-                    <select className="w-full px-3 py-2 border border-slate-300 rounded-lg pointer-events-none">
-                        <option>Select...</option>
-                    </select>
+                <div className="py-2 border-y-2 border-indigo-100/50 flex items-center justify-center gap-2">
+                    <span className="text-lg opacity-30">▭</span>
+                    <span className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">Full Width Section Boundary</span>
                 </div>
             );
 
-        case 'checkbox':
+        case 'container':
             return (
-                <label className="flex items-center gap-2">
-                    <input type="checkbox" className="w-4 h-4 rounded pointer-events-none" disabled />
-                    <span className="text-sm text-slate-700">{props.label || 'Checkbox'}</span>
-                </label>
-            );
-
-        case 'product-grid':
-            return (
-                <div className="p-4 bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg border border-indigo-200">
-                    <p className="text-sm font-semibold text-indigo-700">🛍️ Product Grid</p>
-                    <p className="text-xs text-indigo-600 mt-1">
-                        {props.limit} products • {props.columns} columns
-                    </p>
+                <div className="p-2 border-2 border-indigo-100/50 rounded-xl flex items-center justify-center gap-2">
+                    <span className="text-lg opacity-30">📦</span>
+                    <span className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">Container Wrapper</span>
                 </div>
             );
 
-        case 'product-slider':
+        case 'spacer':
             return (
-                <div className="p-4 bg-gradient-to-br from-pink-50 to-purple-50 rounded-lg border border-purple-200">
-                    <p className="text-sm font-semibold text-purple-700">◀ ▶ Product Slider</p>
-                    <p className="text-xs text-purple-600 mt-1">{props.limit} products</p>
+                <div
+                    className="bg-indigo-50/30 border-2 border-dashed border-indigo-200/50 rounded-xl flex items-center justify-center text-indigo-300 text-[10px] font-black uppercase tracking-widest"
+                    style={{ height: props.height || 48 }}
+                >
+                    <Icons.ArrowUpDown size={12} className="mr-2" />
+                    Spacer ({props.height}px)
                 </div>
             );
 
         case 'video':
             return (
-                <div className="aspect-video bg-slate-900 rounded-lg flex items-center justify-center">
-                    <span className="text-4xl">▶️</span>
+                <div className="aspect-video bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center relative group/video">
+                    <div className="absolute inset-0 bg-indigo-600/20 opacity-0 group-hover/video:opacity-100 transition-opacity" />
+                    <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white scale-100 group-hover/video:scale-110 transition-transform shadow-xl">
+                        <Icons.Play size={24} fill="currentColor" />
+                    </div>
                 </div>
             );
 
         default:
             return (
-                <div className="p-4 bg-slate-50 rounded text-sm text-slate-500">
-                    {ELEMENT_LIBRARY[type]?.icon || '❓'} {type}
+                <div className="p-4 bg-slate-50 rounded-lg text-xs font-bold text-slate-400 uppercase tracking-widest border border-slate-100 flex items-center gap-2">
+                    <span>{ELEMENT_LIBRARY[type]?.icon || '❓'}</span>
+                    <span>{type} Preview (Pending)</span>
                 </div>
             );
+
     }
 }

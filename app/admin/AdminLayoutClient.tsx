@@ -68,11 +68,14 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
             items: [
                 { id: 'themes', name: 'Theme Library', icon: '🎨', href: '/admin/themes' },
                 { id: 'builder', name: 'Visual Store Builder', icon: '✨', href: '/admin/builder' },
+                { id: 'dnd-builder', name: 'Drag-and-Drop Builder', icon: '🧱', href: '/admin/dnd-builder' },
                 { id: 'pages', name: 'Pages & Content', icon: '📄', href: '/admin/pages' },
+                { id: 'forms', name: 'Form Submissions', icon: '📋', href: '/admin/forms' },
                 { name: "Activity Trail", href: "/admin/platform/activity", icon: "📜" },
                 { name: "Settings", href: "/admin/settings", icon: "⚙️" },
             ]
         },
+
         {
             category: "Platform",
             items: [

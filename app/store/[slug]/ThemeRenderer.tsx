@@ -180,7 +180,7 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
         return <CakeScrollytelling tenant={tenant} config={themeConfig} products={products} categories={categories} />;
     }
 
-    const { sections = [], colors = {}, fonts = {}, customCSS = '' } = themeConfig;
+    const { sections = [], elements = [], version, colors = {}, fonts = {}, customCSS = '' } = themeConfig;
 
     return (
         <>
@@ -194,9 +194,7 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
 
             {/* Inject Theme Styles */}
             <style jsx global>{`
-                /* LUXE Theme Styles - Override defaults */
-                ${customCSS}
-                
+                /* Dynamic Theme Variables */
                 :root {
                     --color-primary: ${colors.primary || '#000000'};
                     --color-secondary: ${colors.secondary || '#ffffff'};
@@ -206,51 +204,41 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
                     --color-text-secondary: ${colors.textSecondary || '#666666'};
                 }
                 
-                /* Force font application */
-                .luxe-theme,
-                .luxe-theme * {
-                    font-family: '${fonts.body || 'Poppins'}', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+                .theme-container {
+                    font-family: '${fonts.body || 'Poppins'}', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                    background-color: var(--color-background);
                 }
                 
-                .luxe-theme h1,
-                .luxe-theme h2,
-                .luxe-theme h3,
-                .luxe-theme h4,
-                .luxe-theme h5,
-                .luxe-theme h6,
-                .luxe-theme .heading-font {
-                    font-family: '${fonts.heading || 'Jost'}', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-                }
-                
-                /* Letter spacing utilities */
-                .letter-spacing-wide {
-                    letter-spacing: 0.2em;
-                }
-                
-                .letter-spacing-wider {
-                    letter-spacing: 0.3em;
-                }
-                
-                /* Smooth scrolling */
-                html {
-                    scroll-behavior: smooth;
+                .theme-container h1, .theme-container h2, .theme-container h3 {
+                    font-family: '${fonts.heading || 'Jost'}', sans-serif;
                 }
             `}</style>
 
-            {/* Wrap all content in themed container */}
-            <div className={`${theme.slug}-theme ${theme.slug === 'healthcare' ? 'premium-medical-glow' : ''}`}>
-                {/* Render sections dynamically based on database config */}
-                {sections.map((section: any) => (
-                    <DynamicSectionRenderer
-                        key={section.id}
-                        section={section}
+            <div className={`theme-container ${theme.slug}-theme`}>
+                {version === 2 ? (
+                    <StorefrontElementRenderer
+                        elements={elements}
                         tenant={tenant}
                         products={products}
                         categories={categories}
                         slug={tenant.slug}
                     />
-                ))}
+                ) : (
+                    sections.map((section: any) => (
+                        <DynamicSectionRenderer
+                            key={section.id}
+                            section={section}
+                            tenant={tenant}
+                            products={products}
+                            categories={categories}
+                            slug={tenant.slug}
+                        />
+                    ))
+                )}
             </div>
         </>
     );
 }
+
+import StorefrontElementRenderer from './StorefrontElementRenderer';
+

@@ -6,6 +6,8 @@ import { useBuilderStore } from '@/lib/page-builder/builder-store';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 
+import * as Icons from 'lucide-react';
+
 interface DraggableElementProps {
     element: ElementDefinition;
 }
@@ -24,6 +26,33 @@ function DraggableElement({ element }: DraggableElementProps) {
         opacity: isDragging ? 0.5 : 1,
     };
 
+    // Use definition icon (emojis) as fallback if Lucide icon not found
+    const getIcon = () => {
+        const iconMap: Record<string, React.ReactNode> = {
+            'container': <Icons.Box size={16} />,
+            'section': <Icons.Layers size={16} />,
+            'columns': <Icons.Columns size={16} />,
+            'spacer': <Icons.ArrowUpDown size={16} />,
+            'heading': <Icons.Type size={16} />,
+            'paragraph': <Icons.AlignLeft size={16} />,
+            'image': <Icons.Image size={16} />,
+            'video': <Icons.Video size={16} />,
+            'button': <Icons.MousePointer2 size={16} />,
+            'divider': <Icons.Minus size={16} />,
+            'product-grid': <Icons.Grid size={16} />,
+            'product-slider': <Icons.GalleryHorizontal size={16} />,
+            'form': <Icons.FileText size={16} />,
+            'input': <Icons.TextCursorInput size={16} />,
+            'textarea': <Icons.AlignJustify size={16} />,
+            'select': <Icons.List size={16} />,
+            'checkbox': <Icons.CheckSquare size={16} />,
+            'accordion': <Icons.ChevronDownSquare size={16} />,
+            'tabs': <Icons.Tally2 size={16} />,
+        };
+
+        return iconMap[element.type] || <span className="text-sm">{element.icon}</span>;
+    };
+
     return (
         <div
             ref={setNodeRef}
@@ -34,18 +63,19 @@ function DraggableElement({ element }: DraggableElementProps) {
                 flex items-center gap-3 p-3 bg-white border-2 border-slate-100 rounded-xl
                 hover:border-indigo-200 hover:bg-indigo-50/50 cursor-grab active:cursor-grabbing
                 transition-all group select-none
-                ${isDragging ? 'ring-2 ring-indigo-500 shadow-lg' : ''}
+                ${isDragging ? 'ring-2 ring-indigo-500 shadow-xl z-50' : ''}
             `}
         >
-            <span className="text-xl w-8 h-8 flex items-center justify-center bg-slate-100 rounded-lg group-hover:bg-indigo-100 transition-colors">
-                {element.icon}
+            <span className="w-8 h-8 flex items-center justify-center bg-slate-100 rounded-lg group-hover:bg-indigo-100 text-slate-600 group-hover:text-indigo-600 transition-colors">
+                {getIcon()}
             </span>
-            <span className="text-sm font-semibold text-slate-700 group-hover:text-indigo-700">
+            <span className="text-xs font-black text-slate-600 uppercase tracking-widest group-hover:text-indigo-700">
                 {element.label}
             </span>
         </div>
     );
 }
+
 
 interface ElementPaletteProps {
     onQuickAdd?: (type: string) => void;
