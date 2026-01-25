@@ -3,6 +3,29 @@ import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
+export async function GET(
+    request: NextRequest,
+    props: { params: Promise<{ id: string }> }
+) {
+    try {
+        const params = await props.params;
+        const { id } = params;
+
+        const page = await prisma.page.findUnique({
+            where: { id }
+        });
+
+        if (!page) {
+            return NextResponse.json({ error: "Page not found" }, { status: 404 });
+        }
+
+        return NextResponse.json({ page });
+
+    } catch (error: any) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+}
+
 export async function PATCH(
     request: NextRequest,
     props: { params: Promise<{ id: string }> }

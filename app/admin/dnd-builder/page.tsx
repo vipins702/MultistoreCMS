@@ -86,7 +86,7 @@ function DndBuilderContent() {
 
         try {
             const res = await fetch(`/api/pages/${pageId}`, {
-                method: 'PUT',
+                method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     content: JSON.stringify({
