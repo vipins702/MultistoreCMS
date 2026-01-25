@@ -42,10 +42,39 @@ function DndBuilderContent() {
             if (res.ok) {
                 const data = await res.json();
                 setTemplates(data.templates || []);
+                return;
             }
         } catch (err) {
             console.error('Failed to load templates');
         }
+
+        // Fallback Stunning Templates if API fails
+        setTemplates([
+            {
+                id: 'fallback-sales',
+                name: 'Flash Sale Pulse',
+                category: 'sales',
+                content: JSON.stringify({
+                    elements: [
+                        { id: 'h1', type: 'heading', props: { content: 'MIDNIGHT FLASH SALE', level: 1, textAlign: 'center', color: '#ef4444' } },
+                        { id: 'p1', type: 'text', props: { content: 'Everything must go. Up to 70% off for the next 4 hours only!', textAlign: 'center' } },
+                        { id: 'b1', type: 'button', props: { label: 'SHOP THE SALE NOW', variant: 'primary', width: 'full' } },
+                        { id: 'g1', type: 'grid', props: { columns: 3, gap: 4 } }
+                    ]
+                })
+            },
+            {
+                id: 'fallback-landing',
+                name: 'Minimalist Portfolio',
+                category: 'landing',
+                content: JSON.stringify({
+                    elements: [
+                        { id: 'hero', type: 'hero', props: { title: 'Crafting Digital Excellence', subtitle: 'Design. Strategy. Results.', buttonLabel: 'Our Story' } },
+                        { id: 'txt1', type: 'text', props: { content: 'We believe in the power of simplicity. Every pixel has a purpose.', textAlign: 'center' } }
+                    ]
+                })
+            }
+        ]);
     };
 
     const loadAvailablePages = async () => {
