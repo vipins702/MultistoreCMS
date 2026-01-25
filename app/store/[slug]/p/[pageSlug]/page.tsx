@@ -59,13 +59,15 @@ export default async function StorePage({ params }: StorePageProps) {
         ? JSON.parse(activeTenantTheme.customConfig)
         : {};
 
-    // Merge page sections into a temporary config for ThemeRenderer
+    // Merge page content into a temporary config for ThemeRenderer
     // We want the page to use the tenant's brand colors and fonts
     const themeWithPageContent = {
         ...baseTheme,
         configJson: JSON.stringify({
             ...customConfig,
-            sections: pageConfig.sections || []
+            sections: pageConfig.sections || [],
+            elements: pageConfig.elements || [],
+            version: pageConfig.version || 1
         })
     };
 
@@ -77,8 +79,11 @@ export default async function StorePage({ params }: StorePageProps) {
             categories={[]}
             customConfig={{
                 ...customConfig,
-                sections: pageConfig.sections || []
+                sections: pageConfig.sections || [],
+                elements: pageConfig.elements || [],
+                version: pageConfig.version || 1
             }}
         />
     );
+
 }

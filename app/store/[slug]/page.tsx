@@ -39,6 +39,17 @@ export default async function StorePage({ params }: StorePageProps) {
         include: { theme: true }
     });
 
+    // Get navigation menus
+    let navigationMenus: any[] = [];
+    if (prisma.navigationMenu) {
+        navigationMenus = await prisma.navigationMenu.findMany({
+            where: { tenantId: tenant.id, isActive: true }
+        });
+    } else {
+        console.warn("Prisma navigationMenu model is not available. Please restart the dev server.");
+    }
+
+
     // Use theme or fallback
     const theme = activeTenantTheme?.theme || await prisma.theme.findFirst({
         where: { slug: 'luxe-beauty' }
@@ -61,7 +72,9 @@ export default async function StorePage({ params }: StorePageProps) {
             theme={theme}
             products={products}
             categories={categories}
+            navigationMenus={navigationMenus}
             customConfig={activeTenantTheme?.customConfig}
         />
+
     );
 }

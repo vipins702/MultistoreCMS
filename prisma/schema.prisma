@@ -117,6 +117,22 @@ model FormSubmission {
   @@map("form_submissions")
 }
 
+model NavigationMenu {
+  id        String   @id @default(uuid())
+  tenantId  String
+  name      String   // Header, Footer, Sidebar, etc.
+  handle    String   // unique handle like 'main-menu' per tenant
+  items     Json     // Metadata-driven nested tree of links
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, handle])
+  @@map("navigation_menus")
+}
+
+
 // ============ Core Models ============
 
 model Tenant {
@@ -174,6 +190,8 @@ model Tenant {
   media             Media[]
   storage           TenantStorage?
   formSubmissions   FormSubmission[]
+  navigationMenus   NavigationMenu[]
+
 
   @@map("tenants")
 }

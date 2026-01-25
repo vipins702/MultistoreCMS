@@ -4,7 +4,12 @@
 import Link from "next/link";
 export { default as AnnouncementBar } from './AnnouncementBar';
 
-export function Header({ config, tenant, slug }: any) {
+export function Header({ config, tenant, slug, menu }: any) {
+    const menuItems = menu?.items || config.navLinks || [
+        { label: 'Home', url: `/store/${slug}` },
+        { label: 'Products', url: `/store/${slug}/products` }
+    ];
+
     return (
         <header className="sticky top-0 z-50 bg-white border-b shadow-sm">
             <div className="max-w-7xl mx-auto px-4 py-4">
@@ -16,12 +21,31 @@ export function Header({ config, tenant, slug }: any) {
 
                     {/* Navigation */}
                     <nav className="hidden md:flex items-center gap-8">
-                        <a href={`/store/${slug}`} className="text-sm font-medium text-gray-700 hover:text-black transition-colors">
-                            Home
-                        </a>
-                        <a href={`/store/${slug}/products`} className="text-sm font-medium text-gray-700 hover:text-black transition-colors">
-                            Products
-                        </a>
+                        {menuItems.map((item: any, i: number) => (
+                            <div key={i} className="relative group">
+                                <a
+                                    href={item.url?.startsWith('http') ? item.url : (item.url?.startsWith('/') || item.href?.startsWith('/') ? `/store/${slug}${item.url || item.href}` : item.url || item.href)}
+                                    className="text-sm font-medium text-gray-700 hover:text-black transition-colors flex items-center gap-1"
+                                >
+                                    {item.label || item.title}
+                                    {item.children && item.children.length > 0 && <span>▼</span>}
+                                </a>
+
+                                {item.children && item.children.length > 0 && (
+                                    <div className="absolute left-0 mt-2 w-48 bg-white border border-gray-100 shadow-xl rounded-xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                                        {item.children.map((child: any, j: number) => (
+                                            <a
+                                                key={j}
+                                                href={child.url.startsWith('http') ? child.url : `/store/${slug}${child.url.startsWith('/') ? child.url : '/' + child.url}`}
+                                                className="block px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:text-black"
+                                            >
+                                                {child.label}
+                                            </a>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
                     </nav>
 
                     {/* Actions */}
@@ -208,19 +232,19 @@ export function Newsletter({ config }: any) {
     );
 }
 
-export function Footer({ config, tenant }: any) {
-    const columns = config.columns || [];
+export function Footer({ config, tenant, menu }: any) {
+    const columns = menu?.items || config.columns || [];
     return (
         <footer className="bg-white border-t py-12">
             <div className="max-w-7xl mx-auto px-4">
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
                     {columns.map((col: any, i: number) => (
                         <div key={i}>
-                            <h4 className="font-semibold mb-4">{col.title}</h4>
+                            <h4 className="font-semibold mb-4 uppercase text-[10px] tracking-widest text-slate-400">{col.label}</h4>
                             <ul className="space-y-2">
-                                {col.links?.map((link: any, j: number) => (
+                                {col.children?.map((link: any, j: number) => (
                                     <li key={j}>
-                                        <a href={link.url} className="text-sm text-gray-600 hover:text-black">
+                                        <a href={link.url} className="text-sm text-gray-600 hover:text-black transition-colors">
                                             {link.label}
                                         </a>
                                     </li>

@@ -12,6 +12,7 @@ function BuilderContent() {
     const searchParams = useSearchParams();
     const pageId = searchParams.get("pageId");
 
+    const [menus, setMenus] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [activeTab, setActiveTab] = useState("sections"); // sections, branding, settings
@@ -37,8 +38,21 @@ function BuilderContent() {
     useEffect(() => {
         if (selectedTenantId) {
             loadConfig();
+            loadMenus();
         }
     }, [selectedTenantId]);
+
+    const loadMenus = async () => {
+        try {
+            const res = await fetch(`/api/navigation?tenantId=${selectedTenantId}`);
+            if (res.ok) {
+                const data = await res.json();
+                setMenus(data.menus || []);
+            }
+        } catch (err) {
+            console.error("Failed to load menus:", err);
+        }
+    };
 
     const loadConfig = async () => {
         // Default values
@@ -359,12 +373,29 @@ function BuilderContent() {
 
                                                 {/* LUXE Header */}
                                                 {section.type === 'header' && (
-                                                    <EditorInput label="Logo Text" value={section.settings.logoText} onChange={(v: string) => updateSection(idx, { logoText: v })} />
+                                                    <div className="space-y-4">
+                                                        <EditorInput label="Logo Text" value={section.settings.logoText} onChange={(v: string) => updateSection(idx, { logoText: v })} />
+                                                        <MenuSelector
+                                                            label="Navigation Menu"
+                                                            value={section.settings.menuHandle}
+                                                            menus={menus}
+                                                            onChange={(v: string) => updateSection(idx, { menuHandle: v })}
+                                                        />
+                                                        {!section.settings.menuHandle && (
+                                                            <div className="pt-4 border-t border-slate-200">
+                                                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Fallback Navigation Links</h4>
+                                                                <NavLinksEditor
+                                                                    links={section.settings.navLinks || []}
+                                                                    onChange={(links: any[]) => updateSection(idx, { navLinks: links })}
+                                                                />
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 )}
 
                                                 {/* Healthcare Header */}
                                                 {section.type === 'healthcare-header' && (
-                                                    <>
+                                                    <div className="space-y-6">
                                                         <ImageUploader
                                                             label="Logo Image (Optional)"
                                                             value={section.settings.logoImage}
@@ -375,7 +406,15 @@ function BuilderContent() {
                                                         <EditorInput label="Logo Text" value={section.settings.logoText} onChange={(v: string) => updateSection(idx, { logoText: v })} />
                                                         <EditorInput label="Logo Subtext" value={section.settings.logoSubtext} onChange={(v: string) => updateSection(idx, { logoSubtext: v })} />
                                                         <EditorInput label="CTA Button Text" value={section.settings.ctaButton?.text} onChange={(v: string) => updateSection(idx, { ctaButton: { ...section.settings.ctaButton, text: v } })} />
-                                                    </>
+
+                                                        <div className="pt-4 border-t border-slate-200">
+                                                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Navigation Links</h4>
+                                                            <NavLinksEditor
+                                                                links={section.settings.navLinks || []}
+                                                                onChange={(links: any[]) => updateSection(idx, { navLinks: links })}
+                                                            />
+                                                        </div>
+                                                    </div>
                                                 )}
 
                                                 {/* Announcement Bar */}
@@ -473,7 +512,7 @@ function BuilderContent() {
 
                                                 {/* Footer */}
                                                 {(section.type === 'footer' || section.type === 'healthcare-footer') && (
-                                                    <>
+                                                    <div className="space-y-6">
                                                         <ImageUploader
                                                             label="Footer Logo"
                                                             value={section.settings.logoImage}
@@ -485,7 +524,28 @@ function BuilderContent() {
                                                         <EditorInput label="Logo Subtext" value={section.settings.logoSubtext} onChange={(v: string) => updateSection(idx, { logoSubtext: v })} />
                                                         <EditorTextarea label="Description" value={section.settings.description} onChange={(v: string) => updateSection(idx, { description: v })} />
                                                         <EditorInput label="Copyright Text" value={section.settings.copyright} onChange={(v: string) => updateSection(idx, { copyright: v })} />
-                                                    </>
+
+                                                        <div className="pt-4 border-t border-slate-200">
+                                                            <MenuSelector
+                                                                label="Footer Navigation Menu"
+                                                                value={section.settings.menuHandle}
+                                                                menus={menus}
+                                                                onChange={(v: string) => updateSection(idx, { menuHandle: v })}
+                                                            />
+                                                        </div>
+
+                                                        {!section.settings.menuHandle && (
+                                                            <div className="pt-4 border-t border-slate-200">
+                                                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Fallback Footer Columns</h4>
+                                                                <FooterColumnsEditor
+                                                                    columns={section.settings.columns || []}
+                                                                    linkKey="links"
+                                                                    titleKey="title"
+                                                                    onChange={(cols: any[]) => updateSection(idx, { columns: cols })}
+                                                                />
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 )}
                                             </div>
                                         )}
@@ -621,6 +681,128 @@ function FontSelector({ label, value, onChange }: any) {
             >
                 {fonts.map(f => <option key={f} value={f}>{f}</option>)}
             </select>
+        </div>
+    );
+}
+
+function MenuSelector({ label, value, menus, onChange }: any) {
+    return (
+        <div>
+            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">{label}</label>
+            <select
+                value={value || ""}
+                onChange={(e) => onChange(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-xl font-800 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none transition-all appearance-none"
+            >
+                <option value="">Select a Menu...</option>
+                {menus.map((m: any) => (
+                    <option key={m.id} value={m.handle}>{m.name} ({m.handle})</option>
+                ))}
+            </select>
+            <p className="mt-1 text-[8px] text-slate-400 font-bold uppercase tracking-widest">
+                Create menus in the <Link href="/admin/navigation" className="text-indigo-500 hover:underline">Navigation Management</Link> page.
+            </p>
+        </div>
+    );
+}
+
+function NavLinksEditor({ links, onChange }: { links: any[], onChange: (links: any[]) => void }) {
+    const addLink = () => {
+        onChange([...links, { label: "New Link", href: "/" }]);
+    };
+
+    const removeLink = (idx: number) => {
+        onChange(links.filter((_, i) => i !== idx));
+    };
+
+    const updateLink = (idx: number, updates: any) => {
+        const newLinks = [...links];
+        newLinks[idx] = { ...newLinks[idx], ...updates };
+        onChange(newLinks);
+    };
+
+    return (
+        <div className="space-y-4">
+            {links.map((link, idx) => (
+                <div key={idx} className="flex gap-2 items-start p-3 bg-white rounded-xl border border-slate-100 shadow-sm relative group">
+                    <div className="flex-1 space-y-2">
+                        <input
+                            placeholder="Label"
+                            value={link.label}
+                            onChange={e => updateLink(idx, { label: e.target.value })}
+                            className="w-full px-3 py-2 bg-slate-50 text-[10px] font-bold border-0 rounded-lg focus:ring-1 focus:ring-indigo-500"
+                        />
+                        <input
+                            placeholder="Path (e.g. /about)"
+                            value={link.href}
+                            onChange={e => updateLink(idx, { href: e.target.value })}
+                            className="w-full px-3 py-2 bg-slate-50 text-[10px] font-mono border-0 rounded-lg focus:ring-1 focus:ring-indigo-500"
+                        />
+                    </div>
+                    <button
+                        onClick={() => removeLink(idx)}
+                        className="p-2 text-slate-300 hover:text-rose-500 transition-colors"
+                    >
+                        ✕
+                    </button>
+                </div>
+            ))}
+            <button
+                onClick={addLink}
+                className="w-full py-3 bg-slate-100 border-2 border-dashed border-slate-200 rounded-xl text-[9px] font-black text-slate-400 uppercase tracking-widest hover:bg-slate-200 transition-all"
+            >
+                + Add Custom Link
+            </button>
+        </div>
+    );
+}
+
+function FooterColumnsEditor({ columns, onChange, linkKey = 'children', titleKey = 'label' }: { columns: any[], onChange: (cols: any[]) => void, linkKey?: string, titleKey?: string }) {
+    const addColumn = () => {
+        onChange([...columns, { [titleKey]: "New Group", [linkKey]: [] }]);
+    };
+
+    const removeColumn = (idx: number) => {
+        onChange(columns.filter((_, i) => i !== idx));
+    };
+
+    const updateColumnLabel = (idx: number, val: string) => {
+        const newCols = [...columns];
+        newCols[idx] = { ...newCols[idx], [titleKey]: val };
+        onChange(newCols);
+    };
+
+    const updateColumnLinks = (idx: number, val: any[]) => {
+        const newCols = [...columns];
+        newCols[idx] = { ...newCols[idx], [linkKey]: val };
+        onChange(newCols);
+    };
+
+    return (
+        <div className="space-y-6">
+            {columns.map((col, idx) => (
+                <div key={idx} className="p-4 bg-white rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div className="flex items-center justify-between">
+                        <input
+                            value={col[titleKey] || ''}
+                            onChange={e => updateColumnLabel(idx, e.target.value)}
+                            className="bg-transparent border-0 font-black text-slate-900 uppercase text-xs tracking-widest focus:ring-0 w-full"
+                            placeholder="Column Title"
+                        />
+                        <button onClick={() => removeColumn(idx)} className="text-slate-300 hover:text-rose-500">🗑️</button>
+                    </div>
+                    <NavLinksEditor
+                        links={col[linkKey] || []}
+                        onChange={(links) => updateColumnLinks(idx, links.map(l => ({ label: l.label, url: l.href })))}
+                    />
+                </div>
+            ))}
+            <button
+                onClick={addColumn}
+                className="w-full py-3 bg-slate-100 border-2 border-dashed border-slate-200 rounded-xl text-[9px] font-black text-slate-400 uppercase tracking-widest hover:bg-slate-200 transition-all"
+            >
+                + Add Column Group
+            </button>
         </div>
     );
 }

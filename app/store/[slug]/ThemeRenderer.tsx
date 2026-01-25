@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import StorefrontElementRenderer from '@/components/storefront/StorefrontElementRenderer';
 import {
     AnnouncementBar,
     Header,
@@ -33,7 +34,7 @@ import {
 
 import CakeScrollytelling from './themes/scrollytelling/CakeScrollytelling';
 
-export function DynamicSectionRenderer({ section, tenant, products, categories, slug }: any) {
+export function DynamicSectionRenderer({ section, tenant, products, categories, slug, navigationMenus = [] }: any) {
     if (!section.enabled) return null;
 
     switch (section.type) {
@@ -42,7 +43,8 @@ export function DynamicSectionRenderer({ section, tenant, products, categories, 
             return <AnnouncementBar key={section.id} config={section.settings} />;
 
         case 'header':
-            return <Header key={section.id} config={section.settings} tenant={tenant} slug={slug} />;
+            const headerMenu = navigationMenus.find((m: any) => m.handle === (section.settings.menuHandle || 'header-main'));
+            return <Header key={section.id} config={section.settings} tenant={tenant} slug={slug} menu={headerMenu} />;
 
         case 'hero':
             return <HeroSlider key={section.id} config={section.settings} />;
@@ -78,7 +80,8 @@ export function DynamicSectionRenderer({ section, tenant, products, categories, 
             return <TopInfoBar key={section.id} config={section.settings} />;
 
         case 'healthcare-header':
-            return <HealthcareHeader key={section.id} config={section.settings} tenant={tenant} slug={slug} />;
+            const hHeaderMenu = navigationMenus.find((m: any) => m.handle === (section.settings.menuHandle || 'header-main'));
+            return <HealthcareHeader key={section.id} config={section.settings} tenant={tenant} slug={slug} menu={hHeaderMenu} />;
 
         case 'hero-banner':
             return <HealthcareHero key={section.id} config={section.settings} />;
@@ -108,7 +111,8 @@ export function DynamicSectionRenderer({ section, tenant, products, categories, 
             return <HealthcareTestimonials key={section.id} config={section.settings} />;
 
         case 'healthcare-footer':
-            return <HealthcareFooter key={section.id} config={section.settings} tenant={tenant} />;
+            const hFooterMenu = navigationMenus.find((m: any) => m.handle === (section.settings.menuHandle || 'footer-main'));
+            return <HealthcareFooter key={section.id} config={section.settings} tenant={tenant} menu={hFooterMenu} />;
 
         default:
             console.warn(`Unknown section type: ${section.type}`);
@@ -122,10 +126,12 @@ interface ThemeRendererProps {
     theme: any;
     products?: any[];
     categories?: any[];
-    customConfig?: any; // Added customConfig prop
+    navigationMenus?: any[];
+    customConfig?: any;
 }
 
-export default function ThemeRenderer({ tenant, theme, products = [], categories = [], customConfig }: ThemeRendererProps) {
+export default function ThemeRenderer({ tenant, theme, products = [], categories = [], navigationMenus = [], customConfig }: ThemeRendererProps) {
+
     const [themeConfig, setThemeConfig] = useState<any>(null);
 
     useEffect(() => {
@@ -156,8 +162,11 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
                     },
                     // sections should be replaced or merged based on ID?
                     // For now, if overrides has sections, we use them (Visual Builder saves full sections list)
-                    sections: overrides.sections || baseConfig.sections || []
+                    sections: overrides.sections || baseConfig.sections || [],
+                    elements: overrides.elements || baseConfig.elements || [],
+                    version: overrides.version || baseConfig.version || (baseConfig.elements?.length > 0 ? 2 : 1)
                 };
+
 
                 setThemeConfig(mergedConfig);
 
@@ -232,7 +241,9 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
                             products={products}
                             categories={categories}
                             slug={tenant.slug}
+                            navigationMenus={navigationMenus}
                         />
+
                     ))
                 )}
             </div>
@@ -240,5 +251,5 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
     );
 }
 
-import StorefrontElementRenderer from './StorefrontElementRenderer';
+
 

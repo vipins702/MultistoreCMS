@@ -17,9 +17,12 @@ export async function GET(request: NextRequest) {
             orderBy: { createdAt: "desc" }
         });
 
+        console.log(`Fetched ${pages.length} pages for tenant ${tenantId}`);
+
         return NextResponse.json({ pages });
 
     } catch (error: any) {
+        console.error("Error fetching pages:", error);
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
 }

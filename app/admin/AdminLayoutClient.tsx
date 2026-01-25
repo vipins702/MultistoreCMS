@@ -69,7 +69,9 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                 { id: 'themes', name: 'Theme Library', icon: '🎨', href: '/admin/themes' },
                 { id: 'builder', name: 'Visual Store Builder', icon: '✨', href: '/admin/builder' },
                 { id: 'dnd-builder', name: 'Drag-and-Drop Builder', icon: '🧱', href: '/admin/dnd-builder' },
+                { id: 'navigation', name: 'Storefront Navigation', icon: '🧭', href: '/admin/navigation' },
                 { id: 'pages', name: 'Pages & Content', icon: '📄', href: '/admin/pages' },
+
                 { id: 'forms', name: 'Form Submissions', icon: '📋', href: '/admin/forms' },
                 { name: "Activity Trail", href: "/admin/platform/activity", icon: "📜" },
                 { name: "Settings", href: "/admin/settings", icon: "⚙️" },
@@ -98,62 +100,106 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                     --admin-primary: ${adminPrimary};
                     --admin-primary-50: ${adminPrimary}10;
                     --admin-primary-100: ${adminPrimary}20;
+                    --sidebar-width: ${sidebarCollapsed ? '80px' : '280px'};
+                    --sidebar-bg: rgba(255, 255, 255, 0.8);
+                    --sidebar-border: rgba(226, 232, 240, 0.5);
                 }
                 
                 body {
-                    background-color: #f8fafc;
-                    color: #0f172a;
+                    background-color: #f1f5f9;
+                    color: #1e293b;
                     font-family: 'Inter', sans-serif;
                 }
 
                 .admin-sidebar {
-                    background: #ffffff;
-                    border-right: 1px solid #e2e8f0;
+                    background: var(--sidebar-bg);
+                    backdrop-filter: blur(20px);
+                    border-right: 1px solid var(--sidebar-border);
+                    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                }
+
+                .sidebar-item {
+                    transition: all 0.2s ease;
+                    position: relative;
                 }
 
                 .sidebar-item-active {
-                    background-color: var(--admin-primary-50);
-                    color: var(--admin-primary) !important;
-                    font-weight: 600;
+                    background: linear-gradient(135deg, var(--admin-primary) 0%, ${adminPrimary}dd 100%);
+                    color: #ffffff !important;
+                    box-shadow: 0 4px 12px ${adminPrimary}40;
                 }
                 
                 .sidebar-item-active .icon {
-                    color: var(--admin-primary);
+                    color: #ffffff;
+                }
+
+                .nav-tooltip {
+                    position: absolute;
+                    left: calc(100% + 12px);
+                    top: 50%;
+                    transform: translateY(-50%);
+                    background: #1e293b;
+                    color: white;
+                    padding: 8px 12px;
+                    border-radius: 8px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    white-space: nowrap;
+                    opacity: 0;
+                    visibility: hidden;
+                    transition: all 0.2s ease;
+                    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+                    z-index: 100;
+                }
+
+                .group:hover .nav-tooltip {
+                    opacity: 1;
+                    visibility: visible;
+                    left: calc(100% + 16px);
                 }
 
                 .custom-scrollbar::-webkit-scrollbar {
-                    width: 4px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-thumb {
-                    background: #e2e8f0;
-                    border-radius: 10px;
+                    width: 0px;
                 }
             `}</style>
 
-            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-            <div className={`min-h-screen bg-slate-50 flex admin-theme-${adminTheme}`}>
+            <div className={`min-h-screen flex admin-theme-${adminTheme}`}>
                 {/* Sidebar */}
-                <aside className={`admin-sidebar fixed inset-y-0 left-0 bg-white shadow-sm transition-all duration-300 z-50 
-                    ${sidebarCollapsed ? 'w-20' : 'w-64'} 
+                <aside className={`admin-sidebar fixed inset-y-0 left-0 shadow-2xl z-50 
+                    ${sidebarCollapsed ? 'w-20' : 'w-72'} 
                     ${isMobileOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'}`}>
 
                     {/* Brand Section */}
-                    <div className="h-16 flex items-center px-6 border-bottom border-slate-100 mb-4">
+                    <div className="h-20 flex items-center justify-between px-6 mb-6">
                         <div className="flex items-center gap-3 overflow-hidden">
-                            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white flex-shrink-0">
-                                <span className="text-lg">{selectedTenant?.adminLogo || "💎"}</span>
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white flex-shrink-0 shadow-lg shadow-indigo-200">
+                                <span className="text-xl">{selectedTenant?.adminLogo || "💎"}</span>
                             </div>
                             {!sidebarCollapsed && (
-                                <h1 className="text-lg font-800 text-slate-900 tracking-tight truncate">
-                                    {selectedTenant?.name || "Dashboard"}
-                                </h1>
+                                <div className="animate-in fade-in slide-in-from-left-4 duration-500">
+                                    <h1 className="text-base font-900 text-slate-900 tracking-tighter leading-none">
+                                        {selectedTenant?.name || "Lumina CMS"}
+                                    </h1>
+                                    <p className="text-[9px] font-black text-indigo-500 uppercase tracking-[0.2em] mt-1">Operational</p>
+                                </div>
                             )}
                         </div>
+
+                        {/* Toggle Button */}
+                        <button
+                            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                            className="hidden xl:flex w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 items-center justify-center text-slate-400 hover:text-indigo-600 hover:border-indigo-200 hover:bg-white transition-all shadow-sm"
+                        >
+                            <span className={`text-xs transition-transform duration-500 ${sidebarCollapsed ? 'rotate-180' : ''}`}>
+                                {sidebarCollapsed ? '→' : '←'}
+                            </span>
+                        </button>
                     </div>
 
                     {/* Navigation */}
-                    <nav className="px-3 space-y-6 overflow-y-auto h-[calc(100vh-12rem)] custom-scrollbar">
+                    <nav className="px-4 space-y-8 overflow-y-auto h-[calc(100vh-14rem)] custom-scrollbar pb-10">
                         {menuItems.map((section, idx) => {
                             const visibleItems = section.items.filter(item => {
                                 if (item.name === "AI Configuration" || item.name === "All Tenants") {
@@ -165,26 +211,41 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                             if (visibleItems.length === 0) return null;
 
                             return (
-                                <div key={idx}>
-                                    {!sidebarCollapsed && (
-                                        <h3 className="px-3 text-xs font-700 text-slate-400 uppercase tracking-wider mb-2">
+                                <div key={idx} className="space-y-2">
+                                    {!sidebarCollapsed ? (
+                                        <h3 className="px-3 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">
                                             {section.category}
                                         </h3>
+                                    ) : (
+                                        <div className="h-[1px] bg-slate-100 mx-2 my-4" />
                                     )}
                                     <div className="space-y-1">
                                         {visibleItems.map((item) => (
                                             <Link
                                                 key={item.href}
                                                 href={item.href}
-                                                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${isActive(item.href)
+                                                className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all duration-300 relative sidebar-item ${isActive(item.href)
                                                     ? 'sidebar-item-active'
-                                                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                                                    }`}
+                                                    : 'text-slate-500 hover:bg-indigo-50/50 hover:text-indigo-600'
+                                                    } ${sidebarCollapsed ? 'justify-center' : ''}`}
                                             >
-                                                <span className={`text-lg ${isActive(item.href) ? 'text-indigo-600' : 'text-slate-400'}`}>
+                                                <span className={`text-lg transition-transform duration-300 group-hover:scale-110 ${isActive(item.href) ? 'text-white' : 'text-slate-400 group-hover:text-indigo-500'}`}>
                                                     {item.icon}
                                                 </span>
-                                                {!sidebarCollapsed && <span className="font-500">{item.name}</span>}
+                                                {!sidebarCollapsed && (
+                                                    <span className="font-800 tracking-tight">{item.name}</span>
+                                                )}
+
+                                                {/* Tooltip for Collapsed State */}
+                                                {sidebarCollapsed && (
+                                                    <div className="nav-tooltip">
+                                                        {item.name}
+                                                    </div>
+                                                )}
+
+                                                {isActive(item.href) && !sidebarCollapsed && (
+                                                    <div className="absolute right-3 w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
+                                                )}
                                             </Link>
                                         ))}
                                     </div>
@@ -194,62 +255,71 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                     </nav>
 
                     {/* Footer User Section */}
-                    <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-100 bg-white">
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-xs font-700 uppercase">
+                    <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-100 bg-white/50 backdrop-blur-md">
+                        <div className={`p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3 transition-all ${sidebarCollapsed ? 'justify-center' : ''}`}>
+                            <div className="w-9 h-9 rounded-xl bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-600 text-xs font-900 uppercase shadow-sm">
                                 {(session?.user?.name?.[0] || "U").toUpperCase()}
                             </div>
                             {!sidebarCollapsed && (
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-xs font-700 text-slate-900 truncate">{session?.user?.name}</p>
-                                    <p className="text-[10px] text-slate-500">Administrator</p>
+                                <div className="flex-1 min-w-0 animate-in fade-in duration-500">
+                                    <p className="text-xs font-900 text-slate-900 truncate">{session?.user?.name}</p>
+                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Administrator</p>
                                 </div>
                             )}
-                            <button onClick={handleLogout} className="text-slate-400 hover:text-rose-500 transition-colors">
-                                <span className="text-xl">🚪</span>
-                            </button>
+                            {!sidebarCollapsed && (
+                                <button onClick={handleLogout} className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-300 hover:text-rose-500 hover:border-rose-100 hover:bg-rose-50 transition-all shadow-sm">
+                                    <span className="text-sm">🚪</span>
+                                </button>
+                            )}
                         </div>
                     </div>
                 </aside>
 
                 {/* Main Content */}
-                <div className={`flex-1 transition-all duration-300 ${sidebarCollapsed ? 'xl:ml-20' : 'xl:ml-64'} ml-0`}>
-                    <header className="h-16 sticky top-0 bg-white/80 backdrop-blur-md border-b border-slate-200 z-40 px-6 flex items-center justify-between">
-                        <div className="flex items-center gap-4">
+                <div className={`flex-1 transition-all duration-300 ${sidebarCollapsed ? 'xl:ml-20' : 'xl:ml-72'} ml-0`}>
+                    <header className="h-20 sticky top-0 bg-white/70 backdrop-blur-xl border-b border-slate-200 z-40 px-10 flex items-center justify-between">
+                        <div className="flex items-center gap-6">
                             <button
                                 onClick={() => setIsMobileOpen(!isMobileOpen)}
-                                className="xl:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg"
+                                className="xl:hidden w-10 h-10 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
                             >
-                                <span className="text-xl">☰</span>
+                                <span className="text-2xl">☰</span>
                             </button>
-                            <h2 className="text-lg font-700 text-slate-900">
-                                {menuItems.flatMap(s => s.items).find(i => isActive(i.href))?.name || 'Dashboard'}
-                            </h2>
+                            <div className="flex flex-col">
+                                <h2 className="text-lg font-900 text-slate-900 tracking-tight leading-none">
+                                    {menuItems.flatMap(s => s.items).find(i => isActive(i.href))?.name || 'Omni-Channel Control'}
+                                </h2>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Terminal Session Active</p>
+                            </div>
                         </div>
 
-                        <div className="flex items-center gap-4">
-                            <TenantSelector />
+                        <div className="flex items-center gap-6">
+                            <div className="hidden sm:block">
+                                <TenantSelector />
+                            </div>
                             <Link
                                 href={storeUrl}
-                                className="hidden sm:flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-600 rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"
+                                className="hidden lg:flex items-center gap-2 px-6 py-3 bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-indigo-600 transition-all shadow-xl shadow-slate-200 group"
                             >
-                                🌐 View Store
+                                <span className="group-hover:rotate-12 transition-transform">🌐</span> View Storefront
                             </Link>
                             <div className="relative">
                                 <button
                                     onClick={() => setShowUserMenu(!showUserMenu)}
-                                    className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center border border-slate-200"
+                                    className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center border border-slate-200 hover:border-indigo-200 hover:bg-white transition-all shadow-sm"
                                 >
-                                    <span className="text-xs">👤</span>
+                                    <span className="text-lg">👤</span>
                                 </button>
                                 {showUserMenu && (
-                                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
-                                        <div className="px-4 py-2 border-b border-slate-100 mb-1">
-                                            <p className="text-sm font-700 text-slate-900">{session?.user?.name}</p>
-                                            <p className="text-xs text-slate-500 truncate">{session?.user?.email}</p>
+                                    <div className="absolute right-0 mt-4 w-64 bg-white/90 backdrop-blur-2xl rounded-2xl shadow-2xl border border-slate-100 py-3 z-50 animate-in zoom-in-95 duration-200">
+                                        <div className="px-5 py-3 border-b border-slate-100 mb-2">
+                                            <p className="text-sm font-900 text-slate-900">{session?.user?.name}</p>
+                                            <p className="text-[10px] font-bold text-slate-400 truncate mt-0.5">{session?.user?.email}</p>
                                         </div>
-                                        <button className="w-full px-4 py-2 text-left text-sm text-slate-600 hover:bg-slate-50 transition-colors">Settings</button>
-                                        <button onClick={handleLogout} className="w-full px-4 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Sign Out</button>
+                                        <button className="w-full px-5 py-2.5 text-left text-xs font-800 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors">Workspace Settings</button>
+                                        <button className="w-full px-5 py-2.5 text-left text-xs font-800 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors">API Keys</button>
+                                        <hr className="my-2 border-slate-50" />
+                                        <button onClick={handleLogout} className="w-full px-5 py-2.5 text-left text-xs font-900 text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Terminate Session</button>
                                     </div>
                                 )}
                             </div>

@@ -67,7 +67,7 @@ export function TopInfoBar({ config }: { config: any }) {
 // =========================================
 // HEALTHCARE HEADER
 // =========================================
-export function HealthcareHeader({ config, tenant, slug }: { config: any; tenant: any; slug: string }) {
+export function HealthcareHeader({ config, tenant, slug, menu }: { config: any; tenant: any; slug: string; menu?: any }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [loginModalOpen, setLoginModalOpen] = useState(false);
 
@@ -97,13 +97,13 @@ export function HealthcareHeader({ config, tenant, slug }: { config: any; tenant
 
                         {/* Desktop Navigation */}
                         <nav className="hidden xl:flex items-center gap-10">
-                            {config?.navLinks?.map((link: any, idx: number) => (
+                            {(menu?.items || config?.navLinks || []).map((link: any, idx: number) => (
                                 <a
                                     key={idx}
-                                    href={link.href}
+                                    href={link.href || link.url}
                                     className="nav-link text-xs font-black text-[#002D44]/70 hover:text-[#0066B3] transition-all relative group uppercase tracking-widest"
                                 >
-                                    {link.label}
+                                    {link.label || link.title}
                                     {link.hasDropdown && <i className="fas fa-chevron-down text-[8px] ml-1.5 opacity-40"></i>}
                                     <span className="absolute bottom-[-6px] left-0 w-0 h-[2px] bg-gradient-to-r from-[#0066B3] to-[#00A6A6] group-hover:w-full transition-all duration-500 rounded-full"></span>
                                 </a>
@@ -142,14 +142,14 @@ export function HealthcareHeader({ config, tenant, slug }: { config: any; tenant
                 {mobileMenuOpen && (
                     <div className="xl:hidden bg-white border-t border-gray-100 py-4">
                         <div className="max-w-7xl mx-auto px-4 space-y-3">
-                            {config?.navLinks?.map((link: any, idx: number) => (
+                            {(menu?.items || config?.navLinks || []).map((link: any, idx: number) => (
                                 <a
                                     key={idx}
-                                    href={link.href}
+                                    href={link.href || link.url}
                                     className="block py-2 text-gray-700 font-medium hover:text-[#0066B3]"
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
-                                    {link.label}
+                                    {link.label || link.title}
                                 </a>
                             ))}
                             <button
@@ -931,7 +931,7 @@ export function HealthcareTestimonials({ config }: { config: any }) {
 // =========================================
 // HEALTHCARE FOOTER
 // =========================================
-export function HealthcareFooter({ config, tenant }: { config: any; tenant: any }) {
+export function HealthcareFooter({ config, tenant, menu }: { config: any; tenant: any; menu?: any }) {
     return (
         <footer id="contact" className="bg-[#001D2C] text-white pt-24 pb-12 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#00A6A6]/20 to-transparent"></div>
@@ -968,6 +968,23 @@ export function HealthcareFooter({ config, tenant }: { config: any; tenant: any 
                             ))}
                         </div>
                     </div>
+
+                    {/* Dynamic Menu Column (Primary) */}
+                    {menu && (
+                        <div>
+                            <h3 className="text-[10px] font-black text-[#00A6A6] uppercase tracking-[0.3em] mb-8">{menu.name}</h3>
+                            <ul className="space-y-4">
+                                {menu.items?.map((link: any, linkIdx: number) => (
+                                    <li key={linkIdx}>
+                                        <a href={link.url} className="text-white/40 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest flex items-center gap-2 group">
+                                            <span className="w-1 h-1 bg-[#00A6A6] rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                                            {link.title}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
 
                     {/* Link Columns */}
                     {config?.columns?.map((column: any, idx: number) => (
