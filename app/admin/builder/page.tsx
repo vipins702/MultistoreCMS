@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useTenant } from "@/contexts/TenantContext";
 import ThemeRenderer from "@/app/store/[slug]/ThemeRenderer";
 import { showToast } from "@/components/ToastProvider";
