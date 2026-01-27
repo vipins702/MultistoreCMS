@@ -63,10 +63,12 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
     }
 
     return (
-        <TenantProvider initialTenants={allTenants}>
-            <AdminLayoutClient allTenants={allTenants}>
-                {children}
-            </AdminLayoutClient>
-        </TenantProvider>
+        <AuthProvider session={session}>
+            <TenantProvider initialTenants={allTenants}>
+                <AdminLayoutClient allTenants={allTenants}>
+                    {children}
+                </AdminLayoutClient>
+            </TenantProvider>
+        </AuthProvider>
     );
 }
