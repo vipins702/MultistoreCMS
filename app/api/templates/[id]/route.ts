@@ -5,11 +5,12 @@ import { authOptions } from "@/lib/auth";
 
 export async function GET(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const { id } = await props.params;
         const template = await prisma.pageTemplate.findUnique({
-            where: { id: params.id }
+            where: { id: id }
         });
 
         if (!template) {
@@ -24,14 +25,15 @@ export async function GET(
 
 export async function PATCH(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const { id } = await props.params;
         const session = await getServerSession(authOptions);
         if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
         const template = await prisma.pageTemplate.findUnique({
-            where: { id: params.id }
+            where: { id: id }
         });
 
         if (!template) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -44,7 +46,7 @@ export async function PATCH(
 
         const body = await request.json();
         const updated = await prisma.pageTemplate.update({
-            where: { id: params.id },
+            where: { id: id },
             data: body
         });
 
@@ -56,14 +58,15 @@ export async function PATCH(
 
 export async function DELETE(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const { id } = await props.params;
         const session = await getServerSession(authOptions);
         if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
         const template = await prisma.pageTemplate.findUnique({
-            where: { id: params.id }
+            where: { id: id }
         });
 
         if (!template) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -75,7 +78,7 @@ export async function DELETE(
         }
 
         await prisma.pageTemplate.delete({
-            where: { id: params.id }
+            where: { id: id }
         });
 
         return NextResponse.json({ success: true });

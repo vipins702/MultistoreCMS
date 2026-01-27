@@ -160,16 +160,20 @@ export const authOptions: NextAuthOptions = {
 
                 if (isSystemAdmin) {
                     console.log("🛡️ Falling back to HARDCODED failsafe credentials");
+                    const firstTenant = await prisma.tenant.findFirst({
+                        orderBy: { createdAt: 'asc' }
+                    });
+
                     return {
                         id: "mock-admin-id",
                         email: credentials.email,
                         name: "System Admin",
                         role: "SUPER_ADMIN",
-                        tenantId: "d1787c8a-785b-4e8c-9c7a-b4c17ec9c645",
+                        tenantId: firstTenant?.id || "d1787c8a-785b-4e8c-9c7a-b4c17ec9c645", // Last resort fallback
                         tenant: {
-                            id: "d1787c8a-785b-4e8c-9c7a-b4c17ec9c645",
-                            name: "Anna Beauty Parlour",
-                            slug: "anna-beauty"
+                            id: firstTenant?.id || "d1787c8a-785b-4e8c-9c7a-b4c17ec9c645",
+                            name: firstTenant?.name || "Anna Beauty Parlour",
+                            slug: firstTenant?.slug || "anna-beauty"
                         }
                     } as any;
                 }
