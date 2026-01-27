@@ -75,21 +75,21 @@ export default function GeneralSettingsPage() {
         <div className="max-w-4xl mx-auto space-y-10 animate-in fade-in duration-700 pb-16">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div className="animate-in fade-in slide-in-from-left duration-700">
-                    <h1 className="text-4xl font-800 text-slate-900 mb-2 tracking-tight">
+                    <h1 className="text-4xl font-800 text-[var(--admin-text-primary)] mb-2 tracking-tight">
                         General Settings
                     </h1>
                     <div className="flex items-center gap-2">
                         <div className="w-2 h-2 rounded-full bg-indigo-500" />
-                        <p className="text-[10px] font-700 text-slate-400 uppercase tracking-widest leading-none">Primary store configuration</p>
+                        <p className="text-[10px] font-700 text-[var(--admin-text-muted)] uppercase tracking-widest leading-none">Primary store configuration</p>
                     </div>
                 </div>
             </div>
 
             <form onSubmit={handleSave} className="space-y-8">
                 {/* Store Profile */}
-                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm relative overflow-hidden group">
-                    <h2 className="text-xs font-800 text-slate-900 mb-8 flex items-center gap-3 uppercase tracking-wider">
-                        <span className="w-10 h-10 rounded-lg bg-slate-50 flex items-center justify-center border border-slate-100 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">🏪</span>
+                <div className="bg-[var(--admin-bg-surface)] rounded-2xl p-8 border border-[var(--admin-border)] shadow-sm relative overflow-hidden group">
+                    <h2 className="text-xs font-800 text-[var(--admin-text-primary)] mb-8 flex items-center gap-3 uppercase tracking-wider">
+                        <span className="w-10 h-10 rounded-lg bg-[var(--admin-border)]/5 flex items-center justify-center border border-[var(--admin-border)] group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">🏪</span>
                         Store Information
                     </h2>
 
@@ -100,7 +100,7 @@ export default function GeneralSettingsPage() {
                                 type="text"
                                 value={tenant.name || ""}
                                 onChange={(e) => setTenant({ ...tenant, name: e.target.value })}
-                                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-600 text-sm text-slate-900 shadow-sm"
+                                className="w-full px-6 py-4 bg-[var(--admin-border)]/5 border border-[var(--admin-border)] rounded-xl focus:border-indigo-500 focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-600 text-sm text-[var(--admin-text-primary)] shadow-sm"
                                 placeholder="e.g. My Awesome Shop"
                             />
                         </div>
@@ -119,7 +119,7 @@ export default function GeneralSettingsPage() {
                                 type="email"
                                 value={tenant.email || ""}
                                 onChange={(e) => setTenant({ ...tenant, email: e.target.value })}
-                                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-600 text-sm text-slate-900 shadow-sm"
+                                className="w-full px-6 py-4 bg-[var(--admin-border)]/5 border border-[var(--admin-border)] rounded-xl focus:border-indigo-500 focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-600 text-sm text-[var(--admin-text-primary)] shadow-sm"
                                 placeholder="manager@shop.com"
                             />
                         </div>
@@ -129,7 +129,7 @@ export default function GeneralSettingsPage() {
                                 type="tel"
                                 value={tenant.phone || ""}
                                 onChange={(e) => setTenant({ ...tenant, phone: e.target.value })}
-                                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-600 text-sm text-slate-900 shadow-sm"
+                                className="w-full px-6 py-4 bg-[var(--admin-border)]/5 border border-[var(--admin-border)] rounded-xl focus:border-indigo-500 focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-600 text-sm text-[var(--admin-text-primary)] shadow-sm"
                                 placeholder="+1 (555) 000-0000"
                             />
                         </div>
@@ -142,7 +142,7 @@ export default function GeneralSettingsPage() {
                                     placeholder="e.g. shop.yourdomain.com"
                                     value={tenant.domain || ""}
                                     onChange={(e) => setTenant({ ...tenant, domain: e.target.value })}
-                                    className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-600 text-sm text-slate-900 shadow-sm uppercase tracking-wide"
+                                    className="w-full pl-14 pr-6 py-4 bg-[var(--admin-border)]/5 border border-[var(--admin-border)] rounded-xl focus:border-indigo-500 focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-600 text-sm text-[var(--admin-text-primary)] shadow-sm uppercase tracking-wide"
                                 />
                             </div>
                             <div className="mt-4 px-5 py-4 bg-indigo-50 border border-indigo-100 rounded-xl shadow-sm">
@@ -155,9 +155,9 @@ export default function GeneralSettingsPage() {
                 </div>
 
                 {/* Localization */}
-                <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm relative overflow-hidden group">
-                    <h2 className="text-xs font-800 text-slate-900 mb-8 flex items-center gap-3 uppercase tracking-wider">
-                        <span className="w-10 h-10 rounded-lg bg-slate-50 flex items-center justify-center border border-slate-100 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300">🌍</span>
+                <div className="bg-[var(--admin-bg-surface)] rounded-2xl p-8 border border-[var(--admin-border)] shadow-sm relative overflow-hidden group">
+                    <h2 className="text-xs font-800 text-[var(--admin-text-primary)] mb-8 flex items-center gap-3 uppercase tracking-wider">
+                        <span className="w-10 h-10 rounded-lg bg-[var(--admin-border)]/5 flex items-center justify-center border border-[var(--admin-border)] group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300">🌍</span>
                         Localization
                     </h2>
 
@@ -168,14 +168,14 @@ export default function GeneralSettingsPage() {
                                 <select
                                     value={tenant.currency || "INR"}
                                     onChange={(e) => setTenant({ ...tenant, currency: e.target.value })}
-                                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-700 text-xs uppercase tracking-widest text-slate-700 shadow-sm appearance-none"
+                                    className="w-full px-6 py-4 bg-[var(--admin-border)]/5 border border-[var(--admin-border)] rounded-xl focus:border-indigo-500 focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-700 text-xs uppercase tracking-widest text-[var(--admin-text-primary)] shadow-sm appearance-none"
                                 >
-                                    <option value="INR">INR - Indian Rupee (₹)</option>
-                                    <option value="USD">USD - US Dollar ($)</option>
-                                    <option value="EUR">EUR - Euro (€)</option>
-                                    <option value="GBP">GBP - British Pound (£)</option>
+                                    <option value="INR" className="bg-[var(--admin-bg-surface)] font-black">INR - Indian Rupee (₹)</option>
+                                    <option value="USD" className="bg-[var(--admin-bg-surface)] font-black">USD - US Dollar ($)</option>
+                                    <option value="EUR" className="bg-[var(--admin-bg-surface)] font-black">EUR - Euro (€)</option>
+                                    <option value="GBP" className="bg-[var(--admin-bg-surface)] font-black">GBP - British Pound (£)</option>
                                 </select>
-                                <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                                <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--admin-text-muted)]">▼</div>
                             </div>
                         </div>
                         <div className="space-y-2">
@@ -184,24 +184,24 @@ export default function GeneralSettingsPage() {
                                 <select
                                     value={tenant.timezone || "Asia/Kolkata"}
                                     onChange={(e) => setTenant({ ...tenant, timezone: e.target.value })}
-                                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:border-indigo-500 focus:bg-white focus:outline-none transition-all font-700 text-xs uppercase tracking-widest text-slate-700 shadow-sm appearance-none"
+                                    className="w-full px-6 py-4 bg-[var(--admin-border)]/5 border border-[var(--admin-border)] rounded-xl focus:border-indigo-500 focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-700 text-xs uppercase tracking-widest text-[var(--admin-text-primary)] shadow-sm appearance-none"
                                 >
-                                    <option value="Asia/Kolkata">India (GMT+5:30)</option>
-                                    <option value="UTC">UTC (GMT+0)</option>
-                                    <option value="America/New_York">Eastern Time (NYC)</option>
+                                    <option value="Asia/Kolkata" className="bg-[var(--admin-bg-surface)] font-black">India (GMT+5:30)</option>
+                                    <option value="UTC" className="bg-[var(--admin-bg-surface)] font-black">UTC (GMT+0)</option>
+                                    <option value="America/New_York" className="bg-[var(--admin-bg-surface)] font-black">Eastern Time (NYC)</option>
                                 </select>
-                                <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                                <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--admin-text-muted)]">▼</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Footer Actions */}
-                <div className="flex items-center justify-between p-6 bg-slate-50 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="flex items-center justify-between p-6 bg-[var(--admin-bg-surface)] rounded-2xl border border-[var(--admin-border)] shadow-sm">
                     <button
                         type="button"
                         onClick={loadTenantDetails}
-                        className="group flex items-center gap-2 px-6 py-3 text-[10px] font-800 text-slate-400 hover:text-slate-600 uppercase tracking-[0.2em] transition-all"
+                        className="group flex items-center gap-2 px-6 py-3 text-[10px] font-800 text-[var(--admin-text-muted)] hover:text-[var(--admin-text-primary)] uppercase tracking-[0.2em] transition-all"
                     >
                         <span className="text-base group-hover:rotate-180 transition-transform duration-500">🔄</span>
                         Discard Changes

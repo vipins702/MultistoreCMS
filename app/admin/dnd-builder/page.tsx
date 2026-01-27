@@ -11,7 +11,9 @@ import Link from "next/link";
 function DndBuilderContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
-    const { selectedTenantId } = useTenant();
+    const { selectedTenantId, allTenants } = useTenant();
+    const selectedTenant = allTenants.find(t => t.id === selectedTenantId);
+    const adminTheme = selectedTenant?.adminTheme || "light";
 
     const pageId = searchParams.get("pageId");
     const [page, setPage] = useState<any>(null);
@@ -26,12 +28,16 @@ function DndBuilderContent() {
 
     // Load page data or list of pages
     useEffect(() => {
+        if (selectedTenantId) {
+            loadAvailablePages();
+            if (!pageId) {
+                loadTemplates();
+            }
+        }
         if (pageId) {
             loadPage();
-        } else if (selectedTenantId) {
-            loadAvailablePages();
-            loadTemplates();
-        } else {
+        }
+        if (!pageId && !selectedTenantId) {
             setLoading(false);
         }
     }, [pageId, selectedTenantId]);
@@ -41,8 +47,10 @@ function DndBuilderContent() {
             const res = await fetch('/api/templates');
             if (res.ok) {
                 const data = await res.json();
-                setTemplates(data.templates || []);
-                return;
+                if (data.templates && data.templates.length > 0) {
+                    setTemplates(data.templates);
+                    return;
+                }
             }
         } catch (err) {
             console.error('Failed to load templates');
@@ -107,11 +115,30 @@ function DndBuilderContent() {
                             ? JSON.parse(data.page.content)
                             : data.page.content;
 
-                        if (content.elements) {
+                        console.log('[DnD Builder] Loaded page content:', content);
+
+                        // Support both formats: 'elements' (DnD) and 'sections' (Visual Builder)
+                        if (content.elements && content.elements.length > 0) {
+                            console.log('[DnD Builder] Using elements format:', content.elements.length, 'items');
                             setInitialElements(content.elements);
+                        } else if (content.sections && content.sections.length > 0) {
+                            console.log('[DnD Builder] Converting sections to elements:', content.sections.length, 'items');
+                            // Convert sections to elements format for DnD Builder
+                            // Sections are simpler, we'll wrap each as a container element
+                            const convertedElements = content.sections.map((section: any, idx: number) => ({
+                                id: section.id || `section-${idx}`,
+                                type: section.type || 'section',
+                                props: section.settings || {},
+                                children: []
+                            }));
+                            setInitialElements(convertedElements);
+                        } else {
+                            console.log('[DnD Builder] No elements or sections found, starting empty');
+                            setInitialElements([]);
                         }
                     } catch (e) {
                         console.error('Failed to parse page content:', e);
+                        setInitialElements([]);
                     }
                 }
             }
@@ -129,13 +156,23 @@ function DndBuilderContent() {
         }
 
         try {
+            // Convert elements to sections format for Visual Builder compatibility
+            const sections = elements.map((el) => ({
+                id: el.id,
+                type: el.type,
+                enabled: true,
+                settings: el.props || {}
+            }));
+
             const res = await fetch(`/api/pages/${pageId}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     content: JSON.stringify({
-                        elements,
+                        elements,        // DnD Builder native format
+                        sections,        // Visual Builder compatible format
                         version: 2,
+                        builderType: 'dnd',
                         updatedAt: new Date().toISOString()
                     })
                 })
@@ -154,42 +191,49 @@ function DndBuilderContent() {
 
     if (!pageId) {
         return (
-            <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+            <div className={`min-h-screen flex items-center justify-center p-6 transition-colors duration-500 ${adminTheme !== 'light' ? 'bg-[#0a0a0f]' : 'bg-slate-50'}`}>
                 <div className="max-w-4xl w-full">
                     <div className="text-center mb-12">
-                        <div className="w-20 h-20 bg-indigo-600 rounded-3xl flex items-center justify-center text-4xl mb-6 shadow-xl shadow-indigo-200 mx-auto animate-bounce">
-                            🧱
+                        <div className="w-24 h-24 bg-gradient-to-br from-indigo-600 to-purple-700 rounded-[2rem] flex items-center justify-center text-5xl mb-8 shadow-2xl shadow-indigo-500/20 mx-auto animate-bounce relative">
+                            <div className="absolute inset-0 bg-white/20 rounded-[2rem] blur-xl animate-pulse" />
+                            <span className="relative z-10">🧱</span>
                         </div>
-                        <h1 className="text-4xl font-black text-slate-900 tracking-tighter mb-4">
-                            Drag & Drop <span className="text-indigo-600">Architect</span>
+                        <h1 className={`text-5xl font-black tracking-tighter mb-4 italic ${adminTheme !== 'light' ? 'text-white' : 'text-slate-900'}`}>
+                            Drag & Drop <span className="text-indigo-500">Architect</span>
                         </h1>
-                        <p className="text-slate-500 font-medium max-w-lg mx-auto">
+                        <p className={`font-medium max-w-lg mx-auto uppercase text-[10px] tracking-[0.2em] ${adminTheme !== 'light' ? 'text-slate-400' : 'text-slate-500'}`}>
                             Select an existing page to start building, or initialize a stunning new workspace with a conversion-optimized template.
                         </p>
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-8">
+                    <div className="grid md:grid-cols-2 gap-10">
                         {/* List of Pages */}
-                        <div className="bg-white rounded-[2.5rem] border border-slate-200 p-8 shadow-sm">
-                            <h2 className="text-sm font-900 text-slate-400 uppercase tracking-widest mb-6">Current Nodes</h2>
-                            <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                        <div className={`rounded-[3rem] border p-10 shadow-2xl transition-all ${adminTheme !== 'light' ? 'bg-slate-900/40 border-white/10 backdrop-blur-xl' : 'bg-white border-slate-200 shadow-sm'}`}>
+                            <h2 className="text-[10px] font-900 text-slate-400 uppercase tracking-[0.3em] mb-8 italic">Current Nodes</h2>
+                            <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                                 {availablePages.length > 0 ? (
                                     availablePages.map((p) => (
                                         <button
                                             key={p.id}
                                             onClick={() => router.push(`/admin/dnd-builder?pageId=${p.id}`)}
-                                            className="w-full group flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-transparent hover:border-indigo-100 hover:bg-white transition-all text-left"
+                                            className={`w-full group flex items-center justify-between p-5 rounded-3xl border transition-all text-left ${adminTheme !== 'light'
+                                                ? 'bg-white/5 border-white/5 hover:border-indigo-500/50 hover:bg-white/10'
+                                                : 'bg-slate-50 border-transparent hover:border-indigo-100 hover:bg-white'
+                                                }`}
                                         >
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-lg border border-slate-100 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                                            <div className="flex items-center gap-5">
+                                                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl border transition-all ${adminTheme !== 'light'
+                                                    ? 'bg-slate-800 border-white/10 group-hover:bg-indigo-600 group-hover:text-white'
+                                                    : 'bg-white border-slate-100 group-hover:bg-indigo-600 group-hover:text-white'
+                                                    }`}>
                                                     📄
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-800 text-slate-900 group-hover:text-indigo-600 transition-colors">{p.title}</p>
-                                                    <p className="text-[10px] text-slate-400 font-mono">/{p.slug}</p>
+                                                    <p className={`text-sm font-800 transition-colors ${adminTheme !== 'light' ? 'text-white group-hover:text-indigo-400' : 'text-slate-900 group-hover:text-indigo-600'}`}>{p.title}</p>
+                                                    <p className={`text-[10px] font-mono opacity-50 ${adminTheme !== 'light' ? 'text-slate-400' : 'text-slate-500'}`}>/{p.slug}</p>
                                                 </div>
                                             </div>
-                                            <span className="text-slate-300 group-hover:text-indigo-600 transition-all opacity-0 group-hover:opacity-100 group-hover:translate-x-1">→</span>
+                                            <span className="text-indigo-500 transition-all opacity-0 group-hover:opacity-100 group-hover:translate-x-1">→</span>
                                         </button>
                                     ))
                                 ) : (
@@ -201,22 +245,22 @@ function DndBuilderContent() {
                         </div>
 
                         {/* Create New Call-to-Action */}
-                        <div className="bg-indigo-600 rounded-[2.5rem] p-10 text-white shadow-2xl shadow-indigo-200 relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:scale-110 transition-transform duration-1000" />
+                        <div className={`rounded-[3.5rem] p-12 text-white shadow-2xl relative overflow-hidden group ${adminTheme !== 'light' ? 'bg-indigo-600 shadow-indigo-500/10' : 'bg-indigo-600 shadow-indigo-200'}`}>
+                            <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:scale-125 transition-transform duration-1000" />
                             <div className="relative z-10 flex flex-col h-full justify-between">
                                 <div>
-                                    <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 rounded-full text-[10px] font-black uppercase tracking-widest mb-6 border border-white/20">
+                                    <div className="inline-flex items-center gap-2 px-5 py-2 bg-white/10 rounded-full text-[10px] font-black uppercase tracking-widest mb-8 border border-white/20 backdrop-blur-md">
                                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                                         Stunning Presets Connected
                                     </div>
-                                    <h2 className="text-3xl font-900 tracking-tighter mb-4 italic">Initialize New Matrix</h2>
-                                    <p className="text-indigo-100/70 text-sm font-medium leading-relaxed">
-                                        Choose from high-performance templates or start from zero. Craft a fresh landing page in seconds.
+                                    <h2 className="text-4xl font-900 tracking-tighter mb-4 italic leading-tight">Initialize<br />New Matrix</h2>
+                                    <p className="text-indigo-100/70 text-sm font-medium leading-relaxed max-w-[280px]">
+                                        Choose from high-performance templates or start from zero.
                                     </p>
                                 </div>
                                 <button
                                     onClick={() => setIsCreateModalOpen(true)}
-                                    className="w-full mt-10 py-5 bg-white text-indigo-600 font-black rounded-2xl shadow-xl hover:bg-slate-50 transition-all text-xs uppercase tracking-[0.2em] transform active:scale-95"
+                                    className="w-full mt-12 py-6 bg-white text-indigo-600 font-black rounded-[1.5rem] shadow-xl hover:bg-slate-50 transition-all text-[11px] uppercase tracking-[0.2em] transform active:scale-95 shadow-white/10"
                                 >
                                     Forge New Reality ➕
                                 </button>
@@ -224,8 +268,8 @@ function DndBuilderContent() {
                         </div>
                     </div>
 
-                    <div className="mt-12 text-center">
-                        <Link href="/admin" className="text-xs font-900 text-slate-400 uppercase tracking-[0.3em] hover:text-indigo-600 transition-all">
+                    <div className="mt-16 text-center">
+                        <Link href="/admin" className={`text-[10px] font-900 uppercase tracking-[0.4em] transition-all hover:text-indigo-500 ${adminTheme !== 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
                             ← Control Center
                         </Link>
                     </div>
@@ -233,11 +277,13 @@ function DndBuilderContent() {
 
                 {/* Create Page Modal */}
                 {isCreateModalOpen && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-xl animate-in fade-in duration-300">
-                        <div className="relative w-full max-w-4xl bg-white rounded-[4rem] p-12 shadow-2xl animate-in zoom-in-95 duration-500 border border-slate-100 max-h-[90vh] overflow-y-auto custom-scrollbar">
-                            <div className="flex items-center justify-between mb-10">
-                                <h2 className="text-4xl font-black text-slate-900 tracking-tighter italic">Page Initialization</h2>
-                                <button onClick={() => setIsCreateModalOpen(false)} className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-slate-100 transition-all">✕</button>
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/60 backdrop-blur-3xl animate-in fade-in duration-500">
+                        <div className={`relative w-full max-w-4xl rounded-[4rem] p-16 shadow-2xl animate-in zoom-in-95 duration-500 border max-h-[90vh] overflow-y-auto custom-scrollbar ${adminTheme !== 'light' ? 'bg-slate-900 border-white/10 text-white' : 'bg-white border-slate-100'
+                            }`}>
+                            <div className="flex items-center justify-between mb-12">
+                                <h2 className={`text-4xl font-black tracking-tighter italic ${adminTheme !== 'light' ? 'text-white' : 'text-slate-900'}`}>Page Initialization</h2>
+                                <button onClick={() => setIsCreateModalOpen(false)} className={`w-14 h-14 rounded-full flex items-center justify-center transition-all ${adminTheme !== 'light' ? 'bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'
+                                    }`}>✕</button>
                             </div>
 
                             <form onSubmit={async (e) => {
@@ -265,20 +311,22 @@ function DndBuilderContent() {
                                 } catch (err) {
                                     showToast('error', 'Forge failed');
                                 }
-                            }} className="grid md:grid-cols-2 gap-12">
-                                <div className="space-y-8">
-                                    <div className="bg-slate-50 p-8 rounded-[2.5rem]">
-                                        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Registry Details</h3>
-                                        <div className="space-y-6">
+                            }} className="grid md:grid-cols-2 gap-16">
+                                <div className="space-y-10">
+                                    <div className={`p-10 rounded-[3rem] transition-colors ${adminTheme !== 'light' ? 'bg-white/5' : 'bg-slate-50'}`}>
+                                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-8 italic">Registry Details</h3>
+                                        <div className="space-y-8">
                                             <div>
-                                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-2">Display Designation</label>
-                                                <input name="title" required placeholder="e.g., Nexus Collection" className="w-full px-8 py-5 bg-white border-2 border-transparent rounded-[1.5rem] font-800 text-sm focus:border-indigo-500 focus:outline-none focus:shadow-xl transition-all shadow-sm" />
+                                                <label className="block text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-4 ml-2">Display Designation</label>
+                                                <input name="title" required placeholder="e.g., Nexus Collection" className={`w-full px-8 py-5 border-2 border-transparent rounded-[1.5rem] font-800 text-sm focus:border-indigo-500 focus:outline-none focus:shadow-2xl transition-all shadow-sm ${adminTheme !== 'light' ? 'bg-slate-800 text-white placeholder:text-slate-600' : 'bg-white text-slate-900'
+                                                    }`} />
                                             </div>
                                             <div>
-                                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-2">Digital Path (Slug)</label>
-                                                <div className="flex items-center gap-4 bg-white px-8 py-5 rounded-[1.5rem] focus-within:shadow-xl focus-within:border-indigo-500 border-2 border-transparent transition-all shadow-sm">
-                                                    <span className="text-slate-300 font-mono text-lg">/</span>
-                                                    <input name="slug" required placeholder="collection-v1" className="bg-transparent w-full font-800 text-sm focus:outline-none" />
+                                                <label className="block text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-4 ml-2">Digital Path (Slug)</label>
+                                                <div className={`flex items-center gap-4 px-8 py-5 rounded-[1.5rem] focus-within:shadow-2xl focus-within:border-indigo-500 border-2 border-transparent transition-all shadow-sm ${adminTheme !== 'light' ? 'bg-slate-800' : 'bg-white'
+                                                    }`}>
+                                                    <span className="text-slate-500 font-mono text-lg">/</span>
+                                                    <input name="slug" required placeholder="collection-v1" className={`bg-transparent w-full font-800 text-sm focus:outline-none ${adminTheme !== 'light' ? 'text-white' : 'text-slate-900'}`} />
                                                 </div>
                                             </div>
                                         </div>
@@ -289,17 +337,20 @@ function DndBuilderContent() {
                                     </div>
                                 </div>
 
-                                <div className="space-y-8">
-                                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 ml-2">Select Matrix Preset</h3>
-                                    <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-10">
+                                    <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-4 ml-2 italic">Select Matrix Preset</h3>
+                                    <div className="grid grid-cols-2 gap-6">
                                         <button
                                             type="button"
                                             onClick={() => setSelectedTemplate(null)}
-                                            className={`p-6 rounded-[2rem] border-2 transition-all text-left group ${!selectedTemplate ? 'border-indigo-600 bg-indigo-50' : 'border-slate-100 bg-slate-50 hover:bg-white hover:border-indigo-200'}`}
+                                            className={`p-8 rounded-[2.5rem] border-2 transition-all text-left group flex flex-col items-center justify-center text-center ${!selectedTemplate
+                                                ? 'border-indigo-600 bg-indigo-500/10'
+                                                : (adminTheme !== 'light' ? 'border-white/5 bg-white/5 hover:bg-white/10 hover:border-indigo-500/30' : 'border-slate-100 bg-slate-50 hover:bg-white hover:border-indigo-200 shadow-sm')
+                                                }`}
                                         >
-                                            <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-xl mb-4 shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">📄</div>
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-900">Blank Node</p>
-                                            <p className="text-[8px] text-slate-400 mt-1 uppercase font-bold">Start from zero</p>
+                                            <div className={`w-14 h-14 rounded-[1.25rem] flex items-center justify-center text-3xl mb-4 transition-all ${adminTheme !== 'light' ? 'bg-slate-800' : 'bg-white shadow-sm'}`}>📄</div>
+                                            <p className={`text-[10px] font-black uppercase tracking-widest ${adminTheme !== 'light' ? 'text-white' : 'text-slate-900'}`}>Blank Node</p>
+                                            <p className="text-[8px] text-slate-500 mt-2 uppercase font-black opacity-50 tracking-tighter">Start from zero</p>
                                         </button>
 
                                         {templates.map(t => (
@@ -307,14 +358,17 @@ function DndBuilderContent() {
                                                 key={t.id}
                                                 type="button"
                                                 onClick={() => setSelectedTemplate(t)}
-                                                className={`p-6 rounded-[2rem] border-2 transition-all text-left relative overflow-hidden group ${selectedTemplate?.id === t.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-100 bg-slate-50 hover:bg-white hover:border-indigo-200'}`}
+                                                className={`p-8 rounded-[2.5rem] border-2 transition-all text-left relative overflow-hidden group flex flex-col items-center justify-center text-center ${selectedTemplate?.id === t.id
+                                                    ? 'border-indigo-600 bg-indigo-500/10'
+                                                    : (adminTheme !== 'light' ? 'border-white/5 bg-white/5 hover:bg-white/10 hover:border-indigo-500/30' : 'border-slate-100 bg-slate-50 hover:bg-white hover:border-indigo-200 shadow-sm')
+                                                    }`}
                                             >
-                                                <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-xl mb-4 shadow-sm border border-slate-100 group-hover:scale-110 transition-transform">
+                                                <div className={`w-14 h-14 rounded-[1.25rem] flex items-center justify-center text-3xl mb-4 transition-all ${adminTheme !== 'light' ? 'bg-slate-800' : 'bg-white shadow-sm'}`}>
                                                     {t.category === 'sales' ? '🔥' : '💎'}
                                                 </div>
-                                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-900 truncate">{t.name}</p>
-                                                <p className="text-[8px] text-slate-400 mt-1 uppercase font-bold">{t.category}</p>
-                                                {selectedTemplate?.id === t.id && <div className="absolute top-2 right-2 text-indigo-600 text-[8px] animate-pulse">●</div>}
+                                                <p className={`text-[10px] font-black uppercase tracking-widest truncate max-w-full ${adminTheme !== 'light' ? 'text-white' : 'text-slate-900'}`}>{t.name}</p>
+                                                <p className="text-[8px] text-indigo-400 mt-2 uppercase font-black tracking-widest">{t.category}</p>
+                                                {selectedTemplate?.id === t.id && <div className="absolute top-4 right-4 text-indigo-500 text-[10px] animate-pulse">●</div>}
                                             </button>
                                         ))}
                                     </div>
@@ -371,6 +425,9 @@ function DndBuilderContent() {
                     initialElements={initialElements}
                     onSave={handleSave}
                     pageId={pageId}
+                    pageName={page?.title}
+                    availablePages={availablePages}
+                    onPageChange={(newPageId) => router.push(`/admin/dnd-builder?pageId=${newPageId}`)}
                 />
             </div>
         </div>

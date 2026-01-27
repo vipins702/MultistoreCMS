@@ -32,6 +32,7 @@ interface BuilderStore {
     updateElement: (id: string, props: Partial<BuilderElement['props']>) => void;
     moveElement: (id: string, newParentId: string | null, newIndex: number) => void;
     duplicateElement: (id: string) => void;
+    addTemplate: (templateElements: BuilderElement[], parentId?: string, index?: number) => void;
 
     // Selection
     selectElement: (id: string | null) => void;
@@ -239,6 +240,31 @@ export const useBuilderStore = create<BuilderStore>((set, get) => ({
 
         const newElements = addElementToTree(elements, cloned, parentId, currentIndex + 1);
         set({ elements: newElements, selectedId: cloned.id });
+        saveHistory();
+    },
+
+    // Add Template (Bulk elements)
+    addTemplate: (templateElements, parentId = undefined, index = -1) => {
+        const { elements, saveHistory } = get();
+
+        // Clone and get new IDs for all elements in the template
+        const clonedElements = templateElements.map(el => deepCloneElement(el));
+
+        let newElements = [...elements];
+
+        if (parentId === undefined) {
+            // Add to root
+            const insertIndex = index === -1 ? newElements.length : index;
+            newElements.splice(insertIndex, 0, ...clonedElements);
+        } else {
+            // Add to parent
+            // We need a helper for bulk adding to tree or just loop
+            clonedElements.reverse().forEach(el => {
+                newElements = addElementToTree(newElements, el, parentId, index === -1 ? -1 : index);
+            });
+        }
+
+        set({ elements: newElements, selectedId: clonedElements[0]?.id || null });
         saveHistory();
     },
 

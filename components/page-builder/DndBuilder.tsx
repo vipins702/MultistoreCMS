@@ -5,6 +5,8 @@ import { DndContext, DragOverlay, closestCenter, PointerSensor, useSensor, useSe
 import { arrayMove } from '@dnd-kit/sortable';
 import { useBuilderStore } from '@/lib/page-builder/builder-store';
 import { createNewElement, BuilderElement, ELEMENT_LIBRARY } from '@/lib/page-builder/element-library';
+import { useTenant } from '@/contexts/TenantContext';
+import { showToast } from '@/components/ToastProvider';
 import ElementPalette from './ElementPalette';
 import Canvas from './Canvas';
 import PropertyInspector from './PropertyInspector';
@@ -13,9 +15,13 @@ interface DndBuilderProps {
     initialElements?: BuilderElement[];
     onSave?: (elements: BuilderElement[]) => void;
     pageId?: string;
+    pageName?: string;
+    availablePages?: { id: string; title: string; slug: string }[];
+    onPageChange?: (pageId: string) => void;
 }
 
-export default function DndBuilder({ initialElements = [], onSave, pageId }: DndBuilderProps) {
+export default function DndBuilder({ initialElements = [], onSave, pageId, pageName, availablePages = [], onPageChange }: DndBuilderProps) {
+    const { selectedTenantId } = useTenant();
     const {
         elements,
         setElements,
@@ -38,6 +44,30 @@ export default function DndBuilder({ initialElements = [], onSave, pageId }: Dnd
     const [showGuide, setShowGuide] = useState(false);
     const [guideStep, setGuideStep] = useState(0);
 
+    const [templates, setTemplates] = useState<any[]>([]);
+    const [templatesLoading, setTemplatesLoading] = useState(false);
+
+    // Fetch templates
+    useEffect(() => {
+        const loadTemplates = async () => {
+            try {
+                setTemplatesLoading(true);
+                // Even without a specific tenant, we can fetch system templates
+                const queryParam = selectedTenantId ? `?tenantId=${selectedTenantId}` : '';
+                const res = await fetch(`/api/templates${queryParam}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    setTemplates(data.templates || []);
+                }
+            } catch (err) {
+                console.error('Failed to load templates into builder');
+            } finally {
+                setTemplatesLoading(false);
+            }
+        };
+        loadTemplates();
+    }, [selectedTenantId, pageId]);
+
     // Show guide automatically for empty pages
     useEffect(() => {
         if (elements.length === 0 && !initialElements.length) {
@@ -46,12 +76,14 @@ export default function DndBuilder({ initialElements = [], onSave, pageId }: Dnd
         }
     }, [elements.length, initialElements.length]);
 
-    // Load initial elements
+    // Load initial elements - reset when page changes
+    // Use JSON.stringify for stable dependency comparison
+    const initialElementsKey = JSON.stringify(initialElements);
     useEffect(() => {
-        if (initialElements.length > 0) {
-            setElements(initialElements);
-        }
-    }, []);
+        // When pageId or initialElements change, reset the builder
+        setElements(initialElements.length > 0 ? initialElements : []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pageId, initialElementsKey]);
 
     // Keyboard shortcuts
     useEffect(() => {
@@ -125,10 +157,36 @@ export default function DndBuilder({ initialElements = [], onSave, pageId }: Dnd
         const activeData = active.data.current;
         const overData = over.data.current;
 
-        // Adding new element from palette
+        // Adding new element/template from palette
         if (activeData?.fromPalette) {
-            const type = activeData.type;
+            const { type, templateData } = activeData;
 
+            if (type === 'template' && templateData) {
+                // Handle Template Drop
+                try {
+                    const content = typeof templateData.content === 'string'
+                        ? JSON.parse(templateData.content)
+                        : templateData.content;
+
+                    const templateElements = content.elements || [];
+
+                    if (overData?.isCanvas || over.id === 'canvas-root') {
+                        useBuilderStore.getState().addTemplate(templateElements);
+                    } else if (overData?.parentId && overData?.canHaveChildren) {
+                        useBuilderStore.getState().addTemplate(templateElements, overData.parentId);
+                    } else {
+                        const overId = over.id as string;
+                        const overIndex = elements.findIndex(el => el.id === overId);
+                        useBuilderStore.getState().addTemplate(templateElements, undefined, overIndex + 1);
+                    }
+                    showToast('success', `Added ${templateData.name} block`);
+                } catch (e) {
+                    showToast('error', 'Failed to parse template content');
+                }
+                return;
+            }
+
+            // Existing single element logic
             if (overData?.isCanvas) {
                 // Drop on canvas root
                 addElement(type);
@@ -192,6 +250,29 @@ export default function DndBuilder({ initialElements = [], onSave, pageId }: Dnd
                     <div className="flex items-center gap-4">
                         <h1 className="text-lg font-bold text-slate-900">Page Builder</h1>
                         <div className="h-6 w-px bg-slate-200" />
+
+                        {/* Page Selection Dropdown */}
+                        {availablePages.length > 0 && (
+                            <select
+                                value={pageId || ''}
+                                onChange={(e) => onPageChange?.(e.target.value)}
+                                className="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[200px] truncate"
+                            >
+                                <option value="" disabled>Select Page...</option>
+                                {availablePages.map((p) => (
+                                    <option key={p.id} value={p.id}>
+                                        {p.title} (/{p.slug})
+                                    </option>
+                                ))}
+                            </select>
+                        )}
+
+                        {pageName && (
+                            <span className="text-sm font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                                📄 {pageName}
+                            </span>
+                        )}
+
                         <div className="flex items-center gap-2 text-sm text-slate-500">
                             <span>{elements.length} elements</span>
                         </div>
@@ -244,7 +325,11 @@ export default function DndBuilder({ initialElements = [], onSave, pageId }: Dnd
                 <div className="flex-1 flex overflow-hidden">
                     {/* Left Panel - Element Palette */}
                     <div className="w-72 border-r border-slate-200 bg-white overflow-hidden">
-                        <ElementPalette onQuickAdd={handleQuickAdd} />
+                        <ElementPalette
+                            onQuickAdd={handleQuickAdd}
+                            templates={templates}
+                            templatesLoading={templatesLoading}
+                        />
                     </div>
 
                     {/* Center - Canvas */}
@@ -335,10 +420,16 @@ export default function DndBuilder({ initialElements = [], onSave, pageId }: Dnd
                         {activeId.startsWith('palette-') ? (
                             <>
                                 <span className="text-xl">
-                                    {ELEMENT_LIBRARY[activeId.replace('palette-', '')]?.icon}
+                                    {activeId === 'palette-template'
+                                        ? '💎'
+                                        : ELEMENT_LIBRARY[activeId.replace('palette-', '')]?.icon
+                                    }
                                 </span>
                                 <span className="font-semibold text-sm text-slate-700">
-                                    {ELEMENT_LIBRARY[activeId.replace('palette-', '')]?.label}
+                                    {activeId === 'palette-template'
+                                        ? 'Template Block'
+                                        : ELEMENT_LIBRARY[activeId.replace('palette-', '')]?.label
+                                    }
                                 </span>
                             </>
                         ) : (

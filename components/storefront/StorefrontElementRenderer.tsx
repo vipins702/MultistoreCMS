@@ -104,10 +104,18 @@ function ElementSwitcher({ element, tenant, products, categories, slug }: { elem
             );
 
         case 'image':
+            // Guard against empty src which causes browser warnings
+            if (!props.src) {
+                return (
+                    <div className={`w-full aspect-video bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 ${props.className || ''}`}>
+                        🖼️ Image placeholder
+                    </div>
+                );
+            }
             return (
                 <img
                     src={props.src}
-                    alt={props.alt}
+                    alt={props.alt || ''}
                     className={`w-full ${props.rounded ? 'rounded-xl' : ''} ${props.className || ''}`}
                     style={{ objectFit: props.objectFit as any }}
                 />
@@ -129,6 +137,14 @@ function ElementSwitcher({ element, tenant, products, categories, slug }: { elem
             return <ProductSlider config={props} products={products} slug={slug} />;
 
         case 'video':
+            // Guard against empty src which causes browser warnings
+            if (!props.url) {
+                return (
+                    <div className="aspect-video w-full rounded-xl overflow-hidden bg-slate-900 flex items-center justify-center text-slate-400">
+                        🎬 Video placeholder
+                    </div>
+                );
+            }
             return (
                 <div className="aspect-video w-full rounded-xl overflow-hidden shadow-2xl">
                     <iframe

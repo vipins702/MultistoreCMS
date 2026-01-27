@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 export default function AntigravityThemeEffects() {
     const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
     const [followerPos, setFollowerPos] = useState({ x: -100, y: -100 });
+    const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
+        setMounted(true);
         const handleMouseMove = (e: MouseEvent) => {
             setCursorPos({ x: e.clientX, y: e.clientY });
         };
@@ -43,7 +45,7 @@ export default function AntigravityThemeEffects() {
 
             {/* Particles System */}
             <div className="particles absolute inset-0 overflow-hidden">
-                {[...Array(15)].map((_, i) => (
+                {mounted && [...Array(15)].map((_, i) => (
                     <div
                         key={i}
                         className="particle absolute w-1 h-1 bg-[var(--accent-primary)] rounded-full opacity-20 animate-pulse"

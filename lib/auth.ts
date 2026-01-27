@@ -157,17 +157,13 @@ export const authOptions: NextAuthOptions = {
 
                 // Failsafe: Mock Admin for Vercel/Demo
                 const isSystemAdmin = (credentials.email === "admin@example.com" && credentials.password === "password123");
-                const isVipin = (
-                    (credentials.email === "vipins702@gmail.com" || credentials.email === "vipinvats@gmail.com") &&
-                    credentials.password === "Lumina@2024"
-                );
 
-                if (isSystemAdmin || isVipin) {
+                if (isSystemAdmin) {
                     console.log("🛡️ Falling back to HARDCODED failsafe credentials");
                     return {
-                        id: isVipin ? "vipins-uuid" : "mock-admin-id",
+                        id: "mock-admin-id",
                         email: credentials.email,
-                        name: isVipin ? "Vipin (System)" : "System Admin",
+                        name: "System Admin",
                         role: "SUPER_ADMIN",
                         tenantId: "d1787c8a-785b-4e8c-9c7a-b4c17ec9c645",
                         tenant: {

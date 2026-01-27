@@ -72,7 +72,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                 { id: 'dnd-builder', name: 'Drag-and-Drop Builder', icon: '🧱', href: '/admin/dnd-builder' },
                 { id: 'navigation', name: 'Storefront Navigation', icon: '🧭', href: '/admin/navigation' },
                 { id: 'pages', name: 'Pages & Content', icon: '📄', href: '/admin/pages' },
-
+                { id: 'templates', name: 'Template Library', icon: '💎', href: '/admin/templates' },
                 { id: 'forms', name: 'Form Submissions', icon: '📋', href: '/admin/forms' },
                 { name: "Activity Trail", href: "/admin/platform/activity", icon: "📜" },
                 { name: "Settings", href: "/admin/settings", icon: "⚙️" },
@@ -114,9 +114,14 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                 }
                 
                 body {
-                    background-color: #f1f5f9;
-                    color: #1e293b;
+                    margin: 0;
+                    padding: 0;
                     font-family: ${adminTheme === 'antigravity' ? "'Inter', 'Space Grotesk', sans-serif" : "'Inter', sans-serif"};
+                }
+
+                .admin-theme-light, .admin-theme-antigravity, .admin-theme-obsidian, .admin-theme-dark, .admin-theme-glass {
+                    background-color: var(--bg-primary);
+                    color: var(--text-primary);
                 }
 
                 .admin-theme-antigravity .admin-sidebar {
@@ -199,10 +204,10 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                             </div>
                             {!sidebarCollapsed && (
                                 <div className="animate-in fade-in slide-in-from-left-4 duration-500">
-                                    <h1 className="text-base font-900 text-slate-900 tracking-tighter leading-none">
+                                    <h1 className={`text-base font-900 tracking-tighter leading-none ${adminTheme !== 'light' ? 'text-white' : 'text-slate-900'}`}>
                                         {selectedTenant?.name || "Lumina CMS"}
                                     </h1>
-                                    <p className="text-[9px] font-black text-indigo-500 uppercase tracking-[0.2em] mt-1">Operational</p>
+                                    <p className={`text-[9px] font-black uppercase tracking-[0.2em] mt-1 ${adminTheme !== 'light' ? 'text-indigo-400' : 'text-indigo-500'}`}>Operational</p>
                                 </div>
                             )}
                         </div>
@@ -210,7 +215,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                         {/* Toggle Button */}
                         <button
                             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                            className="hidden xl:flex w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 items-center justify-center text-slate-400 hover:text-indigo-600 hover:border-indigo-200 hover:bg-white transition-all shadow-sm"
+                            className={`hidden xl:flex w-8 h-8 rounded-lg items-center justify-center transition-all shadow-sm ${adminTheme !== 'light' ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-200 hover:bg-white'}`}
                         >
                             <span className={`text-xs transition-transform duration-500 ${sidebarCollapsed ? 'rotate-180' : ''}`}>
                                 {sidebarCollapsed ? '→' : '←'}
@@ -237,7 +242,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                                             {section.category}
                                         </h3>
                                     ) : (
-                                        <div className="h-[1px] bg-slate-100 mx-2 my-4" />
+                                        <div className={`h-[1px] mx-2 my-4 ${adminTheme !== 'light' ? 'bg-white/5' : 'bg-slate-100'}`} />
                                     )}
                                     <div className="space-y-1">
                                         {visibleItems.map((item) => (
@@ -306,7 +311,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                                 <span className="text-2xl">☰</span>
                             </button>
                             <div className="flex flex-col">
-                                <h2 className={`text-lg font-900 tracking-tight leading-none ${adminTheme === 'antigravity' ? 'text-white' : 'text-slate-900'}`}>
+                                <h2 className={`text-lg font-900 tracking-tight leading-none ${adminTheme !== 'light' ? 'text-white' : 'text-slate-900'}`}>
                                     {menuItems.flatMap(s => s.items).find(i => isActive(i.href))?.name || 'Omni-Channel Control'}
                                 </h2>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Terminal Session Active</p>

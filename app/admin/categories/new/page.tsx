@@ -4,8 +4,10 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CategoryImageUploader from "@/components/admin/CategoryImageUploader";
+import { useTenant } from "@/contexts/TenantContext";
 
 export default function NewCategoryPage() {
+    const { selectedTenantId } = useTenant();
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [tenantId, setTenantId] = useState("");
@@ -23,16 +25,11 @@ export default function NewCategoryPage() {
     });
 
     useEffect(() => {
-        fetch("/api/tenants/latest")
-            .then((res) => res.json())
-            .then((data) => {
-                if (data.tenant) {
-                    setTenantId(data.tenant.id);
-                    loadCategories(data.tenant.id);
-                }
-            })
-            .catch((err) => console.error("Error loading tenant:", err));
-    }, []);
+        if (selectedTenantId) {
+            setTenantId(selectedTenantId);
+            loadCategories(selectedTenantId);
+        }
+    }, [selectedTenantId]);
 
     const loadCategories = async (tid: string) => {
         try {

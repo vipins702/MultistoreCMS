@@ -79,10 +79,56 @@ function DraggableElement({ element }: DraggableElementProps) {
 
 interface ElementPaletteProps {
     onQuickAdd?: (type: string) => void;
+    templates?: any[];
+    templatesLoading?: boolean;
 }
 
-export default function ElementPalette({ onQuickAdd }: ElementPaletteProps) {
-    const [expandedCategory, setExpandedCategory] = useState<string | null>('layout');
+function DraggableTemplate({ template }: { template: any }) {
+    const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+        id: `palette-template-${template.id}`,
+        data: {
+            type: 'template',
+            templateData: template,
+            fromPalette: true,
+        },
+    });
+
+    const style = {
+        transform: CSS.Translate.toString(transform),
+        opacity: isDragging ? 0.5 : 1,
+    };
+
+    return (
+        <div
+            ref={setNodeRef}
+            style={style}
+            {...listeners}
+            {...attributes}
+            className={`
+                flex items-center gap-3 p-3 bg-indigo-50/30 border-2 border-indigo-100/50 rounded-xl
+                hover:border-indigo-400 hover:bg-indigo-50 cursor-grab active:cursor-grabbing
+                transition-all group select-none relative overflow-hidden
+                ${isDragging ? 'ring-2 ring-indigo-500 shadow-xl z-50' : ''}
+            `}
+        >
+            <div className="absolute top-0 right-0 w-8 h-8 bg-indigo-500/5 rounded-full -mr-4 -mt-4" />
+            <span className="w-8 h-8 flex items-center justify-center bg-white rounded-lg group-hover:bg-indigo-600 text-indigo-500 group-hover:text-white transition-all shadow-sm">
+                💎
+            </span>
+            <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-black text-slate-800 uppercase tracking-widest truncate group-hover:text-indigo-700">
+                    {template.name}
+                </p>
+                <p className="text-[8px] text-slate-400 font-bold uppercase tracking-tighter truncate">
+                    {template.category} block
+                </p>
+            </div>
+        </div>
+    );
+}
+
+export default function ElementPalette({ onQuickAdd, templates = [], templatesLoading = false }: ElementPaletteProps) {
+    const [expandedCategory, setExpandedCategory] = useState<string | null>('templates');
     const [searchQuery, setSearchQuery] = useState('');
 
     const categories = getAllCategories();
@@ -130,34 +176,66 @@ export default function ElementPalette({ onQuickAdd }: ElementPaletteProps) {
                     </div>
                 ) : (
                     // Category Accordions
-                    categories.map((category) => {
-                        const elements = getElementsByCategory(category);
-                        const isExpanded = expandedCategory === category;
+                    <>
+                        {/* Templates Category first if any */}
+                        <div className="bg-indigo-500/5 rounded-xl border border-indigo-100 overflow-hidden mb-4">
+                            <button
+                                onClick={() => setExpandedCategory(expandedCategory === 'templates' ? null : 'templates')}
+                                className="w-full flex items-center justify-between p-3 hover:bg-indigo-500/10 transition-colors"
+                            >
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm font-black text-indigo-600 uppercase tracking-widest italic">💎 Templates</span>
+                                    {templatesLoading && <div className="w-3 h-3 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />}
+                                </div>
+                                <span className={`text-indigo-400 transition-transform ${expandedCategory === 'templates' ? 'rotate-180' : ''}`}>
+                                    ▼
+                                </span>
+                            </button>
 
-                        return (
-                            <div key={category} className="bg-white rounded-xl border border-slate-100 overflow-hidden">
-                                <button
-                                    onClick={() => setExpandedCategory(isExpanded ? null : category)}
-                                    className="w-full flex items-center justify-between p-3 hover:bg-slate-50 transition-colors"
-                                >
-                                    <span className="text-sm font-bold text-slate-700">
-                                        {getCategoryLabel(category)}
-                                    </span>
-                                    <span className={`text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
-                                        ▼
-                                    </span>
-                                </button>
+                            {expandedCategory === 'templates' && (
+                                <div className="p-3 pt-0 space-y-2">
+                                    {templates.length > 0 ? (
+                                        templates.map((t) => (
+                                            <DraggableTemplate key={t.id} template={t} />
+                                        ))
+                                    ) : (
+                                        <p className="text-[10px] text-indigo-400 text-center py-4 font-bold uppercase tracking-widest opacity-60">
+                                            {templatesLoading ? 'Loading patterns...' : 'No templates found'}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
 
-                                {isExpanded && (
-                                    <div className="p-2 pt-0 space-y-2">
-                                        {elements.map((element) => (
-                                            <DraggableElement key={element.type} element={element} />
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })
+                        {categories.map((category) => {
+                            const elements = getElementsByCategory(category);
+                            const isExpanded = expandedCategory === category;
+
+                            return (
+                                <div key={category} className="bg-white rounded-xl border border-slate-100 overflow-hidden">
+                                    <button
+                                        onClick={() => setExpandedCategory(isExpanded ? null : category)}
+                                        className="w-full flex items-center justify-between p-3 hover:bg-slate-50 transition-colors"
+                                    >
+                                        <span className="text-sm font-bold text-slate-700">
+                                            {getCategoryLabel(category)}
+                                        </span>
+                                        <span className={`text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
+                                            ▼
+                                        </span>
+                                    </button>
+
+                                    {isExpanded && (
+                                        <div className="p-2 pt-0 space-y-2">
+                                            {elements.map((element) => (
+                                                <DraggableElement key={element.type} element={element} />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </>
                 )}
             </div>
 

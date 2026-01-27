@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useTenant } from "@/contexts/TenantContext";
 import ThemeRenderer from "@/app/store/[slug]/ThemeRenderer";
 import { showToast } from "@/components/ToastProvider";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense } from "react";
 
 function BuilderContent() {
     const { selectedTenantId, allTenants } = useTenant();
     const searchParams = useSearchParams();
+    const router = useRouter();
     const pageId = searchParams.get("pageId");
+    const [availablePages, setAvailablePages] = useState<any[]>([]);
 
     const [menus, setMenus] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -40,8 +42,21 @@ function BuilderContent() {
         if (selectedTenantId) {
             loadConfig();
             loadMenus();
+            loadAvailablePages();
         }
-    }, [selectedTenantId]);
+    }, [selectedTenantId, pageId]);
+
+    const loadAvailablePages = async () => {
+        try {
+            const res = await fetch(`/api/pages?tenantId=${selectedTenantId}`);
+            if (res.ok) {
+                const data = await res.json();
+                setAvailablePages(data.pages || []);
+            }
+        } catch (err) {
+            console.error("Failed to load pages:", err);
+        }
+    };
 
     const loadMenus = async () => {
         try {
@@ -64,14 +79,29 @@ function BuilderContent() {
             setLoading(true);
 
             if (pageId) {
-                // Load specific page config
-                const res = await fetch(`/api/pages?tenantId=${selectedTenantId}`);
+                // Load specific page directly by ID (ensures fresh data)
+                const res = await fetch(`/api/pages/${pageId}`);
                 if (res.ok) {
                     const data = await res.json();
-                    const page = data.pages?.find((p: any) => p.id === pageId);
+                    const page = data.page;
                     if (page) {
                         const rawContent = typeof page.content === 'string' ? JSON.parse(page.content || '{}') : (page.content || {});
-                        const pageSections = rawContent.sections || [];
+
+                        console.log('[Visual Builder] Loaded page content:', rawContent);
+
+                        // Support both formats: 'sections' (Visual Builder) and 'elements' (DnD Builder)
+                        let pageSections = rawContent.sections || [];
+
+                        // If no sections but has elements (from DnD Builder), convert them
+                        if (pageSections.length === 0 && rawContent.elements && rawContent.elements.length > 0) {
+                            console.log('[Visual Builder] Converting elements to sections:', rawContent.elements);
+                            pageSections = rawContent.elements.map((el: any) => ({
+                                id: el.id,
+                                type: el.type,
+                                enabled: true,
+                                settings: el.props || {}
+                            }));
+                        }
 
                         // For pages, we still want global colors/fonts
                         const themeRes = await fetch(`/api/themes/config?tenantId=${selectedTenantId}`);
@@ -137,12 +167,26 @@ function BuilderContent() {
             setSaving(true);
 
             if (pageId) {
-                // Save to Page table (this needs a new API or extended Page API)
+                // Convert sections to elements format for DnD Builder compatibility
+                const elements = config.sections.map((section: any) => ({
+                    id: section.id,
+                    type: section.type,
+                    props: section.settings || {},
+                    children: []
+                }));
+
+                // Save to Page table with dual format for cross-builder compatibility
                 const res = await fetch(`/api/pages/${pageId}`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        content: JSON.stringify({ sections: config.sections })
+                        content: JSON.stringify({
+                            sections: config.sections,  // Visual Builder native format
+                            elements,                    // DnD Builder compatible format
+                            version: 2,
+                            builderType: 'visual',
+                            updatedAt: new Date().toISOString()
+                        })
                     })
                 });
                 if (res.ok) showToast('success', 'Page layout saved!');
@@ -224,18 +268,43 @@ function BuilderContent() {
         <div className="h-[calc(100vh-10rem)] flex overflow-hidden -m-12 bg-slate-950">
             {/* Left Sidebar: Control Panel */}
             <aside className="w-[400px] bg-white border-r border-slate-200 flex flex-col shadow-2xl z-20">
-                <header className="p-8 border-b border-slate-100 flex items-center justify-between">
-                    <div>
+                <header className="p-6 border-b border-slate-100 flex items-center justify-between gap-4">
+                    <div className="flex-1 min-w-0">
                         <h2 className="text-xl font-black text-slate-900 tracking-tighter">Visual Builder</h2>
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Sovereign Storefront Engine</p>
                     </div>
-                    <button
-                        onClick={handleSave}
-                        disabled={saving}
-                        className="btn-primary !px-6 !py-3 !text-[10px] !rounded-xl"
-                    >
-                        {saving ? "Syncing..." : "Deploy"}
-                    </button>
+
+                    {/* Page Selection Dropdown */}
+                    <div className="flex items-center gap-3">
+                        {availablePages.length > 0 && (
+                            <select
+                                value={pageId || ''}
+                                onChange={(e) => {
+                                    const newPageId = e.target.value;
+                                    if (newPageId) {
+                                        router.push(`/admin/builder?pageId=${newPageId}`);
+                                    } else {
+                                        router.push(`/admin/builder`);
+                                    }
+                                }}
+                                className="px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[140px] truncate"
+                            >
+                                <option value="">🌐 Global</option>
+                                {availablePages.map((p) => (
+                                    <option key={p.id} value={p.id}>
+                                        📄 {p.title}
+                                    </option>
+                                ))}
+                            </select>
+                        )}
+                        <button
+                            onClick={handleSave}
+                            disabled={saving}
+                            className="btn-primary !px-5 !py-2.5 !text-[10px] !rounded-xl"
+                        >
+                            {saving ? "Syncing..." : "Deploy"}
+                        </button>
+                    </div>
                 </header>
 
                 {/* Tabs */}
@@ -548,6 +617,73 @@ function BuilderContent() {
                                                         )}
                                                     </div>
                                                 )}
+
+                                                {/* ============ DnD BUILDER ELEMENT TYPES ============ */}
+
+                                                {/* Image Element (from DnD Builder) */}
+                                                {section.type === 'image' && (
+                                                    <>
+                                                        <ImageUploader
+                                                            label="Image"
+                                                            value={section.settings.src}
+                                                            tenantId={selectedTenantId}
+                                                            category="pages"
+                                                            onChange={(v: string) => updateSection(idx, { src: v })}
+                                                        />
+                                                        <EditorInput label="Alt Text" value={section.settings.alt} onChange={(v: string) => updateSection(idx, { alt: v })} />
+                                                    </>
+                                                )}
+
+                                                {/* Heading Element (from DnD Builder) */}
+                                                {section.type === 'heading' && (
+                                                    <>
+                                                        <EditorInput label="Text" value={section.settings.text} onChange={(v: string) => updateSection(idx, { text: v })} />
+                                                        <div>
+                                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Level</label>
+                                                            <select
+                                                                value={section.settings.level || 'h2'}
+                                                                onChange={(e) => updateSection(idx, { level: e.target.value })}
+                                                                className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                            >
+                                                                <option value="h1">H1 - Main Title</option>
+                                                                <option value="h2">H2 - Section Title</option>
+                                                                <option value="h3">H3 - Subsection</option>
+                                                                <option value="h4">H4 - Minor Title</option>
+                                                            </select>
+                                                        </div>
+                                                    </>
+                                                )}
+
+                                                {/* Paragraph Element (from DnD Builder) */}
+                                                {section.type === 'paragraph' && (
+                                                    <EditorTextarea label="Text" value={section.settings.text} onChange={(v: string) => updateSection(idx, { text: v })} />
+                                                )}
+
+                                                {/* Button Element (from DnD Builder) */}
+                                                {section.type === 'button' && (
+                                                    <>
+                                                        <EditorInput label="Button Text" value={section.settings.text} onChange={(v: string) => updateSection(idx, { text: v })} />
+                                                        <EditorInput label="Link URL" value={section.settings.url} onChange={(v: string) => updateSection(idx, { url: v })} />
+                                                    </>
+                                                )}
+
+                                                {/* Video Element (from DnD Builder) */}
+                                                {section.type === 'video' && (
+                                                    <EditorInput label="Video URL" value={section.settings.url} onChange={(v: string) => updateSection(idx, { url: v })} />
+                                                )}
+
+                                                {/* Spacer Element (from DnD Builder) */}
+                                                {section.type === 'spacer' && (
+                                                    <div>
+                                                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Height (px)</label>
+                                                        <input
+                                                            type="number"
+                                                            value={section.settings.height || 48}
+                                                            onChange={(e) => updateSection(idx, { height: parseInt(e.target.value) || 48 })}
+                                                            className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm"
+                                                        />
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
                                     </div>
@@ -839,7 +975,8 @@ function ImageUploader({ label, value, onChange, tenantId, category = "theme" }:
 
             const res = await fetch("/api/upload", {
                 method: "POST",
-                body: formData
+                body: formData,
+                credentials: 'include'  // Ensure auth cookies are sent
             });
 
             if (res.ok) {

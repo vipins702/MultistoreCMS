@@ -191,6 +191,7 @@ model Tenant {
   storage           TenantStorage?
   formSubmissions   FormSubmission[]
   navigationMenus   NavigationMenu[]
+  templates         PageTemplate[]
 
 
   @@map("tenants")
@@ -587,16 +588,19 @@ model Page {
 }
 
 model PageTemplate {
-  id          String   @id @default(uuid())
-  name        String
-  description String?
-  category    String   @default("general") // sales, landing, hero, etc.
-  content     String   // JSON string of BuilderElements
+  id           String   @id @default(uuid())
+  tenantId     String?  // Optional: null means system template
+  name         String
+  description  String?
+  category     String   @default("general") // sales, landing, hero, etc.
+  content      String   @db.Text
   previewImage String?
-  isActive    Boolean  @default(true)
-  isSystem    Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isActive     Boolean  @default(true)
+  isSystem     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant       Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@map("page_templates")
 }
