@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireAdmin, assertTenantOwns } from "@/lib/api-auth";
 
 export async function PATCH(
     request: NextRequest,
     props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const authResult = await requireAdmin();
+        if ("error" in authResult) return authResult.error;
+        const { ctx } = authResult;
+
         const params = await props.params;
         const { id } = params;
         const body = await request.json();
@@ -20,6 +25,9 @@ export async function PATCH(
         if (!existingOrder) {
             return NextResponse.json({ error: "Order not found" }, { status: 404 });
         }
+
+        const ownerErr = assertTenantOwns(ctx, existingOrder.tenantId);
+        if (ownerErr) return ownerErr;
 
         let updatedTrackingNumber = trackingNumber;
 
@@ -129,6 +137,10 @@ export async function GET(
     props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const authResult = await requireAdmin();
+        if ("error" in authResult) return authResult.error;
+        const { ctx } = authResult;
+
         const params = await props.params;
         const { id } = params;
 
@@ -155,6 +167,9 @@ export async function GET(
                 { status: 404 }
             );
         }
+
+        const ownerErr = assertTenantOwns(ctx, order.tenantId);
+        if (ownerErr) return ownerErr;
 
         return NextResponse.json({ order });
     } catch (error) {

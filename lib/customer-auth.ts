@@ -177,7 +177,7 @@ export function getCustomerAuthOptions(tenantSlug: string): NextAuthOptions {
             }
         },
 
-        secret: process.env.NEXTAUTH_SECRET || "your-secret-key-change-in-production",
+        secret: process.env.NEXTAUTH_SECRET,
 
         debug: process.env.NODE_ENV === "development",
     };

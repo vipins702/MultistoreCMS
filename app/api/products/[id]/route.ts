@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireAdmin, assertTenantOwns } from "@/lib/api-auth";
 
 // GET - Fetch single product
 export async function GET(
@@ -44,8 +45,18 @@ export async function PATCH(
     props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const authResult = await requireAdmin();
+        if ("error" in authResult) return authResult.error;
+        const { ctx } = authResult;
+
         const params = await props.params;
         const { id } = params;
+
+        const existing = await prisma.product.findUnique({ where: { id }, select: { tenantId: true } });
+        if (!existing) return NextResponse.json({ error: "Product not found" }, { status: 404 });
+        const ownerErr = assertTenantOwns(ctx, existing.tenantId);
+        if (ownerErr) return ownerErr;
+
         const body = await request.json();
         const {
             name,
@@ -165,8 +176,17 @@ export async function DELETE(
     props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const authResult = await requireAdmin();
+        if ("error" in authResult) return authResult.error;
+        const { ctx } = authResult;
+
         const params = await props.params;
         const { id } = params;
+
+        const toDelete = await prisma.product.findUnique({ where: { id }, select: { tenantId: true } });
+        if (!toDelete) return NextResponse.json({ error: "Product not found" }, { status: 404 });
+        const ownerErr = assertTenantOwns(ctx, toDelete.tenantId);
+        if (ownerErr) return ownerErr;
 
         // Delete product images first
         await prisma.productImage.deleteMany({

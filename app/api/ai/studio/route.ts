@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
+import { requireAdmin } from "@/lib/api-auth";
 
 // LUXE AI STUDIO ENGINE - OPTIMIZED, SECURED, COMPRESSED, & DB-CONFIGURED
 // Helper to get token count (approx)
@@ -30,6 +31,10 @@ export async function POST(request: NextRequest) {
     let tenantId = null;
     let userId = null;
 
+    // Require a valid admin session — AI generation costs API credits.
+    const authResult = await requireAdmin();
+    if ("error" in authResult) return authResult.error;
+
     console.log("⚡ [AI Studio] Incoming Generation Request");
 
     try {
@@ -39,9 +44,9 @@ export async function POST(request: NextRequest) {
         productImage = body.productImage;
         modelImage = body.modelImage;
 
-        // Capture context if sent
-        tenantId = body.tenantId || null;
-        userId = body.userId || null;
+        // Derive context from session (not client-supplied body)
+        tenantId = authResult.ctx.tenantId || body.tenantId || null;
+        userId = authResult.ctx.userId || body.userId || null;
 
         inputTokenCount = estimateTokens(prompt);
 

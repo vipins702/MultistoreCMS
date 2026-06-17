@@ -1,17 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireTenant } from "@/lib/api-auth";
 
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url);
-        const tenantId = searchParams.get("tenantId");
-
-        if (!tenantId) {
-            return NextResponse.json(
-                { error: "Tenant ID is required" },
-                { status: 400 }
-            );
-        }
+        const auth = await requireTenant(searchParams.get("tenantId"));
+        if ("error" in auth) return auth.error;
+        const { tenantId } = auth.ctx;
 
         const [totalOrders, revenueStats, totalProducts, totalCustomers] = await Promise.all([
             prisma.order.count({ where: { tenantId } }),

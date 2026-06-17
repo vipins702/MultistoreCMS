@@ -31,6 +31,17 @@ export async function POST(request: NextRequest) {
         const items = JSON.parse(metadata.items);
 
         try {
+            // Idempotency: Stripe retries webhooks, so bail out if we already
+            // created an order for this checkout session.
+            const existing = await prisma.order.findUnique({
+                where: { stripeSessionId: session.id },
+                select: { id: true },
+            });
+            if (existing) {
+                console.log(`[Stripe Webhook] Session ${session.id} already processed, skipping.`);
+                return NextResponse.json({ received: true });
+            }
+
             // Normalize email
             const normalizedEmail = customerEmail.toLowerCase().trim();
 
@@ -79,6 +90,7 @@ export async function POST(request: NextRequest) {
             const order = await prisma.order.create({
                 data: {
                     orderNumber: `ORD-${Date.now()}`,
+                    stripeSessionId: session.id,
                     tenantId,
                     customerId: customer.id,
                     shippingAddressId: shippingAddress.id,
@@ -99,10 +111,15 @@ export async function POST(request: NextRequest) {
                 },
             });
 
-            // Reduce stock for each product
+            // Reduce stock for each product, but only for products that track
+            // inventory and only when enough stock remains (avoids negative stock).
             for (const item of items) {
-                await prisma.product.update({
-                    where: { id: item.productId },
+                await prisma.product.updateMany({
+                    where: {
+                        id: item.productId,
+                        trackInventory: true,
+                        stock: { gte: item.quantity },
+                    },
                     data: {
                         stock: {
                             decrement: item.quantity

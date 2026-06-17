@@ -484,6 +484,7 @@ model Order {
   status            OrderStatus     @default(PENDING)
   paymentStatus     PaymentStatus   @default(PENDING)
   paymentMethod     String?
+  stripeSessionId   String?         @unique
   trackingNumber    String?
   shippingAddressId String
   notes             String?

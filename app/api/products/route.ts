@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireTenant } from "@/lib/api-auth";
 
 // GET - Fetch products
 export async function GET(request: NextRequest) {
@@ -62,8 +63,12 @@ export async function POST(request: NextRequest) {
         const body = await request.json();
         console.log("📦 Request body:", JSON.stringify(body, null, 2));
 
+        // Authorize and lock the request to a tenant the caller may write to.
+        const auth = await requireTenant(body.tenantId);
+        if ("error" in auth) return auth.error;
+        const { tenantId } = auth.ctx;
+
         const {
-            tenantId,
             name,
             description,
             shortDesc,

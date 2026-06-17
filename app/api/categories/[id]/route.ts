@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireAdmin, assertTenantOwns } from "@/lib/api-auth";
 
 // GET - Fetch single category
 export async function GET(
@@ -44,6 +45,10 @@ export async function PATCH(
     props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const authResult = await requireAdmin();
+        if ("error" in authResult) return authResult.error;
+        const { ctx } = authResult;
+
         const params = await props.params;
         const { id } = params;
         const body = await request.json();
@@ -58,6 +63,12 @@ export async function PATCH(
             isActive,
             displayOrder,
         } = body;
+
+        // Verify ownership
+        const existing = await prisma.category.findUnique({ where: { id }, select: { tenantId: true } });
+        if (!existing) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+        const ownerErr = assertTenantOwns(ctx, existing.tenantId);
+        if (ownerErr) return ownerErr;
 
         // If slug is being updated, check for duplicates
         if (slug) {
@@ -124,8 +135,18 @@ export async function DELETE(
     props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const authResult = await requireAdmin();
+        if ("error" in authResult) return authResult.error;
+        const { ctx } = authResult;
+
         const params = await props.params;
         const { id } = params;
+
+        // Verify ownership before deletion
+        const toDelete = await prisma.category.findUnique({ where: { id }, select: { tenantId: true } });
+        if (!toDelete) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+        const ownerErr = assertTenantOwns(ctx, toDelete.tenantId);
+        if (ownerErr) return ownerErr;
 
         // Check if category has products
         const productsCount = await prisma.product.count({
