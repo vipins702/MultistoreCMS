@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import ProductImageUploader from "@/components/admin/ProductImageUploader";
+import AIGenerateButton from "@/components/ai/AIGenerateButton";
 
 export default function EditProductPage() {
     const router = useRouter();
@@ -254,30 +255,58 @@ export default function EditProductPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
-                                        Intelligence Dossier (Long Description)
-                                    </label>
-                                    <textarea
-                                        value={formData.description}
-                                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                        rows={6}
-                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm placeholder-[var(--admin-text-muted)]/20 shadow-inner"
-                                        placeholder="Synchronize detailed product specifications..."
-                                    />
+                                    <div className="flex items-center justify-between mb-2.5 ml-1">
+                                        <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] opacity-60">
+                                            Intelligence Dossier (Long Description)
+                                        </label>
+                                    </div>
+                                    <div className="flex gap-3">
+                                        <textarea
+                                            value={formData.description}
+                                            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                            rows={6}
+                                            className="flex-1 px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm placeholder-[var(--admin-text-muted)]/20 shadow-inner"
+                                            placeholder="Synchronize detailed product specifications..."
+                                        />
+                                        <div className="pt-1">
+                                            <AIGenerateButton
+                                                contentType="product"
+                                                dataType="long-description"
+                                                data={{ name: formData.name, category: formData.categoryId, price: formData.price }}
+                                                onGenerate={(content) => setFormData({ ...formData, description: content })}
+                                                label="Auto-write"
+                                                size="sm"
+                                            />
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] mb-2.5 ml-1 opacity-60">
-                                        Burst Update (Short Description) *
-                                    </label>
-                                    <textarea
-                                        required
-                                        value={formData.shortDesc}
-                                        onChange={(e) => setFormData({ ...formData, shortDesc: e.target.value })}
-                                        rows={2}
-                                        className="w-full px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm placeholder-[var(--admin-text-muted)]/20 shadow-inner"
-                                        placeholder="High-frequency summary for rapid scanning..."
-                                    />
+                                    <div className="flex items-center justify-between mb-2.5 ml-1">
+                                        <label className="block text-[8px] font-black text-[var(--admin-text-muted)] uppercase tracking-[0.2em] opacity-60">
+                                            Burst Update (Short Description) *
+                                        </label>
+                                    </div>
+                                    <div className="flex gap-3">
+                                        <textarea
+                                            required
+                                            value={formData.shortDesc}
+                                            onChange={(e) => setFormData({ ...formData, shortDesc: e.target.value })}
+                                            rows={2}
+                                            className="flex-1 px-5 py-3.5 bg-[var(--admin-bg-base)]/50 border border-[var(--admin-border)] rounded-xl focus:border-[var(--admin-primary)] focus:outline-none transition-all font-bold text-[var(--admin-text-primary)] text-sm placeholder-[var(--admin-text-muted)]/20 shadow-inner"
+                                            placeholder="High-frequency summary for rapid scanning..."
+                                        />
+                                        <div className="pt-1">
+                                            <AIGenerateButton
+                                                contentType="product"
+                                                dataType="short-description"
+                                                data={{ name: formData.name, category: formData.categoryId, price: formData.price }}
+                                                onGenerate={(content) => setFormData({ ...formData, shortDesc: content })}
+                                                label="Auto-write"
+                                                size="sm"
+                                            />
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div className="grid md:grid-cols-2 gap-6">
