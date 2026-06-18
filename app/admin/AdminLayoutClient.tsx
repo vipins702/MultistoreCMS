@@ -13,7 +13,7 @@ import {
     Palette, Wand2, Grid3X3, Navigation, FileText,
     Gem, ClipboardList, ScrollText, Settings,
     Building2, Cpu, LogOut, User, ExternalLink,
-    Menu, ChevronLeft, ChevronRight, Dot
+    Menu, ChevronLeft, ChevronRight, Dot,
 } from "lucide-react";
 
 interface AdminLayoutClientProps {

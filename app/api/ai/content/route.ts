@@ -1,24 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/api-auth";
 import { recordLog } from "@/lib/logger";
+import { callClaude } from "@/lib/anthropic";
 
 // ── Providers ────────────────────────────────────────────────────────────────
 
 async function generateWithClaude(prompt: string, modelId: string): Promise<string> {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error("ANTHROPIC_API_KEY not configured");
-    const client = new Anthropic({ apiKey });
-    const message = await client.messages.create({
-        model: modelId,
-        max_tokens: 1024,
-        messages: [{ role: "user", content: prompt }],
-    });
-    const block = message.content[0];
-    if (block.type !== "text") throw new Error("Unexpected response type from Claude");
-    return block.text;
+    return callClaude(prompt, modelId, 1024);
 }
 
 async function generateWithGemini(prompt: string): Promise<string> {

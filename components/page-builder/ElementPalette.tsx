@@ -6,7 +6,27 @@ import { useBuilderStore } from '@/lib/page-builder/builder-store';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 
-import * as Icons from 'lucide-react';
+import {
+    Box,
+    Layers,
+    Columns,
+    ArrowUpDown,
+    Type,
+    AlignLeft,
+    Image,
+    Video,
+    MousePointer2,
+    Minus,
+    Grid,
+    GalleryHorizontal,
+    FileText,
+    TextCursorInput,
+    AlignJustify,
+    List,
+    CheckSquare,
+    ChevronDownSquare,
+    Tally2
+} from 'lucide-react';
 
 interface DraggableElementProps {
     element: ElementDefinition;
@@ -29,25 +49,25 @@ function DraggableElement({ element }: DraggableElementProps) {
     // Use definition icon (emojis) as fallback if Lucide icon not found
     const getIcon = () => {
         const iconMap: Record<string, React.ReactNode> = {
-            'container': <Icons.Box size={16} />,
-            'section': <Icons.Layers size={16} />,
-            'columns': <Icons.Columns size={16} />,
-            'spacer': <Icons.ArrowUpDown size={16} />,
-            'heading': <Icons.Type size={16} />,
-            'paragraph': <Icons.AlignLeft size={16} />,
-            'image': <Icons.Image size={16} />,
-            'video': <Icons.Video size={16} />,
-            'button': <Icons.MousePointer2 size={16} />,
-            'divider': <Icons.Minus size={16} />,
-            'product-grid': <Icons.Grid size={16} />,
-            'product-slider': <Icons.GalleryHorizontal size={16} />,
-            'form': <Icons.FileText size={16} />,
-            'input': <Icons.TextCursorInput size={16} />,
-            'textarea': <Icons.AlignJustify size={16} />,
-            'select': <Icons.List size={16} />,
-            'checkbox': <Icons.CheckSquare size={16} />,
-            'accordion': <Icons.ChevronDownSquare size={16} />,
-            'tabs': <Icons.Tally2 size={16} />,
+            'container': <Box size={16} />,
+            'section': <Layers size={16} />,
+            'columns': <Columns size={16} />,
+            'spacer': <ArrowUpDown size={16} />,
+            'heading': <Type size={16} />,
+            'paragraph': <AlignLeft size={16} />,
+            'image': <Image size={16} />,
+            'video': <Video size={16} />,
+            'button': <MousePointer2 size={16} />,
+            'divider': <Minus size={16} />,
+            'product-grid': <Grid size={16} />,
+            'product-slider': <GalleryHorizontal size={16} />,
+            'form': <FileText size={16} />,
+            'input': <TextCursorInput size={16} />,
+            'textarea': <AlignJustify size={16} />,
+            'select': <List size={16} />,
+            'checkbox': <CheckSquare size={16} />,
+            'accordion': <ChevronDownSquare size={16} />,
+            'tabs': <Tally2 size={16} />,
         };
 
         return iconMap[element.type] || <span className="text-sm">{element.icon}</span>;

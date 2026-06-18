@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { recordLog } from "@/lib/logger";
+import { callClaude } from "@/lib/anthropic";
 
 // Category-aware color palettes and design systems
 const CATEGORY_PRESETS = {
@@ -142,17 +142,7 @@ async function generateWithGemini(prompt: string): Promise<string> {
 }
 
 async function generateWithClaude(prompt: string, modelId: string): Promise<string> {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error("ANTHROPIC_API_KEY not configured");
-    const client = new Anthropic({ apiKey });
-    const message = await client.messages.create({
-        model: modelId,
-        max_tokens: 4096,
-        messages: [{ role: "user", content: prompt }],
-    });
-    const block = message.content[0];
-    if (block.type !== "text") throw new Error("Unexpected response type from Claude");
-    return block.text;
+    return callClaude(prompt, modelId, 4096);
 }
 
 /** Reads AI_TEXT_PROVIDER + AI_TEXT_MODEL from DB SystemSettings, falls back to Gemini */

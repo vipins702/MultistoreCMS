@@ -5,7 +5,7 @@ import { BuilderElement, ELEMENT_LIBRARY } from '@/lib/page-builder/element-libr
 import { useDroppable, useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { useSortable, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import * as Icons from 'lucide-react';
+import { ArrowUpDown, Play } from 'lucide-react';
 
 interface CanvasProps {
     isDragActive?: boolean;
@@ -354,7 +354,7 @@ function ElementPreview({ element }: ElementPreviewProps) {
                     className="bg-indigo-50/30 border-2 border-dashed border-indigo-200/50 rounded-xl flex items-center justify-center text-indigo-300 text-[10px] font-black uppercase tracking-widest"
                     style={{ height: props.height || 48 }}
                 >
-                    <Icons.ArrowUpDown size={12} className="mr-2" />
+                    <ArrowUpDown size={12} className="mr-2" />
                     Spacer ({props.height}px)
                 </div>
             );
@@ -364,7 +364,7 @@ function ElementPreview({ element }: ElementPreviewProps) {
                 <div className="aspect-video bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center relative group/video">
                     <div className="absolute inset-0 bg-indigo-600/20 opacity-0 group-hover/video:opacity-100 transition-opacity" />
                     <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white scale-100 group-hover/video:scale-110 transition-transform shadow-xl">
-                        <Icons.Play size={24} fill="currentColor" />
+                        <Play size={24} fill="currentColor" />
                     </div>
                 </div>
             );

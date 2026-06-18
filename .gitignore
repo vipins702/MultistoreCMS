@@ -43,6 +43,8 @@ next-env.d.ts
 # Binary assets — never commit these, use Vercel Blob / CDN
 /public/uploads/
 /public/themes/caketheme_images/
+caketheme_images/
+themes/caketheme_images/
 /public/themes/healthcare/*.png
 /public/themes/healthcare/*.jpg
 /public/themes/**/*.jpg
