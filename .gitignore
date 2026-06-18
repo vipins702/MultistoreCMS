@@ -40,12 +40,16 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local uploads
+# Binary assets — never commit these, use Vercel Blob / CDN
 /public/uploads/
-
-# Binary assets (use CDN/Blob storage instead)
-caketheme_images/
-themes/caketheme_images/
+/public/themes/caketheme_images/
+/public/themes/healthcare/*.png
+/public/themes/healthcare/*.jpg
+/public/themes/**/*.jpg
+/public/themes/**/*.jpeg
+/public/themes/**/*.png
+/public/themes/**/*.gif
+/public/themes/**/*.webp
 prisma/dev.db
 prisma/*.db
 prisma/*.db-journal
