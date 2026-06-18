@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
@@ -129,16 +130,55 @@ const SECTION_TEMPLATES = {
     ]
 };
 
-async function generateWithGemini(prompt: string) {
+// ── Model providers ──────────────────────────────────────────────────────────
+
+async function generateWithGemini(prompt: string): Promise<string> {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("GEMINI_API_KEY not configured");
-
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
     const result = await model.generateContent(prompt);
-    const response = await result.response;
-    return response.text();
+    return result.response.text();
+}
+
+async function generateWithClaude(prompt: string, modelId: string): Promise<string> {
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) throw new Error("ANTHROPIC_API_KEY not configured");
+    const client = new Anthropic({ apiKey });
+    const message = await client.messages.create({
+        model: modelId,
+        max_tokens: 4096,
+        messages: [{ role: "user", content: prompt }],
+    });
+    const block = message.content[0];
+    if (block.type !== "text") throw new Error("Unexpected response type from Claude");
+    return block.text;
+}
+
+/** Reads AI_TEXT_PROVIDER + AI_TEXT_MODEL from DB SystemSettings, falls back to Gemini */
+async function resolveTextProvider(): Promise<{ provider: string; modelId: string }> {
+    try {
+        const p = prisma as any;
+        const Table = p.systemSetting || p.SystemSetting;
+        const rows = await Table.findMany({
+            where: { key: { in: ["AI_TEXT_PROVIDER", "AI_TEXT_MODEL"] } },
+        });
+        const provider = rows.find((r: any) => r.key === "AI_TEXT_PROVIDER")?.value || "gemini";
+        const modelId = rows.find((r: any) => r.key === "AI_TEXT_MODEL")?.value || "gemini-1.5-flash";
+        return { provider, modelId };
+    } catch {
+        return { provider: "gemini", modelId: "gemini-1.5-flash" };
+    }
+}
+
+async function generateText(prompt: string): Promise<{ text: string; provider: string; modelId: string }> {
+    const { provider, modelId } = await resolveTextProvider();
+    if (provider === "claude") {
+        const text = await generateWithClaude(prompt, modelId);
+        return { text, provider, modelId };
+    }
+    const text = await generateWithGemini(prompt);
+    return { text, provider, modelId };
 }
 
 export async function POST(request: NextRequest) {
@@ -248,7 +288,7 @@ RESPONSE FORMAT - Respond ONLY with valid JSON (no markdown, no explanation):
 
 Generate complete, realistic content for each section. Make hero text compelling, CTAs action-oriented, and all copy professional. Include placeholder image URLs from Unsplash that match the business category.`;
 
-        const aiResponse = await generateWithGemini(aiPrompt);
+        const { text: aiResponse, provider: usedProvider, modelId: usedModel } = await generateText(aiPrompt);
 
         // Parse the AI response
         let themeConfig;
@@ -296,7 +336,9 @@ Generate complete, realistic content for each section. Make hero text compelling
                     heading: themeConfig.siteSettings?.theme?.fonts?.heading,
                     body: themeConfig.siteSettings?.theme?.fonts?.body
                 },
-                colors: themeConfig.siteSettings?.theme?.colors
+                colors: themeConfig.siteSettings?.theme?.colors,
+                aiProvider: usedProvider,
+                aiModel: usedModel,
             }
         });
 

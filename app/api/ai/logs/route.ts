@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireTenant } from "@/lib/api-auth";
 
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url);
-        const tenantId = searchParams.get('tenantId');
+        const auth = await requireTenant(searchParams.get("tenantId"));
+        if ("error" in auth) return auth.error;
+        const { tenantId } = auth.ctx;
 
         // Pagination
         const page = parseInt(searchParams.get('page') || '1');
         const limit = parseInt(searchParams.get('limit') || '50');
         const skip = (page - 1) * limit;
-
-        if (!tenantId) {
-            return NextResponse.json({ error: "Tenant ID required" }, { status: 400 });
-        }
 
         // Fetch logs
         const logs = await prisma.aILog.findMany({

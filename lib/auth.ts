@@ -155,29 +155,6 @@ export const authOptions: NextAuthOptions = {
                     console.error("🚨 Database login error:", error.message || error);
                 }
 
-                // Failsafe: Mock Admin for Vercel/Demo
-                const isSystemAdmin = (credentials.email === "admin@example.com" && credentials.password === "password123");
-
-                if (isSystemAdmin) {
-                    console.log("🛡️ Falling back to HARDCODED failsafe credentials");
-                    const firstTenant = await prisma.tenant.findFirst({
-                        orderBy: { createdAt: 'asc' }
-                    });
-
-                    return {
-                        id: "mock-admin-id",
-                        email: credentials.email,
-                        name: "System Admin",
-                        role: "SUPER_ADMIN",
-                        tenantId: firstTenant?.id || "d1787c8a-785b-4e8c-9c7a-b4c17ec9c645", // Last resort fallback
-                        tenant: {
-                            id: firstTenant?.id || "d1787c8a-785b-4e8c-9c7a-b4c17ec9c645",
-                            name: firstTenant?.name || "Anna Beauty Parlour",
-                            slug: firstTenant?.slug || "anna-beauty"
-                        }
-                    } as any;
-                }
-
                 console.error("🚫 Login failed: Invalid credentials");
                 throw new Error("Invalid email or password");
             }
@@ -244,7 +221,7 @@ export const authOptions: NextAuthOptions = {
         }
     },
 
-    secret: process.env.NEXTAUTH_SECRET || "your-secret-key-change-in-production",
+    secret: process.env.NEXTAUTH_SECRET,
 
     debug: process.env.NODE_ENV === "development",
 };

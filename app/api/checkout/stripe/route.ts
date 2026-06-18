@@ -26,19 +26,83 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Create line items for Stripe
-        const line_items = items.map((item: any) => ({
-            price_data: {
-                currency: 'inr',
-                product_data: {
-                    name: item.name,
-                    description: item.description || '',
-                    images: item.image ? [item.image] : [],
-                },
-                unit_amount: Math.round(item.price * 100), // Stripe expects amount in cents/paisa
+        // SECURITY: never trust prices from the client. Re-fetch every product
+        // from the DB (scoped to this tenant) and build the order from the
+        // authoritative server-side price. The client may only choose product +
+        // quantity.
+        const requestedIds: string[] = items
+            .map((i: any) => i.productId)
+            .filter(Boolean);
+
+        if (requestedIds.length !== items.length) {
+            return NextResponse.json(
+                { error: "Each cart item must include a productId" },
+                { status: 400 }
+            );
+        }
+
+        const products = await prisma.product.findMany({
+            where: {
+                id: { in: requestedIds },
+                tenantId,
+                isActive: true,
+                status: "published",
             },
-            quantity: item.quantity,
-        }));
+            include: { images: { where: { isPrimary: true }, take: 1 } },
+        });
+
+        const productById = new Map(products.map((p) => [p.id, p]));
+
+        // Build trusted line items + a sanitized item list for the webhook.
+        const line_items = [];
+        const trustedItems = [];
+
+        for (const item of items) {
+            const product = productById.get(item.productId);
+            if (!product) {
+                return NextResponse.json(
+                    { error: `Product ${item.productId} is unavailable` },
+                    { status: 400 }
+                );
+            }
+
+            const quantity = Number.parseInt(item.quantity, 10);
+            if (!Number.isInteger(quantity) || quantity < 1) {
+                return NextResponse.json(
+                    { error: `Invalid quantity for ${product.name}` },
+                    { status: 400 }
+                );
+            }
+
+            if (product.trackInventory && product.stock < quantity) {
+                return NextResponse.json(
+                    { error: `Insufficient stock for ${product.name}` },
+                    { status: 409 }
+                );
+            }
+
+            const imageUrl = product.images[0]?.url;
+
+            line_items.push({
+                price_data: {
+                    currency: "inr",
+                    product_data: {
+                        name: product.name,
+                        description: product.shortDesc || "",
+                        images: imageUrl ? [imageUrl] : [],
+                    },
+                    unit_amount: Math.round(product.price * 100), // server-trusted price
+                },
+                quantity,
+            });
+
+            trustedItems.push({
+                productId: product.id,
+                quantity,
+                price: product.price,
+                name: product.name,
+            });
+        }
 
         // Create Checkout Session
         const session = await stripe.checkout.sessions.create({
@@ -52,13 +116,9 @@ export async function POST(request: NextRequest) {
                 tenantId,
                 customerEmail,
                 customerName,
-                // Store item info in metadata to reconstruct order if needed
-                items: JSON.stringify(items.map((i: any) => ({
-                    productId: i.productId,
-                    quantity: i.quantity,
-                    price: i.price,
-                    name: i.name
-                })))
+                // Store the server-validated items so the webhook reconstructs
+                // the order from trusted data, not anything the client sent.
+                items: JSON.stringify(trustedItems),
             },
         });
 

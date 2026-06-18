@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireAdmin, assertTenantOwns } from "@/lib/api-auth";
 
 export async function GET(
     request: NextRequest,
     props: { params: Promise<{ id: string }> }
 ) {
     try {
+        const authResult = await requireAdmin();
+        if ("error" in authResult) return authResult.error;
+        const { ctx } = authResult;
+
         const params = await props.params;
         const { id } = params;
 
@@ -42,6 +47,9 @@ export async function GET(
                 { status: 404 }
             );
         }
+
+        const ownerErr = assertTenantOwns(ctx, customer.tenantId);
+        if (ownerErr) return ownerErr;
 
         // Calculate 360 Metrics
         const totalSpent = customer.orders.reduce((sum: number, order: any) => sum + order.total, 0);

@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireTenant } from "@/lib/api-auth";
 
 // GET - Fetch orders for admin panel
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url);
-        const tenantId = searchParams.get("tenantId");
-
-        if (!tenantId) {
-            return NextResponse.json(
-                { error: "Tenant ID is required" },
-                { status: 400 }
-            );
-        }
+        const auth = await requireTenant(searchParams.get("tenantId"));
+        if ("error" in auth) return auth.error;
+        const { tenantId } = auth.ctx;
 
         const orders = await prisma.order.findMany({
             where: { tenantId },
@@ -145,6 +141,52 @@ export async function POST(request: NextRequest) {
             },
         });
 
+        // SECURITY: never trust prices/total from the client. Re-fetch every
+        // product (scoped to this tenant) and compute the order from the
+        // authoritative server-side price.
+        const dbProducts = await prisma.product.findMany({
+            where: {
+                id: { in: items.map((i: any) => i.productId).filter(Boolean) },
+                tenantId,
+                isActive: true,
+                status: "published",
+            },
+        });
+        const dbProductById = new Map(dbProducts.map((p) => [p.id, p]));
+
+        const orderItemsData = [];
+        let subtotal = 0;
+        for (const item of items) {
+            const product = dbProductById.get(item.productId);
+            if (!product) {
+                return NextResponse.json(
+                    { error: `Product ${item.productId} is unavailable` },
+                    { status: 400 }
+                );
+            }
+            const quantity = Number.parseInt(item.quantity, 10);
+            if (!Number.isInteger(quantity) || quantity < 1) {
+                return NextResponse.json(
+                    { error: `Invalid quantity for ${product.name}` },
+                    { status: 400 }
+                );
+            }
+            if (product.trackInventory && product.stock < quantity) {
+                return NextResponse.json(
+                    { error: `Insufficient stock for ${product.name}` },
+                    { status: 409 }
+                );
+            }
+            subtotal += product.price * quantity;
+            orderItemsData.push({
+                productId: product.id,
+                productName: product.name,
+                quantity,
+                price: product.price,
+                total: product.price * quantity,
+            });
+        }
+
         // Create order
         const order = await prisma.order.create({
             data: {
@@ -152,19 +194,13 @@ export async function POST(request: NextRequest) {
                 tenantId,
                 customerId: customer.id,
                 status: "PENDING",
-                total: parseFloat(total),
-                subtotal: parseFloat(total),
+                total: subtotal,
+                subtotal: subtotal,
                 shippingAddressId: shippingAddr.id,
                 paymentMethod: paymentMethod || "COD",
                 paymentStatus: "PENDING",
                 items: {
-                    create: items.map((item: any) => ({
-                        productId: item.productId,
-                        productName: item.name,
-                        quantity: item.quantity,
-                        price: item.price,
-                        total: item.price * item.quantity,
-                    })),
+                    create: orderItemsData,
                 },
             },
             include: {
@@ -176,10 +212,15 @@ export async function POST(request: NextRequest) {
             },
         });
 
-        // Reduce stock for each product
-        for (const item of items) {
-            await prisma.product.update({
-                where: { id: item.productId },
+        // Reduce stock only for inventory-tracked products, guarded against
+        // going negative.
+        for (const item of orderItemsData) {
+            await prisma.product.updateMany({
+                where: {
+                    id: item.productId,
+                    trackInventory: true,
+                    stock: { gte: item.quantity },
+                },
                 data: {
                     stock: {
                         decrement: item.quantity

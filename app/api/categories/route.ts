@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireTenant } from "@/lib/api-auth";
 
 // GET - Fetch categories
 export async function GET(request: NextRequest) {
     try {
         const searchParams = request.nextUrl.searchParams;
-        const tenantId = searchParams.get("tenantId");
-
-        if (!tenantId) {
-            return NextResponse.json(
-                { error: "tenantId is required" },
-                { status: 400 }
-            );
-        }
+        const auth = await requireTenant(searchParams.get("tenantId"));
+        if ("error" in auth) return auth.error;
+        const { tenantId } = auth.ctx;
 
         const categories = await prisma.category.findMany({
             where: { tenantId },
@@ -38,8 +34,11 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
+        const auth = await requireTenant(body.tenantId);
+        if ("error" in auth) return auth.error;
+        const { tenantId } = auth.ctx;
+
         const {
-            tenantId,
             name,
             description,
             slug,
@@ -50,7 +49,7 @@ export async function POST(request: NextRequest) {
         } = body;
 
         // Validation
-        if (!tenantId || !name) {
+        if (!name) {
             return NextResponse.json(
                 { error: "Missing required fields: tenantId, name" },
                 { status: 400 }

@@ -1,17 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireTenant } from "@/lib/api-auth";
 
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url);
-        const tenantId = searchParams.get("tenantId");
-
-        if (!tenantId) {
-            return NextResponse.json(
-                { success: false, error: "Tenant ID is required" },
-                { status: 400 }
-            );
-        }
+        const auth = await requireTenant(searchParams.get("tenantId"));
+        if ("error" in auth) return auth.error;
+        const { tenantId } = auth.ctx;
 
         const menus = await prisma.navigationMenu.findMany({
             where: { tenantId },
@@ -32,14 +28,15 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { name, handle, tenantId, items, isActive } = body;
+        const { name, handle, items, isActive } = body;
 
-        console.log("Creating menu for tenant:", tenantId, "handle:", handle);
-        console.log("Prisma navigationMenu model:", (prisma as any).navigationMenu);
+        const auth = await requireTenant(body.tenantId);
+        if ("error" in auth) return auth.error;
+        const { tenantId } = auth.ctx;
 
-        if (!name || !handle || !tenantId) {
+        if (!name || !handle) {
             return NextResponse.json(
-                { success: false, error: "Missing required fields" },
+                { success: false, error: "name and handle are required" },
                 { status: 400 }
             );
         }
