@@ -1,17 +1,20 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   images: { unoptimized: true },
-
-  // Suppress hydration warnings from browser extensions
   reactStrictMode: true,
+  productionBrowserSourceMaps: false,
 
   experimental: {
-    // Increase body size limit for large image uploads
     serverActions: {
       bodySizeLimit: '10mb',
     },
+    // Optimize bundling
+    optimizePackageImports: [
+      '@anthropic-ai/sdk',
+      '@google/generative-ai',
+      'lucide-react',
+    ],
   },
 };
 
