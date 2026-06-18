@@ -1,15 +1,5 @@
 {
-  "buildCommand": "npx prisma generate && next build",
   "outputDirectory": ".next",
   "installCommand": "npm ci",
-  "framework": "nextjs",
-  "regions": ["sfo1"],
-  "env": {
-    "SKIP_DB_PUSH": "true"
-  },
-  "build": {
-    "env": {
-      "SKIP_DB_PUSH": "true"
-    }
-  }
+  "framework": "nextjs"
 }
