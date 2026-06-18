@@ -9,3 +9,20 @@ prisma/seed*.ts
 .claude/
 SETUP*.txt
 AI-CONFIG-README.md
+
+# Dev/debug scripts
+check-*.js
+debug-*.js
+test-*.js
+seed-*.js
+list-*.js
+make-*.js
+migrate-*.js
+verify-*.js
+create-*.js
+update-*.js
+quick-*.js
+*.bat
+*.ps1
+proxy.ts
+

@@ -42,3 +42,16 @@ next-env.d.ts
 
 # local uploads
 /public/uploads/
+
+# Binary assets (use CDN/Blob storage instead)
+caketheme_images/
+themes/caketheme_images/
+prisma/dev.db
+prisma/*.db
+prisma/*.db-journal
+
+# AI agent session logs
+.agent/
+
+# Dev/debug scripts
+*.bat
