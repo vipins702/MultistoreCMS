@@ -1,38 +1,37 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import StorefrontElementRenderer from '@/components/storefront/StorefrontElementRenderer';
-import {
-    AnnouncementBar,
-    Header,
-    HeroSlider,
-    CategoryStrip,
-    ProductGrid,
-    ProductSlider,
-    PromoBanner,
-    Features,
-    SocialFeed,
-    Newsletter,
-    Footer
-} from './components';
 
-// Healthcare Theme Components
-import {
-    TopInfoBar,
-    HealthcareHeader,
-    HealthcareHero,
-    TrustStrip,
-    HealthcareCategoryCards,
-    HealthcareProductGrid,
-    WhyChooseUs,
-    ComplianceSection,
-    GlobalExportSection,
-    QuoteForm,
-    HealthcareTestimonials,
-    HealthcareFooter
-} from './themes/healthcare';
+// Dynamically imported components
+const AnnouncementBar = dynamic(() => import('./components').then(mod => mod.AnnouncementBar));
+const Header = dynamic(() => import('./components').then(mod => mod.Header));
+const HeroSlider = dynamic(() => import('./components').then(mod => mod.HeroSlider));
+const CategoryStrip = dynamic(() => import('./components').then(mod => mod.CategoryStrip));
+const ProductGrid = dynamic(() => import('./components').then(mod => mod.ProductGrid));
+const ProductSlider = dynamic(() => import('./components').then(mod => mod.ProductSlider));
+const PromoBanner = dynamic(() => import('./components').then(mod => mod.PromoBanner));
+const Features = dynamic(() => import('./components').then(mod => mod.Features));
+const SocialFeed = dynamic(() => import('./components').then(mod => mod.SocialFeed));
+const Newsletter = dynamic(() => import('./components').then(mod => mod.Newsletter));
+const Footer = dynamic(() => import('./components').then(mod => mod.Footer));
 
-import CakeScrollytelling from './themes/scrollytelling/CakeScrollytelling';
+// Dynamically imported Healthcare Theme Components
+const TopInfoBar = dynamic(() => import('./themes/healthcare').then(mod => mod.TopInfoBar));
+const HealthcareHeader = dynamic(() => import('./themes/healthcare').then(mod => mod.HealthcareHeader));
+const HealthcareHero = dynamic(() => import('./themes/healthcare').then(mod => mod.HealthcareHero));
+const TrustStrip = dynamic(() => import('./themes/healthcare').then(mod => mod.TrustStrip));
+const HealthcareCategoryCards = dynamic(() => import('./themes/healthcare').then(mod => mod.HealthcareCategoryCards));
+const HealthcareProductGrid = dynamic(() => import('./themes/healthcare').then(mod => mod.HealthcareProductGrid));
+const WhyChooseUs = dynamic(() => import('./themes/healthcare').then(mod => mod.WhyChooseUs));
+const ComplianceSection = dynamic(() => import('./themes/healthcare').then(mod => mod.ComplianceSection));
+const GlobalExportSection = dynamic(() => import('./themes/healthcare').then(mod => mod.GlobalExportSection));
+const QuoteForm = dynamic(() => import('./themes/healthcare').then(mod => mod.QuoteForm));
+const HealthcareTestimonials = dynamic(() => import('./themes/healthcare').then(mod => mod.HealthcareTestimonials));
+const HealthcareFooter = dynamic(() => import('./themes/healthcare').then(mod => mod.HealthcareFooter));
+
+const CakeScrollytelling = dynamic(() => import('./themes/scrollytelling/CakeScrollytelling'));
 
 export function DynamicSectionRenderer({ section, tenant, products, categories, slug, navigationMenus = [] }: any) {
     if (!section.enabled) return null;
