@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { headers } from "next/headers";
 import Link from "next/link";
 import { getTenantByHost } from "@/lib/tenant-server";

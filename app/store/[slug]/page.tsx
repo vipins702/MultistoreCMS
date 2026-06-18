@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import ThemeRenderer from "./ThemeRenderer";
 
+export const dynamic = "force-dynamic";
+
 interface StorePageProps {
     params: Promise<{ slug: string }>;
 }
