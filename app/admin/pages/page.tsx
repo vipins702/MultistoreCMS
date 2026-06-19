@@ -113,20 +113,14 @@ export default function PagesManagement() {
                                 </p>
 
                                 <div className="space-y-2">
-                                    <Link
-                                        href={`/admin/builder?pageId=${page.id}`}
-                                        className="flex-1 w-full py-3 bg-indigo-600 text-white font-900 rounded-xl text-[10px] uppercase tracking-widest hover:bg-indigo-700 transition-all text-center block"
-                                    >
-                                        Visual Store Builder
-                                    </Link>
                                     <div className="flex items-center gap-2">
                                         <Link
                                             href={`/admin/dnd-builder?pageId=${page.id}`}
-                                            className="flex-1 py-3 bg-slate-100 text-slate-600 font-800 rounded-xl text-[10px] uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-all text-center"
+                                            className="flex-1 w-full py-3 bg-indigo-600 text-white font-900 rounded-xl text-[10px] uppercase tracking-widest hover:bg-indigo-700 transition-all text-center block shadow-md shadow-indigo-500/20"
                                         >
-                                            Drag & Drop
+                                            Canvas Editor
                                         </Link>
-                                        <button className="px-4 py-3 bg-slate-50 text-slate-400 hover:text-rose-500 rounded-xl transition-all">
+                                        <button className="px-4 py-3 bg-slate-50 text-slate-400 hover:bg-rose-50 hover:text-rose-500 rounded-xl transition-all border border-slate-100">
                                             🗑️
                                         </button>
                                     </div>

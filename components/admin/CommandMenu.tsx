@@ -110,16 +110,43 @@ export function CommandMenu({ userRole }: { userRole?: string }) {
                             </Command.Item>
                         </Command.Group>
 
-                        <Command.Group heading="Experience" className="px-2 py-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-black [&_[cmdk-group-heading]]:text-indigo-400 [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.2em]">
-                            <Command.Item onSelect={() => runCommand(() => router.push('/admin/builder'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
-                                <Wand2 className="w-4 h-4 opacity-50" />
-                                <span className="font-semibold text-sm">Visual Store Builder</span>
-                            </Command.Item>
-                            <Command.Item onSelect={() => runCommand(() => router.push('/admin/settings'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
-                                <Settings className="w-4 h-4 opacity-50" />
-                                <span className="font-semibold text-sm">Store Settings</span>
-                            </Command.Item>
-                        </Command.Group>
+                    <Command.Group heading="Storefront" className="px-2 py-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-black [&_[cmdk-group-heading]]:text-indigo-400 [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.2em]">
+                        <Command.Item onSelect={() => runCommand(() => router.push('/admin/themes'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
+                            <Palette className="w-4 h-4 opacity-50" />
+                            <span className="font-semibold text-sm">Theme Library</span>
+                        </Command.Item>
+                        <Command.Item onSelect={() => runCommand(() => router.push('/admin/builder'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
+                            <Wand2 className="w-4 h-4 opacity-50" />
+                            <span className="font-semibold text-sm">Theme Customizer</span>
+                        </Command.Item>
+                        <Command.Item onSelect={() => runCommand(() => router.push('/admin/pages'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
+                            <FileText className="w-4 h-4 opacity-50" />
+                            <span className="font-semibold text-sm">Pages & Content</span>
+                        </Command.Item>
+                        <Command.Item onSelect={() => runCommand(() => router.push('/admin/navigation'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
+                            <Navigation className="w-4 h-4 opacity-50" />
+                            <span className="font-semibold text-sm">Store Navigation</span>
+                        </Command.Item>
+                    </Command.Group>
+
+                    <Command.Group heading="Configuration" className="px-2 py-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-black [&_[cmdk-group-heading]]:text-indigo-400 [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.2em]">
+                        <Command.Item onSelect={() => runCommand(() => router.push('/admin/templates'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
+                            <Gem className="w-4 h-4 opacity-50" />
+                            <span className="font-semibold text-sm">Template Library</span>
+                        </Command.Item>
+                        <Command.Item onSelect={() => runCommand(() => router.push('/admin/forms'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
+                            <ClipboardList className="w-4 h-4 opacity-50" />
+                            <span className="font-semibold text-sm">Form Submissions</span>
+                        </Command.Item>
+                        <Command.Item onSelect={() => runCommand(() => router.push('/admin/platform/activity'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
+                            <ScrollText className="w-4 h-4 opacity-50" />
+                            <span className="font-semibold text-sm">Activity Trail</span>
+                        </Command.Item>
+                        <Command.Item onSelect={() => runCommand(() => router.push('/admin/settings'))} className="flex items-center gap-4 px-4 py-3 rounded-2xl cursor-pointer transition-colors text-slate-700">
+                            <Settings className="w-4 h-4 opacity-50" />
+                            <span className="font-semibold text-sm">Store Settings</span>
+                        </Command.Item>
+                    </Command.Group>
 
                         {isSuperAdmin && (
                             <Command.Group heading="Platform (Super Admin)" className="px-2 py-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-black [&_[cmdk-group-heading]]:text-rose-400 [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.2em]">

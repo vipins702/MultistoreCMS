@@ -77,13 +77,17 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
             ]
         },
         {
-            category: "Experience",
+            category: "Storefront",
             items: [
                 { name: 'Theme Library', Icon: Palette, href: '/admin/themes' },
-                { name: 'Visual Store Builder', Icon: Wand2, href: '/admin/builder' },
-                { name: 'Drag-and-Drop Builder', Icon: Grid3X3, href: '/admin/dnd-builder' },
-                { name: 'Storefront Navigation', Icon: Navigation, href: '/admin/navigation' },
+                { name: 'Theme Customizer', Icon: Wand2, href: '/admin/builder' },
                 { name: 'Pages & Content', Icon: FileText, href: '/admin/pages' },
+                { name: 'Store Navigation', Icon: Navigation, href: '/admin/navigation' },
+            ]
+        },
+        {
+            category: "Configuration",
+            items: [
                 { name: 'Template Library', Icon: Gem, href: '/admin/templates' },
                 { name: 'Form Submissions', Icon: ClipboardList, href: '/admin/forms' },
                 { name: "Activity Trail", href: "/admin/platform/activity", Icon: ScrollText },
