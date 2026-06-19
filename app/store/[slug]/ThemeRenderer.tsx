@@ -2,7 +2,25 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { motion } from 'framer-motion';
 import StorefrontElementRenderer from '@/components/storefront/StorefrontElementRenderer';
+
+// A reusable premium fade-in wrapper for theme sections
+function AnimatedSection({ children, index }: { children: React.ReactNode, index: number }) {
+    // We do not animate headers/footers aggressively to prevent layout shift
+    if (index === 0) return <>{children}</>;
+    
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
+            {children}
+        </motion.div>
+    );
+}
 
 // Dynamically imported components
 const AnnouncementBar = dynamic(() => import('./components').then(mod => mod.AnnouncementBar));
@@ -232,17 +250,17 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
                         slug={tenant.slug}
                     />
                 ) : (
-                    sections.map((section: any) => (
-                        <DynamicSectionRenderer
-                            key={section.id}
-                            section={section}
-                            tenant={tenant}
-                            products={products}
-                            categories={categories}
-                            slug={tenant.slug}
-                            navigationMenus={navigationMenus}
-                        />
-
+                    sections.map((section: any, index: number) => (
+                        <AnimatedSection key={section.id} index={index}>
+                            <DynamicSectionRenderer
+                                section={section}
+                                tenant={tenant}
+                                products={products}
+                                categories={categories}
+                                slug={tenant.slug}
+                                navigationMenus={navigationMenus}
+                            />
+                        </AnimatedSection>
                     ))
                 )}
             </div>

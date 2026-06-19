@@ -69,22 +69,34 @@ export function HeroSlider({ config }: any) {
 
     const firstSlide = slides[0];
     return (
-        <section className="relative h-[70vh] bg-gray-900">
+        <section className="relative h-[85vh] min-h-[600px] bg-slate-950 flex items-center justify-center overflow-hidden">
             {firstSlide.image ? (
-                <img src={firstSlide.image} alt={firstSlide.title || ''} className="w-full h-full object-cover opacity-70" />
+                <img src={firstSlide.image} alt={firstSlide.title || ''} className="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-overlay" />
             ) : (
-                <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900" />
+                <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-indigo-900 via-slate-900 to-black" />
             )}
-            <div className="absolute inset-0 flex items-center justify-center text-white">
-                <div className="text-center">
-                    <h2 className="text-5xl font-bold mb-4">{firstSlide.title}</h2>
-                    <p className="text-xl mb-8">{firstSlide.subtitle}</p>
-                    {firstSlide.buttonText && (
-                        <button className="bg-white text-black px-8 py-3 font-semibold">
-                            {firstSlide.buttonText}
-                        </button>
-                    )}
-                </div>
+            
+            {/* Subtle Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+            <div className="relative z-10 text-center max-w-5xl mx-auto px-6 flex flex-col items-center">
+                <span className="px-4 py-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-md text-[10px] font-black uppercase tracking-widest text-white mb-8 inline-block">
+                    {config.tagline || "New Collection"}
+                </span>
+                
+                <h2 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter text-white mb-6 leading-[1.1]">
+                    {firstSlide.title}
+                </h2>
+                
+                <p className="text-lg md:text-2xl text-white/80 font-medium mb-12 max-w-2xl leading-relaxed">
+                    {firstSlide.subtitle}
+                </p>
+                
+                {firstSlide.buttonText && (
+                    <button className="bg-white text-slate-900 px-10 py-4 rounded-xl font-black uppercase tracking-widest text-xs hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_0_40px_rgba(255,255,255,0.3)]">
+                        {firstSlide.buttonText}
+                    </button>
+                )}
             </div>
         </section>
     );
@@ -118,20 +130,39 @@ export function CategoryStrip({ config, categories, slug }: any) {
 
 export function ProductGrid({ config, products, slug }: any) {
     return (
-        <section className="py-16 bg-gray-50">
-            <div className="max-w-7xl mx-auto px-4">
-                <h2 className="text-3xl font-bold text-center mb-12">{config.title}</h2>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <section className="py-24 bg-gray-50/50">
+            <div className="max-w-7xl mx-auto px-6">
+                <div className="flex flex-col items-center justify-center mb-16 text-center">
+                    <h2 className="text-4xl font-black tracking-tight text-gray-900 mb-4">{config.title || 'Featured Collection'}</h2>
+                    <div className="w-16 h-1 bg-black rounded-full"></div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     {products.slice(0, config.limit || 4).map((product: any) => (
-                        <div key={product.id} className="bg-white p-4">
-                            <div className="aspect-square bg-gray-200 mb-4">
-                                {product.images?.[0]?.url && (
-                                    <img src={product.images[0].url} alt={product.name} className="w-full h-full object-cover" />
+                        <Link href={`/store/${slug}/product/${product.slug || product.id}`} key={product.id} className="group flex flex-col bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-500">
+                            <div className="aspect-[4/5] bg-gray-100 relative overflow-hidden">
+                                {product.images?.[0]?.url ? (
+                                    <img src={product.images[0].url} alt={product.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                                ) : (
+                                    <div className="absolute inset-0 flex items-center justify-center text-4xl opacity-20">🛍️</div>
                                 )}
+                                {/* Quick Add Button Hover Overlay */}
+                                <div className="absolute inset-x-0 bottom-0 p-4 opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                                    <button className="w-full bg-black/90 backdrop-blur-md text-white py-3 rounded-xl text-sm font-bold shadow-lg hover:bg-black transition-colors">
+                                        View Details
+                                    </button>
+                                </div>
                             </div>
-                            <h3 className="font-semibold mb-2">{product.name}</h3>
-                            <p className="text-lg font-bold">₹{product.price}</p>
-                        </div>
+                            <div className="p-6 flex flex-col flex-1">
+                                <h3 className="font-bold text-gray-900 mb-2 line-clamp-1 group-hover:text-indigo-600 transition-colors">{product.name}</h3>
+                                {product.category?.name && <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4">{product.category.name}</p>}
+                                <div className="mt-auto flex items-end justify-between">
+                                    <p className="text-xl font-black tracking-tight">₹{product.price.toLocaleString('en-IN')}</p>
+                                    {product.comparePrice && product.comparePrice > product.price && (
+                                        <p className="text-sm font-semibold text-gray-400 line-through">₹{product.comparePrice.toLocaleString('en-IN')}</p>
+                                    )}
+                                </div>
+                            </div>
+                        </Link>
                     ))}
                 </div>
             </div>
