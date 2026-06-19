@@ -106,12 +106,12 @@ const CATEGORY_PRESETS = {
     }
 };
 
-// Theme section templates based on category
+// Theme section templates based on category (Must match ThemeRenderer cases exactly)
 const SECTION_TEMPLATES = {
     standard: [
-        "top-bar", "header", "hero-banner", "trust-strip",
-        "category-cards", "featured-products", "why-choose-us",
-        "testimonials", "newsletter", "footer"
+        "announcement", "header", "hero", "categories",
+        "products", "features", "banner", "social",
+        "newsletter", "footer"
     ],
     healthcare: [
         "top-bar", "healthcare-header", "hero-banner", "trust-strip",
@@ -119,14 +119,12 @@ const SECTION_TEMPLATES = {
         "compliance", "global-export", "quote-form", "testimonials", "healthcare-footer"
     ],
     fashion: [
-        "announcement-bar", "fashion-header", "hero-slider", "brand-logos",
-        "categories-grid", "trending-products", "lookbook-section",
-        "instagram-feed", "testimonials", "newsletter", "fashion-footer"
+        "announcement", "header", "hero", "categories",
+        "products", "banner", "social", "newsletter", "footer"
     ],
     electronics: [
-        "promo-bar", "mega-menu-header", "hero-carousel", "flash-deals",
-        "categories-showcase", "bestsellers-grid", "tech-features",
-        "comparison-section", "reviews", "newsletter", "footer"
+        "announcement", "header", "hero", "features",
+        "categories", "products", "banner", "newsletter", "footer"
     ]
 };
 
@@ -136,7 +134,12 @@ async function generateWithGemini(prompt: string): Promise<string> {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("GEMINI_API_KEY not configured");
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ 
+        model: "gemini-1.5-flash",
+        generationConfig: {
+            responseMimeType: "application/json",
+        }
+    });
     const result = await model.generateContent(prompt);
     return result.response.text();
 }
@@ -194,10 +197,13 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "Tenant ID required" }, { status: 400 });
         }
 
-        // Get tenant info for context
+        // Get tenant info and their actual inventory for hyper-tailored copy
         const tenant = await prisma.tenant.findUnique({
             where: { id: tenantId },
-            include: { categories: true }
+            include: { 
+                categories: { take: 5, select: { name: true, slug: true } },
+                products: { take: 5, orderBy: { createdAt: 'desc' }, select: { name: true, price: true, category: { select: { name: true } } } }
+            }
         });
 
         if (!tenant) {
@@ -208,15 +214,23 @@ export async function POST(request: NextRequest) {
         const preset = CATEGORY_PRESETS[category as keyof typeof CATEGORY_PRESETS] || CATEGORY_PRESETS.healthcare;
         const sectionsToInclude = includedSections || SECTION_TEMPLATES[category as keyof typeof SECTION_TEMPLATES] || SECTION_TEMPLATES.standard;
 
+        // Provide product context if available to generate better copy
+        const inventoryContext = tenant.products.length > 0 
+            ? `\nACTUAL STORE INVENTORY (Use these to write realistic copy, hero banners, and featured sections):\n` +
+              tenant.products.map(p => `- ${p.name} ($${p.price}) in ${p.category?.name || 'General'}`).join('\n') +
+              `\nACTUAL STORE CATEGORIES:\n` + tenant.categories.map(c => `- ${c.name}`).join('\n')
+            : "";
+
         // Build AI prompt for theme generation
-        const aiPrompt = `You are a world-class UI/UX designer and e-commerce expert. Generate a complete, production-ready theme configuration for an online store.
+        const aiPrompt = `You are a world-class UI/UX designer and e-commerce conversion expert. Generate a complete, production-ready theme configuration for a new storefront.
 
 BUSINESS CONTEXT:
 - Business Name: ${businessName || tenant.name}
-- Category: ${category} (${preset.description})
+- Industry Category: ${category} (${preset.description})
 - Style Keywords: ${style}, ${preset.mood}
 - Description: ${description || "Professional e-commerce store"}
 ${additionalNotes ? `- User Custom Request: ${additionalNotes}` : ""}
+${inventoryContext}
 
 DESIGN REQUIREMENTS:
 1. Color Palette (using HEX codes):
@@ -227,10 +241,10 @@ DESIGN REQUIREMENTS:
    - Light: Choose from ${JSON.stringify(preset.colors.light)}
    
 2. Typography:
-   - Heading Font: ${preset.fonts.heading} (or suggest alternative Google Font)
-   - Body Font: ${preset.fonts.body} (or suggest alternative Google Font)
+   - Heading Font: ${preset.fonts.heading} (or suggest an elegant Google Font)
+   - Body Font: ${preset.fonts.body} (or suggest a highly readable Google Font)
 
-3. Sections to include: ${sectionsToInclude.join(", ")}
+3. Sections to include (MUST USE EXACT TYPES): ${sectionsToInclude.join(", ")}
 
 SPECIFIC STYLE GUIDELINES for "${style}":
 - If "minimal": Use plenty of whitespace, subtle shadows, and a restricted color palette.
@@ -239,7 +253,13 @@ SPECIFIC STYLE GUIDELINES for "${style}":
 - If "playful": Use rounded corners, soft shadows, and a multiple accent colors.
 - If "modern": Use glassmorphism, subtle gradients, and clean sans-serif fonts.
 
-RESPONSE FORMAT - Respond ONLY with valid JSON (no markdown, no explanation):
+CRITICAL INSTRUCTIONS:
+- Generate complete, highly persuasive, and realistic marketing copy for every section. 
+- Do NOT use generic text like "Lorem ipsum" or "Welcome to our store". 
+- If inventory is provided, mention the specific products and categories in the copy!
+- Include relevant placeholder image URLs from Unsplash (e.g. https://images.unsplash.com/photo-XXX) that perfectly match the business category and style.
+
+RESPONSE FORMAT - Respond ONLY with a valid raw JSON object. Do not include markdown \`\`\`json wrappers.
 {
   "siteSettings": {
     "siteName": "Business Name",
@@ -266,17 +286,24 @@ RESPONSE FORMAT - Respond ONLY with valid JSON (no markdown, no explanation):
   },
   "seo": {
     "global": {
-      "defaultTitle": "SEO optimized title",
-      "defaultDescription": "Compelling meta description under 160 chars"
+      "defaultTitle": "SEO optimized title using business name",
+      "defaultDescription": "Compelling meta description under 160 chars using actual products if available"
     }
   },
   "sections": [
-    // Generate config for each section type listed above
-    // Each section should have: type, id, enabled, settings
+    {
+      "type": "exact-string-from-sections-to-include-list",
+      "id": "unique-id-1",
+      "enabled": true,
+      "settings": {
+        "title": "Compelling Section Title",
+        "subtitle": "Persuasive subtitle",
+        "layout": "grid",
+        "limit": 4
+      }
+    }
   ]
-}
-
-Generate complete, realistic content for each section. Make hero text compelling, CTAs action-oriented, and all copy professional. Include placeholder image URLs from Unsplash that match the business category.`;
+}`;
 
         const { text: aiResponse, provider: usedProvider, modelId: usedModel } = await generateText(aiPrompt);
 
