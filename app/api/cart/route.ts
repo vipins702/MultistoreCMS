@@ -18,11 +18,21 @@ export async function GET(request: NextRequest) {
             where: { customerId },
             include: {
                 product: {
-                    include: {
+                    select: {
+                        id: true,
+                        name: true,
+                        price: true,
+                        comparePrice: true,
+                        slug: true,
+                        stock: true,
                         images: {
                             where: { isPrimary: true },
+                            select: { url: true, alt: true },
+                            take: 1
                         },
-                        category: true,
+                        category: {
+                            select: { name: true, slug: true }
+                        },
                     },
                 },
             },
