@@ -1,5 +1,6 @@
 {
   "outputDirectory": ".next",
-  "installCommand": "npm ci",
+  "installCommand": "npm install",
+  "buildCommand": "npx prisma@6 generate && npx --node-options=\"--max-old-space-size=4096\" next build",
   "framework": "nextjs"
 }
