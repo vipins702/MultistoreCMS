@@ -62,7 +62,7 @@ export default async function RootLayout({
         {/* Google Fonts */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
         />
       </head>
       <body className={`${albertSans.variable} ${outfit.variable} ${playfair.variable} font-sans antialiased`} suppressHydrationWarning>

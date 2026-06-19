@@ -1,41 +1,39 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ArrowRight, ArrowLeft, Loader2, Building2, MapPin, Palette, LayoutGrid, Rocket } from "lucide-react";
 
 const steps = [
     { id: 1, name: "Business", icon: Building2 },
-    { id: 2, name: "Localization", icon: MapPin },
-    { id: 3, name: "Aesthetic", icon: Palette },
-    { id: 4, name: "Structure", icon: LayoutGrid },
+    { id: 2, name: "Region", icon: MapPin },
+    { id: 3, name: "Theme", icon: Palette },
+    { id: 4, name: "Categories", icon: LayoutGrid },
     { id: 5, name: "Deploy", icon: Rocket },
 ];
 
 const themes = [
-    { id: "luxe-beauty", name: "Luxe Beauty", description: "Premium cosmetics and high-end fashion.", colors: ["#000000", "#D4AF37"], industry: "Beauty", isPremium: true },
-    { id: "healthcare", name: "MedEquip Pro", description: "Clean, trustworthy medical aesthetics.", colors: ["#0066B3", "#00A6A6"], industry: "Healthcare", isPremium: false },
-    { id: "cake-scrollytelling", name: "Storyteller", description: "Immersive scroll-driven experience.", colors: ["#1C1917", "#E11D48"], industry: "Creative", isPremium: true },
-    { id: "minimal-clean", name: "Minimal Core", description: "Stripped back, focus on the product.", colors: ["#FAFAFA", "#171717"], industry: "General", isPremium: false },
+    { id: "luxe-beauty", name: "Luxe Beauty", description: "Premium cosmetics and high-end fashion.", colors: ["#D4AF37", "#000000"], industry: "Beauty", isPremium: true },
+    { id: "healthcare", name: "MedEquip Pro", description: "Clean, trustworthy medical aesthetics.", colors: ["#00A6A6", "#0066B3"], industry: "Healthcare", isPremium: false },
+    { id: "cake-scrollytelling", name: "Storyteller", description: "Immersive scroll-driven experience.", colors: ["#E11D48", "#1C1917"], industry: "Creative", isPremium: true },
+    { id: "minimal-clean", name: "Minimal Core", description: "Stripped back, focus on the product.", colors: ["#171717", "#FAFAFA"], industry: "General", isPremium: false },
 ];
 
 const countries = [
-    { code: "US", name: "United States", currency: "USD", symbol: "$" },
-    { code: "GB", name: "United Kingdom", currency: "GBP", symbol: "£" },
-    { code: "IN", name: "India", currency: "INR", symbol: "₹" },
-    { code: "CA", name: "Canada", currency: "CAD", symbol: "C$" },
-    { code: "AU", name: "Australia", currency: "AUD", symbol: "A$" },
+    { code: "US", name: "United States", currency: "USD", flag: "🇺🇸" },
+    { code: "GB", name: "United Kingdom", currency: "GBP", flag: "🇬🇧" },
+    { code: "IN", name: "India", currency: "INR", flag: "🇮🇳" },
+    { code: "CA", name: "Canada", currency: "CAD", flag: "🇨🇦" },
+    { code: "AU", name: "Australia", currency: "AUD", flag: "🇦🇺" },
 ];
 
 export default function PremiumOnboarding() {
-    const router = useRouter();
     const [currentStep, setCurrentStep] = useState(1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    // Form State
     const [formData, setFormData] = useState({
         storeName: "",
         storeSlug: "",
@@ -51,21 +49,19 @@ export default function PremiumOnboarding() {
         newCategory: ""
     });
 
-    const updateForm = (key: string, value: any) => {
+    const updateForm = (key: string, value: string | string[]) => {
         setFormData(prev => ({ ...prev, [key]: value }));
-        
-        // Auto-generate slug from name if editing name
         if (key === 'storeName' && !formData.storeSlug) {
             setFormData(prev => ({
                 ...prev,
-                storeSlug: value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
+                storeSlug: (value as string).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
             }));
         }
     };
 
     const handleNext = () => {
         if (currentStep === 1 && (!formData.storeName || !formData.storeSlug || !formData.email || !formData.password)) {
-            setError("Business name, slug, email, and password are required.");
+            setError("All fields are required.");
             return;
         }
         setError("");
@@ -77,27 +73,19 @@ export default function PremiumOnboarding() {
     const handleSubmit = async () => {
         setLoading(true);
         setError("");
-        
         try {
             const res = await fetch("/api/onboarding", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData),
             });
-
             const data = await res.json();
-
-            if (!res.ok) {
-                throw new Error(data.error || "Failed to create tenant");
-            }
-
-            // Success - Route to admin
+            if (!res.ok) throw new Error(data.error || "Failed to create tenant");
             setTimeout(() => {
                 window.location.href = `/admin?tenantId=${data.tenant.id}`;
             }, 1500);
-
-        } catch (err: any) {
-            setError(err.message);
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : "Failed to create tenant");
             setLoading(false);
         }
     };
@@ -119,108 +107,58 @@ export default function PremiumOnboarding() {
         }));
     };
 
-    // Render Steps
+    const inputClasses = "w-full px-4 py-3.5 bg-white/[0.03] border border-white/[0.08] rounded-xl text-white font-medium placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500/50 transition-all text-sm";
+    const labelClasses = "block text-xs font-medium text-slate-400 mb-2";
+
     const renderStep = () => {
         switch (currentStep) {
             case 1:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
-                        <div className="text-center">
-                            <h2 className="text-3xl font-black text-slate-900 tracking-tight mb-3">Initialize Workspace</h2>
-                            <p className="text-slate-500 font-medium">What should we call your new empire?</p>
+                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-md mx-auto">
+                        <div>
+                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Create your workspace</h2>
+                            <p className="text-sm text-slate-500">Define your store identity and secure admin access.</p>
                         </div>
                         
-                        <div className="space-y-6 max-w-md mx-auto">
+                        <div className="space-y-5">
                             <div>
-                                <label className="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Workspace Name</label>
-                                <input
-                                    type="text"
-                                    value={formData.storeName}
-                                    onChange={(e) => updateForm("storeName", e.target.value)}
-                                    className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 focus:bg-white transition-all text-slate-900 font-semibold"
-                                    placeholder="Acme Corp"
-                                />
+                                <label className={labelClasses}>Store Name</label>
+                                <input type="text" value={formData.storeName} onChange={(e) => updateForm("storeName", e.target.value)} className={inputClasses} placeholder="Acme Luxury Goods" />
                             </div>
                             
                             <div>
-                                <label className="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Workspace URL</label>
-                                <div className="flex bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-violet-500/10 focus-within:border-violet-500 focus-within:bg-white transition-all">
-                                    <div className="px-5 py-4 bg-slate-100 text-slate-400 font-medium border-r border-slate-200">
+                                <label className={labelClasses}>Store URL</label>
+                                <div className="flex bg-white/[0.03] border border-white/[0.08] rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500/30 focus-within:border-indigo-500/50 transition-all">
+                                    <div className="px-4 py-3.5 bg-white/[0.03] text-slate-500 font-medium border-r border-white/[0.06] select-none text-sm">
                                         store.com/
                                     </div>
-                                    <input
-                                        type="text"
-                                        value={formData.storeSlug}
-                                        onChange={(e) => updateForm("storeSlug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                                        className="flex-1 px-5 py-4 bg-transparent outline-none text-slate-900 font-semibold"
-                                        placeholder="acme"
-                                    />
+                                    <input type="text" value={formData.storeSlug} onChange={(e) => updateForm("storeSlug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} className="flex-1 px-4 py-3.5 bg-transparent outline-none text-white font-medium placeholder-slate-600 text-sm" placeholder="acme" />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Admin Email</label>
-                                    <input
-                                        type="email"
-                                        value={formData.email}
-                                        onChange={(e) => updateForm("email", e.target.value)}
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 focus:bg-white transition-all text-slate-900 font-semibold"
-                                        placeholder="founder@acme.com"
-                                    />
+                                    <label className={labelClasses}>Email</label>
+                                    <input type="email" value={formData.email} onChange={(e) => updateForm("email", e.target.value)} className={inputClasses} placeholder="you@acme.com" />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Admin Password</label>
-                                    <input
-                                        type="password"
-                                        value={formData.password}
-                                        onChange={(e) => updateForm("password", e.target.value)}
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 focus:bg-white transition-all text-slate-900 font-semibold"
-                                        placeholder="••••••••"
-                                    />
+                                    <label className={labelClasses}>Password</label>
+                                    <input type="password" value={formData.password} onChange={(e) => updateForm("password", e.target.value)} className={inputClasses} placeholder="••••••••" />
                                 </div>
                             </div>
                             
-                            <div className="grid grid-cols-2 gap-4">
-                                <button
-                                    onClick={() => updateForm("businessType", "B2C")}
-                                    className={`p-4 border-2 rounded-2xl text-center transition-all ${formData.businessType === "B2C" ? "border-violet-500 bg-violet-50 text-violet-700 font-bold" : "border-slate-100 bg-white text-slate-500 font-medium hover:border-slate-200"}`}
-                                >
-                                    B2C Retail
-                                </button>
-                                <button
-                                    onClick={() => updateForm("businessType", "B2B")}
-                                    className={`p-4 border-2 rounded-2xl text-center transition-all ${formData.businessType === "B2B" ? "border-violet-500 bg-violet-50 text-violet-700 font-bold" : "border-slate-100 bg-white text-slate-500 font-medium hover:border-slate-200"}`}
-                                >
-                                    B2B Wholesale
-                                </button>
-                            </div>
-                        </div>
-                    </motion.div>
-                );
-            case 2:
-                return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
-                        <div className="text-center">
-                            <h2 className="text-3xl font-black text-slate-900 tracking-tight mb-3">Regional Settings</h2>
-                            <p className="text-slate-500 font-medium">Configure currency and localization.</p>
-                        </div>
-                        
-                        <div className="space-y-6 max-w-md mx-auto">
                             <div>
-                                <label className="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Operating Region</label>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    {countries.map((c) => (
+                                <label className={labelClasses}>Business Type</label>
+                                <div className="grid grid-cols-2 gap-3">
+                                    {["B2C", "B2B"].map(type => (
                                         <button
-                                            key={c.code}
-                                            onClick={() => {
-                                                updateForm("country", c.code);
-                                                updateForm("currency", c.currency);
-                                            }}
-                                            className={`p-4 border-2 rounded-2xl text-left transition-all flex items-center justify-between ${formData.country === c.code ? "border-violet-500 bg-violet-50 shadow-sm" : "border-slate-100 bg-white hover:border-slate-200"}`}
+                                            key={type}
+                                            onClick={() => updateForm("businessType", type)}
+                                            className={`py-3.5 border rounded-xl text-center transition-all duration-300 font-medium text-sm ${formData.businessType === type 
+                                                ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-300 shadow-[0_0_20px_rgba(99,102,241,0.1)]" 
+                                                : "border-white/[0.06] bg-white/[0.02] text-slate-400 hover:border-white/[0.12]"}`}
                                         >
-                                            <span className={`font-semibold ${formData.country === c.code ? 'text-violet-900' : 'text-slate-700'}`}>{c.name}</span>
-                                            <span className="font-mono text-xs font-bold text-slate-400 bg-slate-100 px-2 py-1 rounded">{c.currency}</span>
+                                            {type === "B2C" ? "B2C Retail" : "B2B Wholesale"}
                                         </button>
                                     ))}
                                 </div>
@@ -228,45 +166,72 @@ export default function PremiumOnboarding() {
                         </div>
                     </motion.div>
                 );
-            case 3:
+            case 2:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
-                        <div className="text-center">
-                            <h2 className="text-3xl font-black text-slate-900 tracking-tight mb-3">Visual Aesthetic</h2>
-                            <p className="text-slate-500 font-medium">Select a foundational design system. You can change this later.</p>
+                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-md mx-auto">
+                        <div>
+                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Regional settings</h2>
+                            <p className="text-sm text-slate-500">Configure operating currency and localization.</p>
                         </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                        <div className="space-y-3">
+                            {countries.map((c) => (
+                                <button
+                                    key={c.code}
+                                    onClick={() => { updateForm("country", c.code); updateForm("currency", c.currency); }}
+                                    className={`w-full p-4 border rounded-xl text-left transition-all duration-300 flex items-center justify-between group ${formData.country === c.code 
+                                        ? "border-indigo-500/50 bg-indigo-500/10 shadow-[0_0_20px_rgba(99,102,241,0.1)]" 
+                                        : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12]"}`}
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-xl">{c.flag}</span>
+                                        <span className={`font-medium text-sm ${formData.country === c.code ? 'text-white' : 'text-slate-300'}`}>{c.name}</span>
+                                    </div>
+                                    <span className={`font-mono text-xs font-medium px-2.5 py-1 rounded-lg transition-colors ${formData.country === c.code ? 'bg-indigo-500/20 text-indigo-300' : 'bg-white/[0.03] text-slate-500'}`}>{c.currency}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </motion.div>
+                );
+            case 3:
+                return (
+                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-2xl mx-auto">
+                        <div className="text-center">
+                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Choose a theme</h2>
+                            <p className="text-sm text-slate-500">Select a design system. Fully customizable later.</p>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {themes.map((theme) => (
                                 <div
                                     key={theme.id}
                                     onClick={() => updateForm("selectedTheme", theme.id)}
-                                    className={`relative cursor-pointer rounded-[2rem] border-2 transition-all overflow-hidden ${
+                                    className={`relative cursor-pointer rounded-2xl border transition-all duration-500 overflow-hidden group hover:-translate-y-1 ${
                                         formData.selectedTheme === theme.id 
-                                            ? "border-violet-500 shadow-xl shadow-violet-500/10 scale-[1.02]" 
-                                            : "border-slate-100 hover:border-slate-300 hover:shadow-md"
+                                            ? "border-indigo-500/50 shadow-[0_0_30px_rgba(99,102,241,0.12)]" 
+                                            : "border-white/[0.06] hover:border-white/[0.12]"
                                     }`}
                                 >
-                                    <div className="h-32 p-6 flex items-start justify-between relative z-10" style={{ background: `linear-gradient(135deg, ${theme.colors[0]}15, ${theme.colors[1]}15)` }}>
+                                    <div className="h-28 p-5 flex items-start justify-between relative" style={{ background: `linear-gradient(135deg, ${theme.colors[0]}20, ${theme.colors[1]}20)` }}>
                                         <div>
                                             {theme.isPremium && (
-                                                <span className="px-3 py-1 bg-gradient-to-r from-amber-200 to-yellow-400 text-amber-900 text-[10px] font-black uppercase tracking-widest rounded-full mb-3 inline-block shadow-sm">Premium</span>
+                                                <span className="px-2.5 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 text-[10px] font-bold uppercase tracking-wider rounded-full mb-2 inline-block">Premium</span>
                                             )}
-                                            <h3 className="text-xl font-bold text-slate-900 tracking-tight">{theme.name}</h3>
-                                            <p className="text-sm font-medium text-slate-500 mt-1">{theme.industry}</p>
+                                            <h3 className="text-base font-semibold text-white tracking-tight">{theme.name}</h3>
+                                            <p className="text-[11px] font-medium text-indigo-400 mt-0.5 uppercase tracking-wide">{theme.industry}</p>
                                         </div>
-                                        <div className="flex -space-x-2">
+                                        <div className="flex -space-x-1.5">
                                             {theme.colors.map(color => (
-                                                <div key={color} className="w-8 h-8 rounded-full border-2 border-white shadow-sm" style={{ backgroundColor: color }} />
+                                                <div key={color} className="w-7 h-7 rounded-full border-2 border-[#06060a] shadow-md" style={{ backgroundColor: color }} />
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="bg-white p-6 border-t border-slate-100">
-                                        <p className="text-sm text-slate-600 font-medium">{theme.description}</p>
+                                    <div className="px-5 py-4 border-t border-white/[0.04] bg-[#06060a]/80">
+                                        <p className="text-xs text-slate-500 leading-relaxed">{theme.description}</p>
                                     </div>
                                     {formData.selectedTheme === theme.id && (
-                                        <div className="absolute top-6 right-6 w-8 h-8 bg-violet-500 text-white rounded-full flex items-center justify-center shadow-lg">
-                                            <Check className="w-4 h-4" />
+                                        <div className="absolute top-4 right-4 w-7 h-7 bg-indigo-500 text-white rounded-full flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                                            <Check className="w-3.5 h-3.5" />
                                         </div>
                                     )}
                                 </div>
@@ -276,34 +241,34 @@ export default function PremiumOnboarding() {
                 );
             case 4:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
-                        <div className="text-center">
-                            <h2 className="text-3xl font-black text-slate-900 tracking-tight mb-3">Product Architecture</h2>
-                            <p className="text-slate-500 font-medium">Define your core product categories.</p>
+                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-md mx-auto">
+                        <div>
+                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Product categories</h2>
+                            <p className="text-sm text-slate-500">Define your initial store navigation structure.</p>
                         </div>
                         
-                        <div className="max-w-md mx-auto bg-white p-8 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50">
-                            <div className="flex gap-3 mb-6">
+                        <div className="space-y-4">
+                            <div className="flex gap-3">
                                 <input
                                     type="text"
                                     value={formData.newCategory}
                                     onChange={(e) => updateForm("newCategory", e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && addCategory()}
-                                    className="flex-1 px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all font-medium"
-                                    placeholder="e.g. Footwear, Electronics..."
+                                    className={inputClasses}
+                                    placeholder="e.g. Apparel, Cosmetics..."
                                 />
                                 <button
                                     onClick={addCategory}
-                                    className="px-6 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all"
+                                    className="px-5 py-3.5 bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-semibold rounded-xl hover:from-indigo-400 hover:to-violet-400 transition-all duration-300 shadow-lg shadow-indigo-500/15 active:scale-95 text-sm whitespace-nowrap"
                                 >
                                     Add
                                 </button>
                             </div>
                             
-                            <div className="space-y-3">
+                            <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
                                 {formData.categories.length === 0 ? (
-                                    <div className="text-center py-8 bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl">
-                                        <p className="text-slate-400 font-medium text-sm">No categories added yet.</p>
+                                    <div className="text-center py-12 bg-white/[0.02] border border-dashed border-white/[0.06] rounded-xl">
+                                        <p className="text-slate-600 text-sm">No categories yet. Add some above.</p>
                                     </div>
                                 ) : (
                                     <AnimatePresence>
@@ -313,10 +278,10 @@ export default function PremiumOnboarding() {
                                                 initial={{ opacity: 0, scale: 0.95 }}
                                                 animate={{ opacity: 1, scale: 1 }}
                                                 exit={{ opacity: 0, scale: 0.95 }}
-                                                className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-xl shadow-sm"
+                                                className="flex items-center justify-between p-3.5 bg-white/[0.02] border border-white/[0.06] rounded-xl"
                                             >
-                                                <span className="font-semibold text-slate-700">{cat}</span>
-                                                <button onClick={() => removeCategory(cat)} className="text-slate-400 hover:text-rose-500 transition-colors">
+                                                <span className="font-medium text-slate-200 text-sm">{cat}</span>
+                                                <button onClick={() => removeCategory(cat)} className="text-slate-600 hover:text-rose-400 transition-colors font-medium px-2 text-xs">
                                                     ✕
                                                 </button>
                                             </motion.div>
@@ -329,37 +294,37 @@ export default function PremiumOnboarding() {
                 );
             case 5:
                 return (
-                    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8 text-center max-w-lg mx-auto">
-                        <div className="w-24 h-24 bg-gradient-to-br from-violet-500 to-emerald-400 rounded-3xl mx-auto flex items-center justify-center text-white shadow-2xl shadow-violet-500/30 mb-8">
-                            <Rocket className="w-12 h-12" />
+                    <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8 text-center max-w-md mx-auto">
+                        <div className="relative w-20 h-20 mx-auto">
+                            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-2xl blur-xl opacity-40" />
+                            <div className="relative w-20 h-20 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-2xl flex items-center justify-center text-white shadow-xl">
+                                <Rocket className="w-10 h-10" />
+                            </div>
                         </div>
                         
-                        <h2 className="text-4xl font-black text-slate-900 tracking-tight">Ready for Liftoff</h2>
-                        <p className="text-lg text-slate-500 font-medium">
-                            Your workspace <span className="font-bold text-slate-900">{formData.storeName}</span> is configured and ready to deploy to the edge.
-                        </p>
+                        <div>
+                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Ready to launch</h2>
+                            <p className="text-sm text-slate-500">
+                                Your workspace <span className="font-semibold text-white">{formData.storeName}</span> is ready to deploy.
+                            </p>
+                        </div>
                         
-                        <div className="bg-slate-50 border border-slate-200 rounded-3xl p-8 text-left space-y-4 my-8">
-                            <div className="flex justify-between border-b border-slate-200 pb-4">
-                                <span className="text-slate-500 font-semibold">URL</span>
-                                <span className="font-bold text-slate-900">store.com/{formData.storeSlug}</span>
-                            </div>
-                            <div className="flex justify-between border-b border-slate-200 pb-4">
-                                <span className="text-slate-500 font-semibold">Region</span>
-                                <span className="font-bold text-slate-900">{formData.country} ({formData.currency})</span>
-                            </div>
-                            <div className="flex justify-between border-b border-slate-200 pb-4">
-                                <span className="text-slate-500 font-semibold">Admin Credentials</span>
-                                <span className="font-bold text-slate-900">{formData.email}</span>
-                            </div>
-                            <div className="flex justify-between">
-                                <span className="text-slate-500 font-semibold">Theme Engine</span>
-                                <span className="font-bold text-slate-900">{themes.find(t => t.id === formData.selectedTheme)?.name}</span>
-                            </div>
+                        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6 text-left space-y-4">
+                            {[
+                                { label: "URL", value: `store.com/${formData.storeSlug}`, highlight: true },
+                                { label: "Region", value: `${formData.country} (${formData.currency})` },
+                                { label: "Admin", value: formData.email },
+                                { label: "Theme", value: themes.find(t => t.id === formData.selectedTheme)?.name || "", highlight: true },
+                            ].map((item, idx) => (
+                                <div key={idx} className={`flex justify-between items-center ${idx < 3 ? 'pb-4 border-b border-white/[0.04]' : ''}`}>
+                                    <span className="text-slate-500 font-medium text-sm">{item.label}</span>
+                                    <span className={`font-medium text-sm ${item.highlight ? 'text-indigo-400' : 'text-slate-200'}`}>{item.value}</span>
+                                </div>
+                            ))}
                         </div>
 
                         {error && (
-                            <div className="bg-rose-50 text-rose-600 p-4 rounded-xl text-sm font-semibold mb-6">
+                            <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 p-4 rounded-xl text-sm font-medium">
                                 {error}
                             </div>
                         )}
@@ -369,80 +334,133 @@ export default function PremiumOnboarding() {
     };
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] flex flex-col font-sans selection:bg-violet-100 selection:text-violet-900">
-            {/* Minimal Header */}
-            <header className="h-20 bg-white border-b border-slate-200/60 flex items-center justify-between px-8 sticky top-0 z-50">
-                <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-violet-600 rounded-lg flex items-center justify-center">
-                        <span className="text-white font-black">S</span>
-                    </div>
-                    <span className="font-black tracking-tight text-slate-900 text-xl">Store<span className="text-violet-600">Fleet</span></span>
-                </div>
-                <Link href="/" className="text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors">
-                    Cancel Setup
-                </Link>
-            </header>
-
-            <main className="flex-1 flex flex-col relative">
-                {/* Progress Indicators */}
-                <div className="max-w-4xl mx-auto w-full px-8 pt-12 pb-8">
-                    <div className="flex items-center justify-between relative">
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-200 rounded-full z-0 overflow-hidden">
-                            <motion.div 
-                                className="h-full bg-violet-600 rounded-full"
-                                initial={{ width: "0%" }}
-                                animate={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
-                                transition={{ duration: 0.5, ease: "easeInOut" }}
-                            />
+        <div className="min-h-screen bg-[#06060a] text-slate-100 flex" style={{ fontFamily: "'Inter', sans-serif" }}>
+            
+            {/* ─── Left Visual Panel ─── */}
+            <div className="hidden lg:flex flex-col w-[45%] relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/8 via-transparent to-violet-600/8" />
+                <div className="absolute top-[-15%] left-[-15%] w-[60%] h-[50%] rounded-full bg-indigo-600/10 blur-[160px] pointer-events-none" />
+                <div className="absolute bottom-[-15%] right-[-15%] w-[50%] h-[50%] rounded-full bg-violet-600/8 blur-[140px] pointer-events-none" />
+                
+                <div className="relative z-10 p-12 flex flex-col h-full">
+                    {/* Logo */}
+                    <Link href="/" className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                            <span className="text-xl text-white font-black" style={{ fontFamily: "'Outfit', sans-serif" }}>S</span>
                         </div>
-                        
-                        {steps.map((step, idx) => {
-                            const Icon = step.icon;
-                            const isActive = step.id === currentStep;
-                            const isPast = step.id < currentStep;
-                            
-                            return (
-                                <div key={step.id} className="relative z-10 flex flex-col items-center gap-3 bg-[#FAFAFA] px-2">
-                                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 ${
-                                        isActive ? "bg-violet-600 text-white shadow-lg shadow-violet-500/30 scale-110" : 
-                                        isPast ? "bg-slate-900 text-white" : "bg-white border-2 border-slate-200 text-slate-400"
-                                    }`}>
-                                        {isPast ? <Check className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
+                        <span className="text-2xl font-bold tracking-tight text-white" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                            Store<span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">Fleet</span>
+                        </span>
+                    </Link>
+
+                    {/* Visual */}
+                    <div className="flex-1 flex items-center justify-center">
+                        <div className="relative w-full max-w-md">
+                            <div className="absolute -inset-6 bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-pink-500/10 rounded-3xl blur-3xl" />
+                            <div className="relative rounded-2xl overflow-hidden border border-white/[0.06]">
+                                <Image
+                                    src="/images/onboarding-illustration.png"
+                                    alt="Launch your store"
+                                    width={600}
+                                    height={450}
+                                    className="w-full h-auto"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Bottom text */}
+                    <div>
+                        <h3 className="text-xl font-bold text-white mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                            Launch in 5 minutes
+                        </h3>
+                        <p className="text-sm text-slate-500 max-w-sm">
+                            Set up your multi-tenant store, pick a theme, and deploy — all without writing a single line of code.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {/* ─── Right Form Panel ─── */}
+            <div className="flex-1 flex flex-col min-h-screen relative">
+                <div className="absolute inset-0 bg-[#08080e] lg:bg-transparent" />
+                <div className="absolute inset-y-0 left-0 w-px bg-white/[0.04] hidden lg:block" />
+
+                {/* Mobile Header */}
+                <header className="lg:hidden h-16 flex items-center justify-between px-6 border-b border-white/[0.04] relative z-10">
+                    <Link href="/" className="flex items-center gap-2">
+                        <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                            <span className="text-white font-bold text-xs" style={{ fontFamily: "'Outfit', sans-serif" }}>S</span>
+                        </div>
+                        <span className="font-bold text-white" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                            Store<span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">Fleet</span>
+                        </span>
+                    </Link>
+                    <Link href="/" className="text-xs text-slate-500 hover:text-white font-medium transition-colors">
+                        Cancel
+                    </Link>
+                </header>
+
+                {/* Step Indicators */}
+                <div className="px-6 lg:px-12 pt-8 lg:pt-12 relative z-10">
+                    <div className="max-w-2xl mx-auto">
+                        <div className="flex items-center gap-2">
+                            {steps.map((step, idx) => {
+                                const isActive = step.id === currentStep;
+                                const isPast = step.id < currentStep;
+                                return (
+                                    <div key={step.id} className="flex items-center gap-2 flex-1">
+                                        <div className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${
+                                            isPast ? "bg-indigo-500" : isActive ? "bg-indigo-500/50" : "bg-white/[0.06]"
+                                        }`} />
+                                        {idx === steps.length - 1 && null}
                                     </div>
-                                    <span className={`text-[10px] font-black uppercase tracking-widest absolute -bottom-8 whitespace-nowrap transition-colors ${
-                                        isActive ? "text-violet-600" : isPast ? "text-slate-900" : "text-slate-400"
-                                    }`}>
-                                        {step.name}
-                                    </span>
-                                </div>
-                            );
-                        })}
+                                );
+                            })}
+                        </div>
+                        <div className="flex items-center justify-between mt-3">
+                            <span className="text-xs text-slate-500 font-medium">Step {currentStep} of {steps.length}</span>
+                            <span className="text-xs text-indigo-400 font-medium">{steps[currentStep - 1].name}</span>
+                        </div>
                     </div>
                 </div>
 
-                {/* Content Area */}
-                <div className="flex-1 flex flex-col justify-center px-4 py-16 w-full max-w-5xl mx-auto">
-                    <AnimatePresence mode="wait">
-                        <motion.div
-                            key={currentStep}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -20 }}
-                            transition={{ duration: 0.3 }}
-                        >
-                            {renderStep()}
-                        </motion.div>
-                    </AnimatePresence>
+                {/* Form Content */}
+                <div className="flex-1 flex flex-col justify-center px-6 lg:px-12 py-8 relative z-10">
+                    <div className="max-w-2xl mx-auto w-full">
+                        <AnimatePresence mode="wait">
+                            <motion.div
+                                key={currentStep}
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -20 }}
+                                transition={{ duration: 0.25 }}
+                            >
+                                {renderStep()}
+                            </motion.div>
+                        </AnimatePresence>
+                    </div>
                 </div>
+
+                {/* Error Toast */}
+                {error && currentStep !== 5 && (
+                    <div className="px-6 lg:px-12 pb-2 relative z-10">
+                        <div className="max-w-2xl mx-auto">
+                            <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 p-3 rounded-xl text-sm font-medium text-center">
+                                {error}
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Navigation Footer */}
-                <div className="bg-white border-t border-slate-200 py-6 px-8 sticky bottom-0 z-50">
-                    <div className="max-w-5xl mx-auto flex items-center justify-between">
+                <div className="px-6 lg:px-12 py-6 border-t border-white/[0.04] relative z-10">
+                    <div className="max-w-2xl mx-auto flex items-center justify-between">
                         {currentStep > 1 ? (
                             <button
                                 onClick={handleBack}
                                 disabled={loading}
-                                className="flex items-center gap-2 px-6 py-4 text-slate-500 hover:text-slate-900 font-bold transition-colors disabled:opacity-50"
+                                className="flex items-center gap-2 px-4 py-2.5 text-slate-500 hover:text-white font-medium transition-colors disabled:opacity-50 text-sm rounded-lg hover:bg-white/[0.03]"
                             >
                                 <ArrowLeft className="w-4 h-4" /> Back
                             </button>
@@ -451,7 +469,7 @@ export default function PremiumOnboarding() {
                         {currentStep < steps.length ? (
                             <button
                                 onClick={handleNext}
-                                className="flex items-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-900/20 active:scale-95"
+                                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-500 to-violet-500 text-white rounded-xl font-semibold hover:from-indigo-400 hover:to-violet-400 transition-all shadow-lg shadow-indigo-500/15 active:scale-95 text-sm"
                             >
                                 Continue <ArrowRight className="w-4 h-4" />
                             </button>
@@ -459,23 +477,23 @@ export default function PremiumOnboarding() {
                             <button
                                 onClick={handleSubmit}
                                 disabled={loading}
-                                className="flex items-center gap-2 px-10 py-4 bg-violet-600 text-white rounded-xl font-bold hover:bg-violet-700 transition-all shadow-xl shadow-violet-600/30 active:scale-95 disabled:opacity-50 disabled:scale-100"
+                                className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-indigo-500 to-violet-500 text-white rounded-xl font-semibold hover:from-indigo-400 hover:to-violet-400 transition-all shadow-xl shadow-indigo-500/20 active:scale-95 disabled:opacity-50 text-sm"
                             >
                                 {loading ? (
                                     <>
-                                        <Loader2 className="w-5 h-5 animate-spin" />
-                                        Deploying Engine...
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                        Deploying...
                                     </>
                                 ) : (
                                     <>
-                                        Deploy Workspace <Rocket className="w-5 h-5" />
+                                        Deploy <Rocket className="w-4 h-4" />
                                     </>
                                 )}
                             </button>
                         )}
                     </div>
                 </div>
-            </main>
+            </div>
         </div>
     );
 }

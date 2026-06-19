@@ -3,39 +3,29 @@
 @tailwind utilities;
 
 /* ============================================
-   🪄 MAGIC UI - WORLD CLASS ADMIN SYSTEM
-   Premium • Immersive • Unforgettable
+   🌿 TYPOGRAPHY REFINEMENTS
    ============================================ */
 
-/* ============================================
-   🌿 PEACEFUL TYPOGRAPHY - Softer, Calmer Look
-   ============================================ */
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
 
-/* Soften heavy font weights globally */
-.font-black {
+/* Global text rendering */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Soften font weights in CMS admin only */
+[class*="admin-theme-"] .font-black {
   font-weight: 700 !important;
 }
 
-.font-900 {
-  font-weight: 600 !important;
-}
-
-.font-800 {
-  font-weight: 600 !important;
-}
-
-/* Reduce uppercase intensity */
-.uppercase {
-  letter-spacing: 0.05em !important;
-}
-
-/* Softer tracking */
-.tracking-widest {
-  letter-spacing: 0.1em !important;
-}
-
-.tracking-tighter {
-  letter-spacing: -0.01em !important;
+/* Softer tracking in CMS */
+[class*="admin-theme-"] .tracking-widest {
+  letter-spacing: 0.08em !important;
 }
 
 :root {

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireTenant } from "@/lib/api-auth";
 import { put } from "@vercel/blob";
 import prisma from "@/lib/prisma";
 import crypto from "crypto";
@@ -8,14 +7,14 @@ import crypto from "crypto";
 // POST - Upload image to Vercel Blob and track in DB
 export async function POST(request: NextRequest) {
     try {
-        const session = await getServerSession(authOptions);
-        if (!session) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
-
         const formData = await request.formData();
+        const requestedTenantId = formData.get("tenantId") as string | null;
+
+        const auth = await requireTenant(requestedTenantId);
+        if ("error" in auth) return auth.error;
+        const { tenantId } = auth.ctx;
+
         const file = formData.get("file") as File | null;
-        const tenantId = formData.get("tenantId") as string || (session.user as any).tenantId;
         const folder = formData.get("folder") as string || "general"; // branding, hero, products, categories
         const entityType = formData.get("entityType") as string | null;
         const entityId = formData.get("entityId") as string | null;

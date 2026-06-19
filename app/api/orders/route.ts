@@ -79,8 +79,11 @@ export async function POST(request: NextRequest) {
 
         // If customerId is provided (authenticated user), use it
         if (customerId) {
-            customer = await prisma.customer.findUnique({
-                where: { id: customerId }
+            customer = await prisma.customer.findFirst({
+                where: { 
+                    id: customerId,
+                    tenantId: tenantId // SECURITY: Must ensure customer belongs to this tenant
+                }
             });
 
             // Update customer info if provided
@@ -187,47 +190,58 @@ export async function POST(request: NextRequest) {
             });
         }
 
-        // Create order
-        const order = await prisma.order.create({
-            data: {
-                orderNumber: `ORD-${Date.now()}`,
-                tenantId,
-                customerId: customer.id,
-                status: "PENDING",
-                total: subtotal,
-                subtotal: subtotal,
-                shippingAddressId: shippingAddr.id,
-                paymentMethod: paymentMethod || "COD",
-                paymentStatus: "PENDING",
-                items: {
-                    create: orderItemsData,
-                },
-            },
-            include: {
-                items: {
-                    include: { product: true },
-                },
-                customer: true,
-                shippingAddress: true,
-            },
-        });
+        try {
+            // Create order and update stock atomically
+            const order = await prisma.$transaction(async (tx) => {
+                // 1. Atomically reduce stock only for inventory-tracked products
+                // Protected against going negative by gte check
+                for (const item of orderItemsData) {
+                    const product = dbProductById.get(item.productId);
+                    if (product?.trackInventory) {
+                        const result = await tx.product.updateMany({
+                            where: {
+                                id: item.productId,
+                                trackInventory: true,
+                                stock: { gte: item.quantity },
+                            },
+                            data: {
+                                stock: {
+                                    decrement: item.quantity
+                                }
+                            }
+                        });
 
-        // Reduce stock only for inventory-tracked products, guarded against
-        // going negative.
-        for (const item of orderItemsData) {
-            await prisma.product.updateMany({
-                where: {
-                    id: item.productId,
-                    trackInventory: true,
-                    stock: { gte: item.quantity },
-                },
-                data: {
-                    stock: {
-                        decrement: item.quantity
+                        if (result.count === 0) {
+                            throw new Error(`Insufficient stock for ${item.productName}`);
+                        }
                     }
                 }
+
+                // 2. Create the order
+                return await tx.order.create({
+                    data: {
+                        orderNumber: `ORD-${Date.now()}`,
+                        tenantId,
+                        customerId: customer.id,
+                        status: "PENDING",
+                        total: subtotal,
+                        subtotal: subtotal,
+                        shippingAddressId: shippingAddr.id,
+                        paymentMethod: paymentMethod || "COD",
+                        paymentStatus: "PENDING",
+                        items: {
+                            create: orderItemsData,
+                        },
+                    },
+                    include: {
+                        items: {
+                            include: { product: true },
+                        },
+                        customer: true,
+                        shippingAddress: true,
+                    },
+                });
             });
-        }
 
         console.log(`📦 [Order] Stock reduced for ${items.length} products in order ${order.orderNumber}`);
 
@@ -238,6 +252,15 @@ export async function POST(request: NextRequest) {
         });
     } catch (error: any) {
         console.error("Error creating order:", error);
+        
+        // Return 409 Conflict if it's our insufficient stock error from the transaction
+        if (error.message && error.message.includes("Insufficient stock")) {
+            return NextResponse.json(
+                { error: error.message },
+                { status: 409 }
+            );
+        }
+
         return NextResponse.json(
             { error: error.message || "Failed to create order" },
             { status: 500 }
