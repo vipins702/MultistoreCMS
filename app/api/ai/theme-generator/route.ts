@@ -197,6 +197,13 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "Tenant ID required" }, { status: 400 });
         }
 
+        // Security check: Verify session user has access to this tenantId
+        const userRole = (session.user as any)?.role;
+        const userTenantId = (session.user as any)?.tenantId;
+        if (userRole !== "SUPER_ADMIN" && userTenantId !== tenantId) {
+            return NextResponse.json({ error: "Forbidden: Cross-tenant data access blocked." }, { status: 403 });
+        }
+
         // Get tenant info and their actual inventory for hyper-tailored copy
         const tenant = await prisma.tenant.findUnique({
             where: { id: tenantId },
@@ -208,6 +215,19 @@ export async function POST(request: NextRequest) {
 
         if (!tenant) {
             return NextResponse.json({ error: "Tenant not found" }, { status: 404 });
+        }
+
+        // Subscriptions & AI Token Gate Enforcement
+        // Calculate previous AI Generation logs to limit "Free" plans to 3 generations
+        const aiUsageCount = await prisma.aILog.count({
+            where: { tenantId: tenant.id, action: "GENERATE" }
+        });
+
+        const isFreePlan = tenant.plan === "free" || !tenant.plan;
+        if (isFreePlan && aiUsageCount >= 3) {
+            return NextResponse.json({ 
+                error: "Plan Limit Reached. Please upgrade to Pro to unlock unlimited AI Theme Generations." 
+            }, { status: 402 }); // 402 Payment Required
         }
 
         // Get category preset or use standard

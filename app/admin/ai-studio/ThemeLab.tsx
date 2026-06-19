@@ -112,6 +112,14 @@ export default function ThemeLab({ tenantId }: ThemeLabProps) {
 
             if (!res.ok) {
                 const errorData = await res.json().catch(() => ({ error: 'Server Error' }));
+                
+                // Show Subscription Upgrade Prompt specifically for 402 responses
+                if (res.status === 402) {
+                    alert(`💎 ${errorData.error}\n\nRedirecting to Billing...`);
+                    window.location.href = "/admin/settings";
+                    return;
+                }
+                
                 throw new Error(errorData.error || `HTTP ${res.status}`);
             }
 
