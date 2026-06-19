@@ -7,13 +7,14 @@ import { useSession, signOut } from "next-auth/react";
 import { useTenant } from "@/contexts/TenantContext";
 import TenantSelector from "@/components/TenantSelector";
 import AntigravityThemeEffects from "@/components/admin/AntigravityThemeEffects";
+import { CommandMenu } from "@/components/admin/CommandMenu";
 import {
     LayoutDashboard, Sparkles, Brain, BarChart3,
     Package, FolderOpen, ShoppingCart, Users,
     Palette, Wand2, Grid3X3, Navigation, FileText,
     Gem, ClipboardList, ScrollText, Settings,
     Building2, Cpu, LogOut, User, ExternalLink,
-    Menu, ChevronLeft, ChevronRight, Dot,
+    Menu, ChevronLeft, ChevronRight, Dot, Search
 } from "lucide-react";
 
 interface AdminLayoutClientProps {
@@ -53,7 +54,10 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
         await signOut({ callbackUrl: '/login' });
     };
 
-    const menuItems = [
+    const userRole = (session?.user as any)?.role;
+    const isSuperAdmin = userRole === 'SUPER_ADMIN';
+
+    const baseMenuItems = [
         {
             category: "Intelligence",
             items: [
@@ -85,16 +89,22 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                 { name: "Activity Trail", href: "/admin/platform/activity", Icon: ScrollText },
                 { name: "Settings", href: "/admin/settings", Icon: Settings },
             ]
-        },
-        {
-            category: "Platform",
-            items: [
-                { name: "All Tenants", href: "/admin/tenants", Icon: Building2 },
-                { name: "User Management", href: "/admin/platform/users", Icon: Users },
-                { name: "AI Configuration", href: "/admin/platform/ai", Icon: Cpu },
-            ]
         }
     ];
+
+    const menuItems = isSuperAdmin 
+        ? [
+            ...baseMenuItems,
+            {
+                category: "Platform",
+                items: [
+                    { name: "All Tenants", href: "/admin/tenants", Icon: Building2 },
+                    { name: "User Management", href: "/admin/platform/users", Icon: Users },
+                    { name: "AI Configuration", href: "/admin/platform/ai", Icon: Cpu },
+                ]
+            }
+        ]
+        : baseMenuItems;
 
     const isActive = (href: string) => {
         if (href === "/admin") return pathname === href;
@@ -196,6 +206,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
             <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
             {adminTheme === 'antigravity' && <AntigravityThemeEffects />}
+            <CommandMenu userRole={userRole} />
 
             <div className={`min-h-screen flex admin-theme-${adminTheme} relative z-10`}>
                 {/* Sidebar */}
@@ -332,6 +343,14 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
                         </div>
 
                         <div className="flex items-center gap-6">
+                            <button
+                                onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
+                                className={`hidden md:flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-sm w-64 ${adminTheme === 'antigravity' ? 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-white' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-white hover:border-slate-300'}`}
+                            >
+                                <Search className="w-4 h-4" />
+                                <span>Search anything...</span>
+                                <span className="ml-auto text-[10px] font-bold bg-slate-200/50 px-1.5 py-0.5 rounded text-slate-500">⌘K</span>
+                            </button>
                             <div className="hidden sm:block">
                                 <TenantSelector />
                             </div>
