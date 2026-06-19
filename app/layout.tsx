@@ -26,8 +26,20 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "MetaStore - E-Commerce Platform",
-  description: "Build and manage your online store",
+  title: "StoreFleet - Manage Multiple E-Commerce Stores in One Platform",
+  description: "The ultimate multi-tenant e-commerce platform. Build, manage, and scale unlimited online stores and websites for your clients from a single dashboard.",
+  keywords: ["website builder", "multi-store platform", "ecommerce platform for agencies", "create online store", "multi-tenant saas", "StoreFleet"],
+  openGraph: {
+    title: "StoreFleet - Manage Multiple E-Commerce Stores",
+    description: "Build, manage, and scale unlimited online stores from a single dashboard.",
+    type: "website",
+    siteName: "StoreFleet",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "StoreFleet - Manage Multiple E-Commerce Stores",
+    description: "Build, manage, and scale unlimited online stores from a single dashboard.",
+  }
 };
 
 export default async function RootLayout({

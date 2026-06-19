@@ -77,7 +77,7 @@ const pricingPlans = [
     ],
     cta: "Start 14-Day Trial",
     popular: true,
-    buttonStyle: "bg-orange-500 text-white hover:bg-orange-600 shadow-md shadow-orange-500/20",
+    buttonStyle: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-500/20",
   },
   {
     name: "Enterprise",
@@ -153,18 +153,18 @@ export default function LandingPage() {
             {/* Logo */}
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center shadow-sm">
-                <span className="text-xl text-white font-black tracking-tighter">M</span>
+                <span className="text-xl text-white font-black tracking-tighter">S</span>
               </div>
               <span className="text-2xl font-black tracking-tight text-slate-900">
-                Meta<span className="text-orange-500">Store</span>
+                Store<span className="text-indigo-600">Fleet</span>
               </span>
             </div>
 
             {/* Desktop Menu */}
             <div className="hidden md:flex items-center gap-8">
               <a href="#features" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors">Platform</a>
-              <a href="#solutions" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors">Solutions</a>
               <a href="#pricing" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors">Pricing</a>
+              <Link href="/guide" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors">Guides & Resources</Link>
               
               <div className="flex items-center gap-4 ml-4">
                 <Link
@@ -214,15 +214,15 @@ export default function LandingPage() {
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-sm font-medium text-slate-600 mb-8 shadow-sm">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-500"></span>
-            MetaStore 2.0 is now live
+            <span className="flex h-2 w-2 rounded-full bg-indigo-500"></span>
+            StoreFleet 2.0 is now live
           </div>
           
           <h1 className="text-5xl md:text-7xl lg:text-[84px] font-black tracking-tight text-slate-900 mb-8 leading-[1.05]">
             Build limitless <br/>
             <span className="relative inline-block">
               <span className="relative z-10">commerce platforms</span>
-              <span className="absolute bottom-2 left-0 w-full h-4 bg-orange-200/60 -z-10 -rotate-1"></span>
+              <span className="absolute bottom-2 left-0 w-full h-4 bg-indigo-200/60 -z-10 -rotate-1"></span>
             </span>
           </h1>
           
@@ -234,7 +234,7 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/onboarding"
-              className="w-full sm:w-auto px-8 py-4 bg-orange-500 text-white text-base font-bold rounded-xl hover:bg-orange-600 hover:shadow-xl hover:shadow-orange-500/20 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-8 py-4 bg-indigo-600 text-white text-base font-bold rounded-xl hover:bg-indigo-700 hover:shadow-xl hover:shadow-indigo-500/20 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
             >
               Start Your Free Trial
               <Icon name="arrowRight" className="w-5 h-5" />
@@ -382,7 +382,7 @@ export default function LandingPage() {
               >
                 {plan.popular && (
                   <div className="absolute top-0 right-8 -translate-y-1/2">
-                    <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-white bg-orange-500 rounded-full shadow-sm">
+                    <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-white bg-indigo-600 rounded-full shadow-sm">
                       Most Popular
                     </span>
                   </div>
@@ -424,18 +424,18 @@ export default function LandingPage() {
       {/* ============================================ */}
       {/* CTA SECTION */}
       {/* ============================================ */}
-      <section className="py-24 bg-orange-500 relative overflow-hidden">
+      <section className="py-24 bg-indigo-600 relative overflow-hidden">
         {/* Background shapes */}
         <div className="absolute inset-0 z-0">
-          <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-orange-400/50 rounded-full blur-3xl translate-x-1/3 -translate-y-1/2"></div>
-          <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-600/30 rounded-full blur-3xl -translate-x-1/3 translate-y-1/2"></div>
+          <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-indigo-500/50 rounded-full blur-3xl translate-x-1/3 -translate-y-1/2"></div>
+          <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-indigo-800/30 rounded-full blur-3xl -translate-x-1/3 translate-y-1/2"></div>
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 lg:px-8 text-center">
           <h2 className="text-4xl md:text-5xl font-black tracking-tight text-white mb-6">
             Ready to transform your commerce operations?
           </h2>
-          <p className="text-xl text-orange-100 mb-10 font-medium max-w-2xl mx-auto">
+          <p className="text-xl text-indigo-100 mb-10 font-medium max-w-2xl mx-auto">
             Join the fastest-growing multi-tenant SaaS platform today. Setup takes less than 5 minutes.
           </p>
           
@@ -468,7 +468,7 @@ export default function LandingPage() {
                   <span className="text-lg text-slate-900 font-black tracking-tighter">M</span>
                 </div>
                 <span className="text-xl font-black tracking-tight text-white">
-                  Meta<span className="text-orange-500">Store</span>
+                  Store<span className="text-indigo-500">Fleet</span>
                 </span>
               </div>
               <p className="text-slate-400 text-sm font-medium leading-relaxed max-w-sm">
@@ -478,7 +478,8 @@ export default function LandingPage() {
             
             {[
               { title: 'Product', links: ['Features', 'Themes', 'Pricing', 'API Docs', 'Changelog'] },
-              { title: 'Company', links: ['About Us', 'Careers', 'Blog', 'Contact', 'Partners'] },
+              { title: 'Resources', links: ['Guides & Tutorials', 'E-commerce Blog', 'Case Studies', 'Help Center'] },
+              { title: 'Company', links: ['About Us', 'Careers', 'Contact', 'Partners'] },
               { title: 'Legal', links: ['Privacy Policy', 'Terms of Service', 'Cookie Policy', 'Security'] },
             ].map((col, i) => (
               <div key={i}>
@@ -495,7 +496,7 @@ export default function LandingPage() {
           </div>
           
           <div className="pt-8 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm font-medium text-slate-500">© 2026 MetaStore Inc. All rights reserved.</p>
+            <p className="text-sm font-medium text-slate-500">© 2026 StoreFleet Inc. All rights reserved.</p>
             <div className="flex items-center gap-4">
               <Link href="/admin" className="text-sm font-medium text-slate-500 hover:text-white transition-colors">Admin Portal</Link>
             </div>
