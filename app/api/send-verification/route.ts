@@ -29,12 +29,12 @@ export async function POST(request: NextRequest) {
             Authorization: `Bearer ${RESEND_API_KEY}`,
           },
           body: JSON.stringify({
-            from: "MetaStore <onboarding@yourstore.com>",
+            from: "StoreFleet <onboarding@yourstore.com>",
             to: email,
-            subject: "Verify Your Email - MetaStore",
+            subject: "Verify Your Email - StoreFleet",
             html: `
               <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                <h1 style="color: #9333EA;">Welcome to MetaStore! 🚀</h1>
+                <h1 style="color: #9333EA;">Welcome to StoreFleet! 🚀</h1>
                 <p>Your verification code is:</p>
                 <div style="background: #F3F4F6; padding: 20px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 5px; margin: 20px 0;">
                   ${code}
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
                 <p>If you didn't request this code, please ignore this email.</p>
                 <hr style="margin: 30px 0; border: none; border-top: 1px solid #E5E7EB;">
                 <p style="color: #6B7280; font-size: 12px;">
-                  © 2026 MetaStore. All rights reserved.
+                  © 2026 StoreFleet. All rights reserved.
                 </p>
               </div>
             `,
@@ -76,8 +76,8 @@ export async function POST(request: NextRequest) {
           },
           body: JSON.stringify({
             personalizations: [{ to: [{ email }] }],
-            from: { email: "noreply@yourstore.com", name: "MetaStore" },
-            subject: "Verify Your Email - MetaStore",
+            from: { email: "noreply@yourstore.com", name: "StoreFleet" },
+            subject: "Verify Your Email - StoreFleet",
             content: [
               {
                 type: "text/html",

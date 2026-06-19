@@ -137,14 +137,14 @@ export default function PremiumOnboarding() {
                                     type="text"
                                     value={formData.storeName}
                                     onChange={(e) => updateForm("storeName", e.target.value)}
-                                    className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 focus:bg-white transition-all text-slate-900 font-semibold"
+                                    className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 focus:bg-white transition-all text-slate-900 font-semibold"
                                     placeholder="Acme Corp"
                                 />
                             </div>
                             
                             <div>
                                 <label className="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Workspace URL</label>
-                                <div className="flex bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-indigo-500/10 focus-within:border-indigo-500 focus-within:bg-white transition-all">
+                                <div className="flex bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-violet-500/10 focus-within:border-violet-500 focus-within:bg-white transition-all">
                                     <div className="px-5 py-4 bg-slate-100 text-slate-400 font-medium border-r border-slate-200">
                                         store.com/
                                     </div>
@@ -165,7 +165,7 @@ export default function PremiumOnboarding() {
                                         type="email"
                                         value={formData.email}
                                         onChange={(e) => updateForm("email", e.target.value)}
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 focus:bg-white transition-all text-slate-900 font-semibold"
+                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 focus:bg-white transition-all text-slate-900 font-semibold"
                                         placeholder="founder@acme.com"
                                     />
                                 </div>
@@ -175,7 +175,7 @@ export default function PremiumOnboarding() {
                                         type="password"
                                         value={formData.password}
                                         onChange={(e) => updateForm("password", e.target.value)}
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 focus:bg-white transition-all text-slate-900 font-semibold"
+                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 focus:bg-white transition-all text-slate-900 font-semibold"
                                         placeholder="••••••••"
                                     />
                                 </div>
@@ -184,13 +184,13 @@ export default function PremiumOnboarding() {
                             <div className="grid grid-cols-2 gap-4">
                                 <button
                                     onClick={() => updateForm("businessType", "B2C")}
-                                    className={`p-4 border-2 rounded-2xl text-center transition-all ${formData.businessType === "B2C" ? "border-indigo-500 bg-indigo-50 text-indigo-700 font-bold" : "border-slate-100 bg-white text-slate-500 font-medium hover:border-slate-200"}`}
+                                    className={`p-4 border-2 rounded-2xl text-center transition-all ${formData.businessType === "B2C" ? "border-violet-500 bg-violet-50 text-violet-700 font-bold" : "border-slate-100 bg-white text-slate-500 font-medium hover:border-slate-200"}`}
                                 >
                                     B2C Retail
                                 </button>
                                 <button
                                     onClick={() => updateForm("businessType", "B2B")}
-                                    className={`p-4 border-2 rounded-2xl text-center transition-all ${formData.businessType === "B2B" ? "border-indigo-500 bg-indigo-50 text-indigo-700 font-bold" : "border-slate-100 bg-white text-slate-500 font-medium hover:border-slate-200"}`}
+                                    className={`p-4 border-2 rounded-2xl text-center transition-all ${formData.businessType === "B2B" ? "border-violet-500 bg-violet-50 text-violet-700 font-bold" : "border-slate-100 bg-white text-slate-500 font-medium hover:border-slate-200"}`}
                                 >
                                     B2B Wholesale
                                 </button>
@@ -217,9 +217,9 @@ export default function PremiumOnboarding() {
                                                 updateForm("country", c.code);
                                                 updateForm("currency", c.currency);
                                             }}
-                                            className={`p-4 border-2 rounded-2xl text-left transition-all flex items-center justify-between ${formData.country === c.code ? "border-indigo-500 bg-indigo-50 shadow-sm" : "border-slate-100 bg-white hover:border-slate-200"}`}
+                                            className={`p-4 border-2 rounded-2xl text-left transition-all flex items-center justify-between ${formData.country === c.code ? "border-violet-500 bg-violet-50 shadow-sm" : "border-slate-100 bg-white hover:border-slate-200"}`}
                                         >
-                                            <span className={`font-semibold ${formData.country === c.code ? 'text-indigo-900' : 'text-slate-700'}`}>{c.name}</span>
+                                            <span className={`font-semibold ${formData.country === c.code ? 'text-violet-900' : 'text-slate-700'}`}>{c.name}</span>
                                             <span className="font-mono text-xs font-bold text-slate-400 bg-slate-100 px-2 py-1 rounded">{c.currency}</span>
                                         </button>
                                     ))}
@@ -243,7 +243,7 @@ export default function PremiumOnboarding() {
                                     onClick={() => updateForm("selectedTheme", theme.id)}
                                     className={`relative cursor-pointer rounded-[2rem] border-2 transition-all overflow-hidden ${
                                         formData.selectedTheme === theme.id 
-                                            ? "border-indigo-500 shadow-xl shadow-indigo-500/10 scale-[1.02]" 
+                                            ? "border-violet-500 shadow-xl shadow-violet-500/10 scale-[1.02]" 
                                             : "border-slate-100 hover:border-slate-300 hover:shadow-md"
                                     }`}
                                 >
@@ -265,7 +265,7 @@ export default function PremiumOnboarding() {
                                         <p className="text-sm text-slate-600 font-medium">{theme.description}</p>
                                     </div>
                                     {formData.selectedTheme === theme.id && (
-                                        <div className="absolute top-6 right-6 w-8 h-8 bg-indigo-500 text-white rounded-full flex items-center justify-center shadow-lg">
+                                        <div className="absolute top-6 right-6 w-8 h-8 bg-violet-500 text-white rounded-full flex items-center justify-center shadow-lg">
                                             <Check className="w-4 h-4" />
                                         </div>
                                     )}
@@ -289,7 +289,7 @@ export default function PremiumOnboarding() {
                                     value={formData.newCategory}
                                     onChange={(e) => updateForm("newCategory", e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && addCategory()}
-                                    className="flex-1 px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all font-medium"
+                                    className="flex-1 px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all font-medium"
                                     placeholder="e.g. Footwear, Electronics..."
                                 />
                                 <button
@@ -330,7 +330,7 @@ export default function PremiumOnboarding() {
             case 5:
                 return (
                     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8 text-center max-w-lg mx-auto">
-                        <div className="w-24 h-24 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl mx-auto flex items-center justify-center text-white shadow-2xl shadow-indigo-500/30 mb-8">
+                        <div className="w-24 h-24 bg-gradient-to-br from-violet-500 to-emerald-400 rounded-3xl mx-auto flex items-center justify-center text-white shadow-2xl shadow-violet-500/30 mb-8">
                             <Rocket className="w-12 h-12" />
                         </div>
                         
@@ -369,14 +369,14 @@ export default function PremiumOnboarding() {
     };
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] flex flex-col font-sans selection:bg-indigo-100 selection:text-indigo-900">
+        <div className="min-h-screen bg-[#FAFAFA] flex flex-col font-sans selection:bg-violet-100 selection:text-violet-900">
             {/* Minimal Header */}
             <header className="h-20 bg-white border-b border-slate-200/60 flex items-center justify-between px-8 sticky top-0 z-50">
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
-                        <span className="text-white font-black">M</span>
+                    <div className="w-8 h-8 bg-violet-600 rounded-lg flex items-center justify-center">
+                        <span className="text-white font-black">S</span>
                     </div>
-                    <span className="font-black tracking-tight text-slate-900 text-xl">MetaStore</span>
+                    <span className="font-black tracking-tight text-slate-900 text-xl">Store<span className="text-violet-600">Fleet</span></span>
                 </div>
                 <Link href="/" className="text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors">
                     Cancel Setup
@@ -389,7 +389,7 @@ export default function PremiumOnboarding() {
                     <div className="flex items-center justify-between relative">
                         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-200 rounded-full z-0 overflow-hidden">
                             <motion.div 
-                                className="h-full bg-indigo-600 rounded-full"
+                                className="h-full bg-violet-600 rounded-full"
                                 initial={{ width: "0%" }}
                                 animate={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
                                 transition={{ duration: 0.5, ease: "easeInOut" }}
@@ -404,13 +404,13 @@ export default function PremiumOnboarding() {
                             return (
                                 <div key={step.id} className="relative z-10 flex flex-col items-center gap-3 bg-[#FAFAFA] px-2">
                                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 ${
-                                        isActive ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 scale-110" : 
+                                        isActive ? "bg-violet-600 text-white shadow-lg shadow-violet-500/30 scale-110" : 
                                         isPast ? "bg-slate-900 text-white" : "bg-white border-2 border-slate-200 text-slate-400"
                                     }`}>
                                         {isPast ? <Check className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
                                     </div>
                                     <span className={`text-[10px] font-black uppercase tracking-widest absolute -bottom-8 whitespace-nowrap transition-colors ${
-                                        isActive ? "text-indigo-600" : isPast ? "text-slate-900" : "text-slate-400"
+                                        isActive ? "text-violet-600" : isPast ? "text-slate-900" : "text-slate-400"
                                     }`}>
                                         {step.name}
                                     </span>
@@ -459,7 +459,7 @@ export default function PremiumOnboarding() {
                             <button
                                 onClick={handleSubmit}
                                 disabled={loading}
-                                className="flex items-center gap-2 px-10 py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-600/30 active:scale-95 disabled:opacity-50 disabled:scale-100"
+                                className="flex items-center gap-2 px-10 py-4 bg-violet-600 text-white rounded-xl font-bold hover:bg-violet-700 transition-all shadow-xl shadow-violet-600/30 active:scale-95 disabled:opacity-50 disabled:scale-100"
                             >
                                 {loading ? (
                                     <>

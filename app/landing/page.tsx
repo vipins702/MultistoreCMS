@@ -106,7 +106,7 @@ const testimonials = [
         name: "Sarah Johnson",
         role: "Founder, FreshMart",
         avatar: "SJ",
-        text: "MetaStore helped us launch our grocery store in just 2 days! The AI studio is a game-changer for product photography.",
+        text: "StoreFleet helped us launch our grocery store in just 2 days! The AI studio is a game-changer for product photography.",
         rating: 5,
         gradient: "from-purple-500 to-pink-500"
     },
@@ -667,7 +667,7 @@ export default function LandingPage() {
                             </span>
                         </h2>
                         <p className="text-gray-400 text-xl max-w-2xl mx-auto">
-                            Join the community of successful store owners already using MetaStore.
+                            Join the community of successful store owners already using StoreFleet.
                         </p>
                     </div>
 
@@ -729,7 +729,7 @@ export default function LandingPage() {
                         </span>
                     </h2>
                     <p className="text-xl text-white/80 mb-12 max-w-2xl mx-auto">
-                        Join 50,000+ successful merchants using MetaStore. Start your free trial today.
+                        Join 50,000+ successful merchants using StoreFleet. Start your free trial today.
                     </p>
 
                     <Link
@@ -798,7 +798,7 @@ export default function LandingPage() {
                     {/* Bottom Bar */}
                     <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
                         <p className="text-gray-400 text-sm">
-                            © 2026 MetaStore. All rights reserved. Built with ❤️ for entrepreneurs worldwide.
+                            © 2026 StoreFleet. All rights reserved. Built with ❤️ for entrepreneurs worldwide.
                         </p>
                         <div className="flex gap-6 text-sm text-gray-400">
                             <a href="#" className="hover:text-white transition-colors">Privacy</a>

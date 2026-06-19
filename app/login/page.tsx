@@ -50,7 +50,7 @@ export default function LoginPage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
                         </div>
-                        <h1 className="text-3xl font-800 text-slate-800">MetaStore</h1>
+                        <h1 className="text-3xl font-800 text-slate-800">StoreFleet</h1>
                     </Link>
                     <p className="text-slate-600 font-500 mt-2">Sign in to your account</p>
                 </div>

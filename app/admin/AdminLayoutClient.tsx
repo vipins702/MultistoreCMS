@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useTenant } from "@/contexts/TenantContext";
 import TenantSelector from "@/components/TenantSelector";
-import AntigravityThemeEffects from "@/components/admin/AntigravityThemeEffects";
 import { CommandMenu } from "@/components/admin/CommandMenu";
 import {
     LayoutDashboard, Sparkles, Brain, BarChart3,
@@ -14,7 +13,7 @@ import {
     Palette, Wand2, Grid3X3, Navigation, FileText,
     Gem, ClipboardList, ScrollText, Settings,
     Building2, Cpu, LogOut, User, ExternalLink,
-    Menu, ChevronLeft, ChevronRight, Dot, Search
+    Menu, Search
 } from "lucide-react";
 
 interface AdminLayoutClientProps {
@@ -25,27 +24,18 @@ interface AdminLayoutClientProps {
 export default function AdminLayoutClient({ children, allTenants }: AdminLayoutClientProps) {
     const pathname = usePathname();
     const { data: session, status } = useSession();
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [showUserMenu, setShowUserMenu] = useState(false);
     const [isMobileOpen, setIsMobileOpen] = useState(false);
 
     const { selectedTenantId, allTenants: contextTenants } = useTenant();
     const selectedTenant = contextTenants.find(t => t.id === selectedTenantId) || allTenants.find(t => t.id === selectedTenantId);
 
-    // Dynamic Branding Logic
-    const adminPrimary = selectedTenant?.adminPrimaryColor || "#6366f1";
-    const adminTheme = selectedTenant?.adminTheme || "antigravity"; // Elevating default to Antigravity
     const storeUrl = selectedTenant ? `/store/${selectedTenant.slug}` : "/";
 
-    // Show loading state
     if (status === "loading") {
         return (
-            <div className={`min-h-screen flex items-center justify-center admin-theme-${adminTheme}`}>
-                <div className="pattern-bg" />
-                <div className="text-center relative z-10">
-                    <div className="w-24 h-24 border-[8px] border-[var(--admin-border)] border-t-[var(--admin-primary)] rounded-full animate-spin mx-auto mb-8 shadow-2xl" />
-                    <p className="text-[10px] font-900 text-[var(--admin-text-muted)] uppercase tracking-[0.4em] animate-pulse">Establishing Secure Neural Link...</p>
-                </div>
+            <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
+                <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
             </div>
         );
     }
@@ -116,284 +106,155 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
     };
 
     return (
-        <>
-            <style jsx global>{`
-                :root {
-                    --admin-primary: ${adminPrimary};
-                    --admin-primary-50: ${adminPrimary}10;
-                    --admin-primary-100: ${adminPrimary}20;
-                    --sidebar-width: ${sidebarCollapsed ? '80px' : '280px'};
-                    --sidebar-bg: var(--bg-secondary);
-                    --sidebar-border: var(--border-light);
-                    
-                    /* Admin System Aliases */
-                    --admin-text-primary: var(--text-primary);
-                    --admin-text-secondary: var(--text-secondary);
-                    --admin-text-muted: var(--text-muted);
-                    --admin-bg-surface: var(--bg-secondary);
-                    --admin-border: var(--border-light);
-                }
-                
-                body {
-                    margin: 0;
-                    padding: 0;
-                    font-family: ${adminTheme === 'antigravity' ? "'Inter', 'Space Grotesk', sans-serif" : "'Inter', sans-serif"};
-                }
-
-                .admin-theme-light, .admin-theme-antigravity, .admin-theme-obsidian, .admin-theme-dark, .admin-theme-glass {
-                    background-color: var(--bg-primary);
-                    color: var(--text-primary);
-                }
-
-                .admin-theme-antigravity .admin-sidebar {
-                    background: rgba(10, 10, 15, 0.95);
-                    border-right: 1px solid rgba(255, 255, 255, 0.05);
-                }
-
-                .admin-theme-antigravity .sidebar-item-active {
-                    background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
-                    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
-                }
-
-                .admin-sidebar {
-                    background: var(--sidebar-bg);
-                    backdrop-filter: blur(20px);
-                    border-right: 1px solid var(--sidebar-border);
-                    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-                }
-
-                .sidebar-item {
-                    transition: all 0.2s ease;
-                    position: relative;
-                }
-
-                .sidebar-item-active {
-                    background: linear-gradient(135deg, var(--admin-primary) 0%, ${adminPrimary}dd 100%);
-                    color: #ffffff !important;
-                    box-shadow: 0 4px 12px ${adminPrimary}40;
-                }
-                
-                .sidebar-item-active .icon {
-                    color: #ffffff;
-                }
-
-                .nav-tooltip {
-                    position: absolute;
-                    left: calc(100% + 12px);
-                    top: 50%;
-                    transform: translateY(-50%);
-                    background: #1e293b;
-                    color: white;
-                    padding: 8px 12px;
-                    border-radius: 8px;
-                    font-size: 12px;
-                    font-weight: 600;
-                    white-space: nowrap;
-                    opacity: 0;
-                    visibility: hidden;
-                    transition: all 0.2s ease;
-                    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-                    z-index: 100;
-                }
-
-                .group:hover .nav-tooltip {
-                    opacity: 1;
-                    visibility: visible;
-                    left: calc(100% + 16px);
-                }
-
-                .custom-scrollbar::-webkit-scrollbar {
-                    width: 0px;
-                }
-            `}</style>
-
-            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
-            {adminTheme === 'antigravity' && <AntigravityThemeEffects />}
+        <div className="min-h-screen flex bg-[#FAFAFA] text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900">
             <CommandMenu userRole={userRole} />
 
-            <div className={`min-h-screen flex admin-theme-${adminTheme} relative z-10`}>
-                {/* Sidebar */}
-                <aside className={`admin-sidebar fixed inset-y-0 left-0 shadow-2xl z-50 
-                    ${sidebarCollapsed ? 'w-20' : 'w-72'} 
-                    ${isMobileOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'}`}>
-
-                    {/* Brand Section */}
-                    <div className="h-20 flex items-center justify-between px-6 mb-6">
-                        <div className="flex items-center gap-3 overflow-hidden">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white flex-shrink-0 shadow-lg shadow-indigo-200">
-                                {selectedTenant?.adminLogo
-                                    ? <span className="text-xl">{selectedTenant.adminLogo}</span>
-                                    : <Gem className="w-5 h-5 text-white" />
-                                }
-                            </div>
-                            {!sidebarCollapsed && (
-                                <div className="animate-in fade-in slide-in-from-left-4 duration-500">
-                                    <h1 className={`text-base font-900 tracking-tighter leading-none ${adminTheme !== 'light' ? 'text-white' : 'text-slate-900'}`}>
-                                        {selectedTenant?.name || "Lumina CMS"}
-                                    </h1>
-                                    <p className={`text-[9px] font-black uppercase tracking-[0.2em] mt-1 ${adminTheme !== 'light' ? 'text-indigo-400' : 'text-indigo-500'}`}>Operational</p>
-                                </div>
-                            )}
+            {/* Sidebar (Solid Premium Dark) */}
+            <aside className={`fixed inset-y-0 left-0 z-50 w-[260px] bg-slate-900 text-slate-300 border-r border-slate-800 transition-transform duration-300 flex flex-col ${isMobileOpen ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'}`}>
+                
+                {/* Brand Header */}
+                <div className="h-16 flex items-center px-6 border-b border-slate-800 shrink-0">
+                    <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-white shadow-sm">
+                            <span className="font-bold text-sm">S</span>
                         </div>
-
-                        {/* Toggle Button */}
-                        <button
-                            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                            className={`hidden xl:flex w-8 h-8 rounded-lg items-center justify-center transition-all shadow-sm ${adminTheme !== 'light' ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-200 hover:bg-white'}`}
-                        >
-                            {sidebarCollapsed
-                                ? <ChevronRight className="w-4 h-4" />
-                                : <ChevronLeft className="w-4 h-4" />
-                            }
-                        </button>
+                        <span className="font-bold text-slate-100 tracking-tight">Store<span className="text-indigo-400">Fleet</span></span>
                     </div>
-
-                    {/* Navigation */}
-                    <nav className="px-4 space-y-8 overflow-y-auto h-[calc(100vh-14rem)] custom-scrollbar pb-10">
-                        {menuItems.map((section, idx) => {
-                            const visibleItems = section.items.filter(item => {
-                                if (item.name === "AI Configuration" || item.name === "All Tenants") {
-                                    return session?.user?.role === "SUPER_ADMIN";
-                                }
-                                return true;
-                            });
-
-                            if (visibleItems.length === 0) return null;
-
-                            return (
-                                <div key={idx} className="space-y-2">
-                                    {!sidebarCollapsed ? (
-                                        <h3 className="px-3 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">
-                                            {section.category}
-                                        </h3>
-                                    ) : (
-                                        <div className={`h-[1px] mx-2 my-4 ${adminTheme !== 'light' ? 'bg-white/5' : 'bg-slate-100'}`} />
-                                    )}
-                                    <div className="space-y-1">
-                                        {visibleItems.map((item) => {
-                                            const IconComp = item.Icon;
-                                            return (
-                                                <Link
-                                                    key={item.href}
-                                                    href={item.href}
-                                                    className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all duration-300 relative sidebar-item ${isActive(item.href)
-                                                        ? 'sidebar-item-active'
-                                                        : 'text-slate-500 hover:bg-indigo-50/50 hover:text-indigo-600'
-                                                        } ${sidebarCollapsed ? 'justify-center' : ''}`}
-                                                >
-                                                    <IconComp className={`w-4 h-4 flex-shrink-0 transition-transform duration-300 group-hover:scale-110 ${isActive(item.href) ? 'text-white' : 'text-slate-400 group-hover:text-indigo-500'}`} />
-                                                    {!sidebarCollapsed && (
-                                                        <span className="font-800 tracking-tight">{item.name}</span>
-                                                    )}
-
-                                                    {/* Tooltip for Collapsed State */}
-                                                    {sidebarCollapsed && (
-                                                        <div className="nav-tooltip">
-                                                            {item.name}
-                                                        </div>
-                                                    )}
-
-                                                    {isActive(item.href) && !sidebarCollapsed && (
-                                                        <Dot className="absolute right-2 w-4 h-4 text-white" />
-                                                    )}
-                                                </Link>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </nav>
-
-                    {/* Footer User Section */}
-                    <div className={`absolute bottom-0 left-0 right-0 p-4 border-t transition-all ${adminTheme === 'antigravity' ? 'border-white/5 bg-slate-900/50 backdrop-blur-md' : 'border-slate-100 bg-white/50 backdrop-blur-md'}`}>
-                        <div className={`p-3 rounded-2xl border flex items-center gap-3 transition-all ${adminTheme === 'antigravity' ? 'bg-white/5 border-white/10' : 'bg-slate-50 border-slate-100'} ${sidebarCollapsed ? 'justify-center' : ''}`}>
-                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-900 uppercase shadow-sm ${adminTheme === 'antigravity' ? 'bg-indigo-500/20 border border-indigo-500/30 text-indigo-300' : 'bg-indigo-100 border border-indigo-200 text-indigo-600'}`}>
-                                {(session?.user?.name?.[0] || "U").toUpperCase()}
-                            </div>
-                            {!sidebarCollapsed && (
-                                <div className="flex-1 min-w-0 animate-in fade-in duration-500">
-                                    <p className={`text-xs font-900 truncate ${adminTheme === 'antigravity' ? 'text-white' : 'text-slate-900'}`}>{session?.user?.name}</p>
-                                    <p className={`text-[9px] font-black uppercase tracking-widest mt-0.5 ${adminTheme === 'antigravity' ? 'text-slate-400' : 'text-slate-400'}`}>Administrator</p>
-                                </div>
-                            )}
-                            {!sidebarCollapsed && (
-                                <button onClick={handleLogout} aria-label="Sign out" className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all shadow-sm ${adminTheme === 'antigravity' ? 'bg-white/5 border border-white/10 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10' : 'bg-white border border-slate-200 text-slate-300 hover:text-rose-500 hover:bg-rose-50'}`}>
-                                    <LogOut className="w-3.5 h-3.5" />
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                </aside>
-
-                {/* Main Content */}
-                <div className={`flex-1 transition-all duration-300 ${sidebarCollapsed ? 'xl:ml-20' : 'xl:ml-72'} ml-0`}>
-                    <header className={`h-20 sticky top-0 z-40 px-10 flex items-center justify-between border-b transition-all ${adminTheme === 'antigravity' ? 'bg-slate-900/60 backdrop-blur-2xl border-white/5' : 'bg-white/70 backdrop-blur-xl border-slate-200'}`}>
-                        <div className="flex items-center gap-6">
-                            <button
-                                onClick={() => setIsMobileOpen(!isMobileOpen)}
-                                aria-label="Toggle menu"
-                                className={`xl:hidden w-10 h-10 flex items-center justify-center rounded-xl transition-all ${adminTheme === 'antigravity' ? 'text-slate-400 hover:bg-white/5' : 'text-slate-600 hover:bg-slate-100'}`}
-                            >
-                                <Menu className="w-5 h-5" />
-                            </button>
-                            <div className="flex flex-col">
-                                <h2 className={`text-lg font-900 tracking-tight leading-none ${adminTheme !== 'light' ? 'text-white' : 'text-slate-900'}`}>
-                                    {menuItems.flatMap(s => s.items).find(i => isActive(i.href))?.name || 'Omni-Channel Control'}
-                                </h2>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Terminal Session Active</p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-6">
-                            <button
-                                onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
-                                className={`hidden md:flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-sm w-64 ${adminTheme === 'antigravity' ? 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-white' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-white hover:border-slate-300'}`}
-                            >
-                                <Search className="w-4 h-4" />
-                                <span>Search anything...</span>
-                                <span className="ml-auto text-[10px] font-bold bg-slate-200/50 px-1.5 py-0.5 rounded text-slate-500">⌘K</span>
-                            </button>
-                            <div className="hidden sm:block">
-                                <TenantSelector />
-                            </div>
-                            <Link
-                                href={storeUrl}
-                                className={`hidden lg:flex items-center gap-2 px-6 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-xl group ${adminTheme === 'antigravity' ? 'bg-white text-slate-900 hover:bg-indigo-50 shadow-white/5' : 'bg-slate-900 text-white hover:bg-indigo-600 shadow-slate-200'}`}
-                            >
-                                <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                                View Storefront
-                            </Link>
-                            <div className="relative">
-                                <button
-                                    onClick={() => setShowUserMenu(!showUserMenu)}
-                                    aria-label="User menu"
-                                    className={`w-10 h-10 rounded-xl flex items-center justify-center border transition-all shadow-sm ${adminTheme === 'antigravity' ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}`}
-                                >
-                                    <User className="w-4 h-4" />
-                                </button>
-                                {showUserMenu && (
-                                    <div className={`absolute right-0 mt-4 w-64 backdrop-blur-2xl rounded-2xl shadow-2xl border py-3 z-50 animate-in zoom-in-95 duration-200 ${adminTheme === 'antigravity' ? 'bg-slate-900/90 border-white/10' : 'bg-white/90 border-slate-100'}`}>
-                                        <div className={`px-5 py-3 border-b mb-2 ${adminTheme === 'antigravity' ? 'border-white/5' : 'border-slate-100'}`}>
-                                            <p className={`text-sm font-900 ${adminTheme === 'antigravity' ? 'text-white' : 'text-slate-900'}`}>{session?.user?.name}</p>
-                                            <p className="text-[10px] font-bold text-slate-400 truncate mt-0.5">{session?.user?.email}</p>
-                                        </div>
-                                        <button className={`w-full px-5 py-2.5 text-left text-xs font-800 transition-colors ${adminTheme === 'antigravity' ? 'text-slate-400 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600'}`}>Workspace Settings</button>
-                                        <button className={`w-full px-5 py-2.5 text-left text-xs font-800 transition-colors ${adminTheme === 'antigravity' ? 'text-slate-400 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600'}`}>API Keys</button>
-                                        <hr className={`my-2 ${adminTheme === 'antigravity' ? 'border-white/5' : 'border-slate-50'}`} />
-                                        <button onClick={handleLogout} className="w-full px-5 py-2.5 text-left text-xs font-900 text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Terminate Session</button>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </header>
-
-                    <main className="p-6">
-                        {children}
-                    </main>
                 </div>
+
+                {/* Navigation Links */}
+                <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-8 custom-scrollbar">
+                    {menuItems.map((group, idx) => (
+                        <div key={idx}>
+                            <h3 className="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">
+                                {group.category}
+                            </h3>
+                            <div className="space-y-1">
+                                {group.items.map((item) => {
+                                    const IconComp = item.Icon;
+                                    const active = isActive(item.href);
+                                    return (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                                active 
+                                                ? 'bg-indigo-500/10 text-indigo-400' 
+                                                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800'
+                                            }`}
+                                        >
+                                            <IconComp className={`w-4 h-4 ${active ? 'text-indigo-400' : 'text-slate-500'}`} />
+                                            {item.name}
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </nav>
+
+                {/* User Profile Footer */}
+                <div className="p-4 border-t border-slate-800 shrink-0">
+                    <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer" onClick={() => setShowUserMenu(!showUserMenu)}>
+                        <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-slate-300">
+                            {(session?.user?.name?.[0] || "U").toUpperCase()}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-slate-200 truncate">{session?.user?.name}</p>
+                            <p className="text-[10px] text-slate-500 uppercase tracking-wide font-medium">{isSuperAdmin ? 'Super Admin' : 'Tenant Admin'}</p>
+                        </div>
+                    </div>
+                    {/* Inline Logout for simplicity */}
+                    {showUserMenu && (
+                        <div className="mt-2 p-2 bg-slate-800 rounded-lg border border-slate-700">
+                            <button onClick={handleLogout} className="w-full flex items-center gap-2 px-2 py-1.5 text-sm text-rose-400 hover:bg-slate-700 rounded-md transition-colors font-medium">
+                                <LogOut className="w-4 h-4" /> Sign Out
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </aside>
+
+            {/* Main Content Wrapper */}
+            <div className="flex-1 flex flex-col min-w-0 xl:ml-[260px] transition-all duration-300">
+                
+                {/* Top Header */}
+                <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-40 px-6 flex items-center justify-between shrink-0">
+                    <div className="flex items-center gap-4">
+                        <button
+                            onClick={() => setIsMobileOpen(!isMobileOpen)}
+                            className="xl:hidden p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-lg"
+                        >
+                            <Menu className="w-5 h-5" />
+                        </button>
+                        
+                        {/* Page Title Context */}
+                        <h1 className="text-lg font-bold text-slate-900 hidden sm:block tracking-tight">
+                            {menuItems.flatMap(s => s.items).find(i => isActive(i.href))?.name || 'Dashboard'}
+                        </h1>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                        <button
+                            onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
+                            className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 hover:bg-white hover:border-slate-300 transition-colors text-sm w-56"
+                        >
+                            <Search className="w-4 h-4" />
+                            <span>Search...</span>
+                            <span className="ml-auto text-[10px] font-bold bg-slate-200 px-1.5 py-0.5 rounded text-slate-600">⌘K</span>
+                        </button>
+                        
+                        <div className="h-6 w-px bg-slate-200 hidden sm:block" />
+                        
+                        <div className="hidden sm:block">
+                            <TenantSelector />
+                        </div>
+                        
+                        <Link
+                            href={storeUrl}
+                            target="_blank"
+                            className="flex items-center gap-2 px-3 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-sm font-semibold rounded-lg transition-colors"
+                        >
+                            <ExternalLink className="w-4 h-4" />
+                            <span className="hidden sm:inline">View Store</span>
+                        </Link>
+                    </div>
+                </header>
+
+                {/* Page Content */}
+                <main className="flex-1 p-6 md:p-8 overflow-x-hidden">
+                    <div className="max-w-7xl mx-auto w-full">
+                        {children}
+                    </div>
+                </main>
             </div>
-        </>
+            
+            {/* Mobile Overlay */}
+            {isMobileOpen && (
+                <div 
+                    className="fixed inset-0 bg-slate-900/50 z-40 xl:hidden"
+                    onClick={() => setIsMobileOpen(false)}
+                />
+            )}
+
+            <style jsx global>{`
+                :root {
+                    --admin-bg-surface: #ffffff;
+                    --admin-border: #e2e8f0;
+                    --admin-text-primary: #0f172a;
+                    --admin-text-muted: #64748b;
+                }
+                .custom-scrollbar::-webkit-scrollbar {
+                    width: 4px;
+                }
+                .custom-scrollbar::-webkit-scrollbar-track {
+                    background: transparent;
+                }
+                .custom-scrollbar::-webkit-scrollbar-thumb {
+                    background: #334155;
+                    border-radius: 4px;
+                }
+            `}</style>
+        </div>
     );
 }
