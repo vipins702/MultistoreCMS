@@ -190,9 +190,8 @@ export async function POST(request: NextRequest) {
             });
         }
 
-        try {
-            // Create order and update stock atomically
-            const order = await prisma.$transaction(async (tx) => {
+        // Create order and update stock atomically
+        const order = await prisma.$transaction(async (tx) => {
                 // 1. Atomically reduce stock only for inventory-tracked products
                 // Protected against going negative by gte check
                 for (const item of orderItemsData) {
