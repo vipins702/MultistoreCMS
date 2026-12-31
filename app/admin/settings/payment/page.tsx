@@ -24,6 +24,7 @@ export default function PaymentSettingsPage() {
                 const methods = data.tenant.paymentMethods || [];
                 // Ensure we have entries for stripe and cod if they don't exist
                 const defaultMethods = [
+                    { provider: 'razorpay', isEnabled: false, apiKey: '', publicKey: '', config: '{}' },
                     { provider: 'stripe', isEnabled: false, apiKey: '', publicKey: '' },
                     { provider: 'cod', isEnabled: true, apiKey: '', publicKey: '' }
                 ];
@@ -85,6 +86,11 @@ export default function PaymentSettingsPage() {
         );
     }
 
+    const razorpay = paymentMethods.find(m => m.provider === 'razorpay') || { isEnabled: false, config: '{}' };
+    const razorpayConfig = (() => { try { return JSON.parse(razorpay.config || '{}'); } catch { return {}; } })();
+    const updateRazorpayConfig = (updates: Record<string, string>) =>
+        updateMethod('razorpay', { config: JSON.stringify({ ...razorpayConfig, ...updates }) });
+    const webhookUrl = typeof window !== 'undefined' ? `${window.location.origin}/api/webhooks/razorpay/${selectedTenantId}` : '';
     const stripe = paymentMethods.find(m => m.provider === 'stripe') || { isEnabled: false };
     const cod = paymentMethods.find(m => m.provider === 'cod') || { isEnabled: false };
 
@@ -120,6 +126,83 @@ export default function PaymentSettingsPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-10">
+                {/* Razorpay (UPI, cards, netbanking) */}
+                <div className={`relative bg-[var(--admin-bg-surface)] rounded-[2rem] p-8 md:p-10 border transition-all duration-500 ${razorpay.isEnabled ? 'border-blue-500/50 shadow-2xl shadow-blue-500/10' : 'border-[var(--admin-border)]'}`}>
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="flex items-center gap-6">
+                            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-3xl ${razorpay.isEnabled ? 'bg-blue-600 text-white' : 'bg-[var(--admin-border)]/20'}`}>📲</div>
+                            <div>
+                                <h3 className="text-xl font-bold text-[var(--admin-text-primary)] mb-1">Razorpay: UPI, cards, netbanking</h3>
+                                <p className="text-sm text-[var(--admin-text-muted)]">Buyers pay by UPI apps, cards or netbanking. Money goes to your own Razorpay account.</p>
+                            </div>
+                        </div>
+                        <div
+                            onClick={() => updateMethod('razorpay', { isEnabled: !razorpay.isEnabled })}
+                            className={`w-20 h-10 rounded-full relative p-1.5 transition-all duration-500 cursor-pointer shadow-inner flex-shrink-0 ${razorpay.isEnabled ? 'bg-blue-600' : 'bg-[var(--admin-border)]'}`}
+                        >
+                            <div className={`h-7 w-7 bg-white rounded-full shadow-2xl transition-all duration-500 transform ${razorpay.isEnabled ? 'translate-x-10' : 'translate-x-0'}`} />
+                        </div>
+                    </div>
+
+                    {razorpay.isEnabled && (
+                        <div className="pt-8 mt-8 border-t border-[var(--admin-border)] space-y-6">
+                            <ol className="text-sm text-[var(--admin-text-muted)] list-decimal pl-5 space-y-1">
+                                <li>In your Razorpay dashboard, open Account &amp; Settings, then API Keys, and generate a key.</li>
+                                <li>Paste the Key ID and Key Secret below.</li>
+                                <li>In Razorpay, open Webhooks, add the webhook URL below with the events payment.captured, order.paid and payment.failed, choose a secret, and paste the same secret here.</li>
+                            </ol>
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <label className="block text-xs font-semibold text-[var(--admin-text-muted)]">Key ID</label>
+                                    <input
+                                        type="text"
+                                        value={razorpay.publicKey || ''}
+                                        onChange={e => updateMethod('razorpay', { publicKey: e.target.value })}
+                                        placeholder="rzp_live_..."
+                                        className="w-full px-4 py-3 bg-[var(--admin-border)]/10 border border-[var(--admin-border)] rounded-xl font-mono text-sm text-[var(--admin-text-primary)] focus:outline-none focus:border-blue-500"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-xs font-semibold text-[var(--admin-text-muted)]">Key Secret</label>
+                                    <input
+                                        type="password"
+                                        value={razorpay.apiKey || ''}
+                                        onChange={e => updateMethod('razorpay', { apiKey: e.target.value })}
+                                        placeholder={razorpay.hasApiKey ? 'Saved. Type a new one to replace it.' : 'Paste your key secret'}
+                                        className="w-full px-4 py-3 bg-[var(--admin-border)]/10 border border-[var(--admin-border)] rounded-xl font-mono text-sm text-[var(--admin-text-primary)] focus:outline-none focus:border-blue-500"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-xs font-semibold text-[var(--admin-text-muted)]">Webhook secret</label>
+                                    <input
+                                        type="password"
+                                        value={razorpayConfig.webhookSecret || ''}
+                                        onChange={e => updateRazorpayConfig({ webhookSecret: e.target.value })}
+                                        placeholder="The secret you chose in Razorpay"
+                                        className="w-full px-4 py-3 bg-[var(--admin-border)]/10 border border-[var(--admin-border)] rounded-xl font-mono text-sm text-[var(--admin-text-primary)] focus:outline-none focus:border-blue-500"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-xs font-semibold text-[var(--admin-text-muted)]">Webhook URL (paste in Razorpay)</label>
+                                    <div className="flex gap-2">
+                                        <input readOnly value={webhookUrl} className="flex-1 min-w-0 px-4 py-3 bg-[var(--admin-border)]/10 border border-[var(--admin-border)] rounded-xl font-mono text-xs text-[var(--admin-text-primary)]" />
+                                        <button
+                                            type="button"
+                                            onClick={() => navigator.clipboard?.writeText(webhookUrl)}
+                                            className="px-4 py-3 rounded-xl border border-[var(--admin-border)] text-xs font-semibold text-[var(--admin-text-primary)] hover:bg-[var(--admin-border)]/20"
+                                        >
+                                            Copy
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p className="text-xs text-[var(--admin-text-muted)]">
+                                Use test keys (rzp_test_...) first to try a payment, then switch to live keys once Razorpay approves your account.
+                            </p>
+                        </div>
+                    )}
+                </div>
+
                 {/* Stripe Component */}
                 <div className={`relative bg-[var(--admin-bg-surface)] rounded-[3rem] p-10 border transition-all duration-700 overflow-hidden group ${stripe.isEnabled ? 'border-indigo-500/50 shadow-indigo-500/10 shadow-2xl' : 'border-[var(--admin-border)] opacity-60 hover:opacity-100'}`}>
                     <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 -mr-32 -mt-32 rounded-full blur-3xl pointer-events-none group-hover:opacity-10 transition-opacity" />

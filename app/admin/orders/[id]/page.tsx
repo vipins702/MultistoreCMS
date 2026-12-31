@@ -456,9 +456,9 @@ export default function OrderDetailPage() {
                             <div className="flex items-center justify-between p-4 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-light)]">
                                 <div>
                                     <p className="text-xs text-[var(--text-muted)] uppercase tracking-wider">Method</p>
-                                    <p className="font-bold text-[var(--text-primary)]">{order.paymentMethod || 'Cash on Delivery'}</p>
+                                    <p className="font-bold text-[var(--text-primary)]">{order.paymentMethod === 'RAZORPAY' ? 'Razorpay (UPI / card)' : order.paymentMethod === 'COD' || !order.paymentMethod ? 'Cash on Delivery' : order.paymentMethod}</p>
                                 </div>
-                                <span className="text-2xl">{order.paymentMethod === 'card' ? '💳' : order.paymentMethod === 'upi' ? '📲' : '💵'}</span>
+                                <span className="text-2xl">{order.paymentMethod === 'card' || order.paymentMethod === 'STRIPE' ? '💳' : order.paymentMethod === 'upi' || order.paymentMethod === 'RAZORPAY' ? '📲' : '💵'}</span>
                             </div>
                             <div>
                                 <p className="text-xs text-[var(--text-muted)] uppercase tracking-wider mb-2">Status</p>

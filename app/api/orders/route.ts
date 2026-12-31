@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireTenant } from "@/lib/api-auth";
+import { getCheckoutOptions } from "@/lib/checkout-options";
 
 // GET - Fetch orders for admin panel
 export async function GET(request: NextRequest) {
@@ -60,6 +61,7 @@ export async function POST(request: NextRequest) {
             customerEmail,
             customerPhone,
             shippingAddress,
+            addressFields,
             items,
             total,
             paymentMethod,
@@ -68,6 +70,16 @@ export async function POST(request: NextRequest) {
         if (!tenantId || !customerEmail || !items || items.length === 0) {
             return NextResponse.json(
                 { error: "Missing required fields" },
+                { status: 400 }
+            );
+        }
+
+        // Only accept a payment option the store has switched on.
+        const requestedMethod = String(paymentMethod || "COD").toUpperCase();
+        const options = await getCheckoutOptions(tenantId);
+        if (requestedMethod === "RAZORPAY" ? !options.razorpay : requestedMethod !== "COD" || !options.cod) {
+            return NextResponse.json(
+                { error: "That payment option is not available for this store." },
                 { status: 400 }
             );
         }
@@ -121,12 +133,21 @@ export async function POST(request: NextRequest) {
         }
 
 
-        // Parse shipping address (assuming format: "address, city, state zipCode")
-        const addressParts = shippingAddress?.split(',') || [];
-        const address1 = addressParts[0]?.trim() || "Not provided";
-        const city = addressParts[1]?.trim() || "Not provided";
-        const stateZip = addressParts[2]?.trim() || "";
-        const [state, zipCode] = stateZip.split(' ').filter(Boolean);
+        // Prefer the separate address fields the checkout sends; fall back to
+        // parsing the old single string ("address, city, state zipCode").
+        let address1: string, city: string, state: string | undefined, zipCode: string | undefined;
+        if (addressFields && typeof addressFields === "object") {
+            address1 = String(addressFields.line1 || "").trim() || "Not provided";
+            city = String(addressFields.city || "").trim() || "Not provided";
+            state = String(addressFields.state || "").trim() || undefined;
+            zipCode = String(addressFields.zipCode || "").trim() || undefined;
+        } else {
+            const addressParts = shippingAddress?.split(',') || [];
+            address1 = addressParts[0]?.trim() || "Not provided";
+            city = addressParts[1]?.trim() || "Not provided";
+            const stateZip = addressParts[2]?.trim() || "";
+            [state, zipCode] = stateZip.split(' ').filter(Boolean);
+        }
 
         // Create shipping address
         const shippingAddr = await prisma.address.create({
@@ -226,7 +247,7 @@ export async function POST(request: NextRequest) {
                         total: subtotal,
                         subtotal: subtotal,
                         shippingAddressId: shippingAddr.id,
-                        paymentMethod: paymentMethod || "COD",
+                        paymentMethod: requestedMethod,
                         paymentStatus: "PENDING",
                         items: {
                             create: orderItemsData,

@@ -38,7 +38,7 @@ const features = [
       </svg>
     ),
     title: "Instant Commerce",
-    desc: "Take orders from day one with cash on delivery, and connect online payments for each store.",
+    desc: "UPI, cards and netbanking through each seller's own Razorpay account, plus cash on delivery.",
     gradient: "from-pink-500 to-rose-500",
   },
   {
