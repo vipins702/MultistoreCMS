@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import StorefrontElementRenderer from '@/components/storefront/StorefrontElementRenderer';
@@ -13,8 +13,10 @@ function AnimatedSection({ children, index }: { children: React.ReactNode, index
     
     return (
         <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            // Slide in only; never hide content, so a section is readable even
+            // before JavaScript runs or if the scroll observer never fires.
+            initial={{ y: 24 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
@@ -150,64 +152,46 @@ interface ThemeRendererProps {
 
 export default function ThemeRenderer({ tenant, theme, products = [], categories = [], navigationMenus = [], customConfig }: ThemeRendererProps) {
 
-    const [themeConfig, setThemeConfig] = useState<any>(null);
+    // Work out the theme config during render (not in an effect), so the
+    // store shows up in the first HTML the phone receives instead of a spinner,
+    // and a broken theme row falls back to the starter layout.
+    const themeConfig = useMemo(() => {
+        const starter = { ...BUILTIN_THEMES[0].config, version: 1 } as any;
+        try {
+            const parse = (value: any) => (typeof value === 'string' ? JSON.parse(value || '{}') : value || {});
+            const baseConfig = parse(theme?.configJson);
+            const overrides = parse(customConfig);
 
-    useEffect(() => {
-        if (theme?.configJson) {
-            try {
-                // Parse base theme config
-                const baseConfig = typeof theme.configJson === 'string'
-                    ? JSON.parse(theme.configJson)
-                    : theme.configJson;
+            const mergedConfig: any = {
+                ...baseConfig,
+                ...overrides,
+                colors: { ...(baseConfig.colors || {}), ...(overrides.colors || {}) },
+                fonts: {
+                    heading: overrides.fonts?.heading || baseConfig.fonts?.heading || (theme.slug === 'healthcare' ? 'Outfit' : 'Jost'),
+                    body: overrides.fonts?.body || baseConfig.fonts?.body || (theme.slug === 'healthcare' ? 'Inter' : 'Poppins'),
+                    ...(baseConfig.fonts || {}),
+                    ...(overrides.fonts || {})
+                },
+                // The visual builder saves the full sections list in overrides.
+                sections: overrides.sections || baseConfig.sections || [],
+                elements: overrides.elements || baseConfig.elements || [],
+                version: overrides.version || baseConfig.version || (baseConfig.elements?.length > 0 ? 2 : 1)
+            };
+            if (!Array.isArray(mergedConfig.sections)) mergedConfig.sections = [];
+            if (!Array.isArray(mergedConfig.elements)) mergedConfig.elements = [];
 
-                // Parse custom tenant overrides
-                const overrides = typeof customConfig === 'string'
-                    ? JSON.parse(customConfig)
-                    : (customConfig || {});
-
-                // Deep merge strategy: 
-                // We merge sections, colors, fonts, etc.
-                const mergedConfig = {
-                    ...baseConfig,
-                    ...overrides,
-                    // Special handling for deep objects like colors and fonts
-                    colors: { ...(baseConfig.colors || {}), ...(overrides.colors || {}) },
-                    fonts: {
-                        heading: overrides.fonts?.heading || baseConfig.fonts?.heading || (theme.slug === 'healthcare' ? 'Outfit' : 'Jost'),
-                        body: overrides.fonts?.body || baseConfig.fonts?.body || (theme.slug === 'healthcare' ? 'Inter' : 'Poppins'),
-                        ...(baseConfig.fonts || {}),
-                        ...(overrides.fonts || {})
-                    },
-                    // sections should be replaced or merged based on ID?
-                    // For now, if overrides has sections, we use them (Visual Builder saves full sections list)
-                    sections: overrides.sections || baseConfig.sections || [],
-                    elements: overrides.elements || baseConfig.elements || [],
-                    version: overrides.version || baseConfig.version || (baseConfig.elements?.length > 0 ? 2 : 1)
-                };
-
-
-                // A theme row with no sections or elements would render an empty
-                // page; show the built-in starter layout in its place.
-                if (mergedConfig.sections.length === 0 && mergedConfig.elements.length === 0) {
-                    mergedConfig.sections = BUILTIN_THEMES[0].config.sections;
-                    mergedConfig.version = 1;
-                }
-
-                setThemeConfig(mergedConfig);
-
-                // Log for debugging
-                console.log('✅ Theme & Overrides Merged:', theme.name);
-            } catch (error) {
-                console.error('Error parsing theme configs:', error);
+            // A theme row with no sections or elements would render an empty
+            // page; show the built-in starter layout in its place.
+            if (mergedConfig.sections.length === 0 && mergedConfig.elements.length === 0) {
+                mergedConfig.sections = starter.sections;
+                mergedConfig.version = 1;
             }
+            return mergedConfig;
+        } catch (error) {
+            console.error('Error parsing theme configs:', error);
+            return starter;
         }
     }, [theme, customConfig]);
-
-    if (!themeConfig) {
-        return <div className="min-h-screen flex items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
-        </div>;
-    }
 
     // Special Case: Scrollytelling Themes
     if (theme.slug === 'cake-scrollytelling') {
