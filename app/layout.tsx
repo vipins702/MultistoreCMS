@@ -6,6 +6,7 @@ import ToastProvider from "@/components/ToastProvider";
 import AuthProvider from "@/components/AuthProvider";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { Analytics } from "@vercel/analytics/next";
 
 const albertSans = Albert_Sans({
   subsets: ["latin"],
@@ -72,6 +73,7 @@ export default async function RootLayout({
             <ToastProvider />
           </CartProvider>
         </AuthProvider>
+        <Analytics />
       </body>
     </html>
   );
