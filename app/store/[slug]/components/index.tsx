@@ -6,8 +6,9 @@ export { default as AnnouncementBar } from './AnnouncementBar';
 
 export function Header({ config, tenant, slug, menu }: any) {
     const menuItems = menu?.items || config.navLinks || [
-        { label: 'Home', url: `/store/${slug}` },
-        { label: 'Products', url: `/store/${slug}/products` }
+        // Paths are relative to the store; the link below adds /store/{slug}.
+        { label: 'Home', url: '/' },
+        { label: 'Products', url: '/products' }
     ];
 
     return (
