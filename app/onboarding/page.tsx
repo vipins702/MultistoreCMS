@@ -137,7 +137,7 @@ export default function PremiumOnboarding() {
         switch (currentStep) {
             case 1:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-md mx-auto">
+                    <div className="space-y-8 max-w-md mx-auto">
                         <div>
                             <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Create your workspace</h2>
                             <p className="text-sm text-slate-500">Define your store identity and secure admin access.</p>
@@ -191,11 +191,11 @@ export default function PremiumOnboarding() {
                                 </div>
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
                 );
             case 2:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-md mx-auto">
+                    <div className="space-y-8 max-w-md mx-auto">
                         <div>
                             <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Regional settings</h2>
                             <p className="text-sm text-slate-500">Configure operating currency and localization.</p>
@@ -218,11 +218,11 @@ export default function PremiumOnboarding() {
                                 </button>
                             ))}
                         </div>
-                    </motion.div>
+                    </div>
                 );
             case 3:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-2xl mx-auto">
+                    <div className="space-y-8 max-w-2xl mx-auto">
                         <div className="text-center">
                             <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Choose a theme</h2>
                             <p className="text-sm text-slate-500">Select a design system. Fully customizable later.</p>
@@ -278,11 +278,11 @@ export default function PremiumOnboarding() {
                                 </span>
                             </label>
                         )}
-                    </motion.div>
+                    </div>
                 );
             case 4:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-md mx-auto">
+                    <div className="space-y-8 max-w-md mx-auto">
                         <div>
                             <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Product categories</h2>
                             <p className="text-sm text-slate-500">Define your initial store navigation structure.</p>
@@ -331,11 +331,11 @@ export default function PremiumOnboarding() {
                                 )}
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
                 );
             case 5:
                 return (
-                    <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8 text-center max-w-md mx-auto">
+                    <div className="space-y-8 text-center max-w-md mx-auto">
                         <div className="relative w-20 h-20 mx-auto">
                             <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-2xl blur-xl opacity-40" />
                             <div className="relative w-20 h-20 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-2xl flex items-center justify-center text-white shadow-xl">
@@ -369,7 +369,7 @@ export default function PremiumOnboarding() {
                                 {error}
                             </div>
                         )}
-                    </motion.div>
+                    </div>
                 );
         }
     };
@@ -469,7 +469,7 @@ export default function PremiumOnboarding() {
                 {/* Form Content */}
                 <div className="flex-1 flex flex-col justify-center px-6 lg:px-12 py-8 relative z-10">
                     <div className="max-w-2xl mx-auto w-full">
-                        <AnimatePresence mode="wait">
+                        <AnimatePresence mode="wait" initial={false}>
                             <motion.div
                                 key={currentStep}
                                 initial={{ opacity: 0, x: 20 }}
