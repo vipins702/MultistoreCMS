@@ -5,6 +5,8 @@ import { useRouter, useParams } from "next/navigation";
 import { useCart } from "@/contexts/CartContext";
 import { useCustomerSession } from "@/contexts/CustomerSessionContext";
 import Link from "next/link";
+import { WhatsAppOrderButton } from "@/components/storefront/WhatsAppButton";
+import { toWhatsAppNumber, orderMessage } from "@/lib/whatsapp";
 
 declare global {
     interface Window {
@@ -303,6 +305,20 @@ export default function CheckoutPage() {
                             {loading ? "Opening payment..." : `Pay ₹${placedOrder.total.toLocaleString("en-IN")} now`}
                         </button>
                     )}
+
+                    <WhatsAppOrderButton
+                        number={toWhatsAppNumber(tenant?.phone)}
+                        label="Send order details on WhatsApp"
+                        className="w-full py-4 mb-4 text-sm"
+                        message={orderMessage({
+                            storeName: tenant?.name || "",
+                            orderNumber: placedOrder.orderNumber,
+                            total: placedOrder.total,
+                            paid: placedOrder.paid,
+                            paymentMethod: placedOrder.paymentMethod,
+                            customerName: formData.customerName,
+                        })}
+                    />
 
                     <Link href={`/store/${slug}`} className="block text-gray-600 hover:text-black underline">
                         Continue shopping

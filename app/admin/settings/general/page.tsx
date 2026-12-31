@@ -124,13 +124,13 @@ export default function GeneralSettingsPage() {
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-800 text-slate-400 uppercase tracking-widest ml-1">Contact Phone</label>
+                            <label className="text-[10px] font-800 text-slate-400 uppercase tracking-widest ml-1">WhatsApp number (buyers order on this)</label>
                             <input
                                 type="tel"
                                 value={tenant.phone || ""}
                                 onChange={(e) => setTenant({ ...tenant, phone: e.target.value })}
                                 className="w-full px-6 py-4 bg-[var(--admin-border)]/5 border border-[var(--admin-border)] rounded-xl focus:border-indigo-500 focus:bg-[var(--admin-bg-surface)] focus:outline-none transition-all font-600 text-sm text-[var(--admin-text-primary)] shadow-sm"
-                                placeholder="+1 (555) 000-0000"
+                                placeholder="+91 98765 43210"
                             />
                         </div>
                         <div className="md:col-span-2 space-y-2 border-t border-slate-50 pt-8 mt-2">
