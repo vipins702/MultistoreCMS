@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireTenant } from "@/lib/api-auth";
 
 export async function GET(
     request: NextRequest,
@@ -8,6 +9,9 @@ export async function GET(
     try {
         const params = await props.params;
         const { id } = params;
+
+        const auth = await requireTenant(id);
+        if ("error" in auth) return auth.error;
 
         // Get counts for this tenant
         const [products, orders, customers] = await Promise.all([

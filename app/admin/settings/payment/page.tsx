@@ -51,8 +51,14 @@ export default function PaymentSettingsPage() {
                 body: JSON.stringify({ paymentMethods }),
             });
 
+            const data = await res.json().catch(() => ({}));
             if (res.ok) {
-                alert("✅ Relational Payment settings saved!");
+                if (data.tenant?.paymentMethods) {
+                    setPaymentMethods(prev => prev.map(m => data.tenant.paymentMethods.find((s: any) => s.provider === m.provider) || m));
+                }
+                alert("✅ Payment settings saved. Secret keys are stored encrypted.");
+            } else {
+                alert(`Could not save: ${data.error || res.statusText}`);
             }
         } catch (err) {
             console.error("Save failed:", err);
@@ -204,7 +210,7 @@ export default function PaymentSettingsPage() {
                 <div className="flex-1">
                     <p className="text-amber-500 font-black text-[10px] uppercase tracking-[0.3em] mb-2 italic">Security Protocol Alert</p>
                     <p className="text-[11px] font-black text-[var(--admin-text-muted)] uppercase tracking-widest leading-relaxed opacity-60 italic">
-                        All transaction credentials are encrypted at the edge. Ensure keys are correctly formatted to prevent payment vector failure.
+                        Secret keys are encrypted before they are saved and are never shown again in full. To change a key, type the new one; leave the masked value to keep the saved key.
                     </p>
                 </div>
             </div>

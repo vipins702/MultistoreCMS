@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import ThemeRenderer from "./ThemeRenderer";
+import { fallbackThemeRecord } from "@/lib/builtin-themes";
 
 export const dynamic = "force-dynamic";
 
@@ -52,10 +53,9 @@ export default async function StorePage({ params }: StorePageProps) {
     }
 
 
-    // Use theme or fallback
-    const theme = activeTenantTheme?.theme || await prisma.theme.findFirst({
-        where: { slug: 'luxe-beauty' }
-    });
+    // Use the store's theme, or the built-in starter theme so a new store never
+    // opens on an empty page.
+    const theme = activeTenantTheme?.theme || fallbackThemeRecord();
 
     if (!theme) {
         return (

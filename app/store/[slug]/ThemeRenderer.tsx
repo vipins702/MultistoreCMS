@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import StorefrontElementRenderer from '@/components/storefront/StorefrontElementRenderer';
+import { BUILTIN_THEMES } from '@/lib/builtin-theme-configs';
 
 // A reusable premium fade-in wrapper for theme sections
 function AnimatedSection({ children, index }: { children: React.ReactNode, index: number }) {
@@ -184,6 +185,13 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
                     version: overrides.version || baseConfig.version || (baseConfig.elements?.length > 0 ? 2 : 1)
                 };
 
+
+                // A theme row with no sections or elements would render an empty
+                // page; show the built-in starter layout in its place.
+                if (mergedConfig.sections.length === 0 && mergedConfig.elements.length === 0) {
+                    mergedConfig.sections = BUILTIN_THEMES[0].config.sections;
+                    mergedConfig.version = 1;
+                }
 
                 setThemeConfig(mergedConfig);
 

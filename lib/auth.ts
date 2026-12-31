@@ -122,7 +122,7 @@ export const authOptions: NextAuthOptions = {
                 try {
                     // Database Login
                     const user = await prisma.user.findFirst({
-                        where: { email: credentials.email },
+                        where: { email: { equals: credentials.email.trim(), mode: "insensitive" } },
                         include: { tenant: true }
                     });
 

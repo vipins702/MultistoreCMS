@@ -1,6 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { ensureBuiltinTheme } from "@/lib/builtin-themes";
+
+// Country codes the onboarding form sends, mapped to the names stored on the tenant.
+const COUNTRIES: Record<string, { name: string; currency: string; timezone: string }> = {
+    IN: { name: "India", currency: "INR", timezone: "Asia/Kolkata" },
+    US: { name: "United States", currency: "USD", timezone: "America/New_York" },
+    GB: { name: "United Kingdom", currency: "GBP", timezone: "Europe/London" },
+    AE: { name: "United Arab Emirates", currency: "AED", timezone: "Asia/Dubai" },
+    CA: { name: "Canada", currency: "CAD", timezone: "America/Toronto" },
+    AU: { name: "Australia", currency: "AUD", timezone: "Australia/Sydney" },
+};
+const DEFAULT_COUNTRY = "IN";
+
+const slugify = (value: string) =>
+    value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
 
 export async function POST(request: NextRequest) {
     try {
@@ -9,187 +24,123 @@ export async function POST(request: NextRequest) {
             storeName,
             storeSlug,
             businessType,
-            taxId,
-            industry,
             country,
-            currency,
             language,
-            timezone,
-            addressLine1,
-            addressLine2,
-            city,
-            state,
-            zipCode,
             email,
             phone,
-            website,
-            customDomain,
             selectedTheme,
             categories,
-            logo,
-            businessHours,
             password,
         } = body;
 
-        // Validate required fields
-        if (!storeName || !storeSlug || !email || !password) {
+        const name = typeof storeName === "string" ? storeName.trim() : "";
+        const slug = slugify(typeof storeSlug === "string" && storeSlug ? storeSlug : name);
+        const normalizedEmail = typeof email === "string" ? email.toLowerCase().trim() : "";
+
+        if (!name || !slug || !normalizedEmail || !password) {
             return NextResponse.json(
-                { error: "Store name, slug, email, and password are required" },
+                { error: "Store name, store link, email and password are required." },
                 { status: 400 }
             );
         }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+            return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+        }
+        if (typeof password !== "string" || password.length < 8) {
+            return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
+        }
 
-        // Create tenant with all business information
-        const tenant = await prisma.tenant.create({
-            data: {
-                name: storeName,
-                slug: storeSlug,
-                domain: customDomain || null,
-                logo: logo || null,
+        // Sign-in looks accounts up by email alone, so one email = one account.
+        const existingUser = await prisma.user.findFirst({ where: { email: normalizedEmail }, select: { id: true } });
+        if (existingUser) {
+            return NextResponse.json(
+                { error: "An account with this email already exists. Please sign in instead." },
+                { status: 409 }
+            );
+        }
+        const slugTaken = await prisma.tenant.findUnique({ where: { slug }, select: { id: true } });
+        if (slugTaken) {
+            return NextResponse.json(
+                { error: "That store link is already taken. Please choose another." },
+                { status: 409 }
+            );
+        }
 
-                // Business Information
-                businessType: businessType || null,
-                taxId: taxId || null,
+        const region = COUNTRIES[country] || COUNTRIES[DEFAULT_COUNTRY];
+        const theme = selectedTheme ? await ensureBuiltinTheme(selectedTheme) : await ensureBuiltinTheme("starter");
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const categoryNames: string[] = Array.isArray(categories)
+            ? Array.from(new Set(categories.map((c: unknown) => String(c).trim()).filter(Boolean)))
+            : [];
 
-                // Location & Regional Settings
-                country: country || "United States",
-                currency: currency || "USD",
-                language: language || "en",
-                timezone: timezone || "UTC",
-
-                // Business Address
-                addressLine1: addressLine1 || null,
-                addressLine2: addressLine2 || null,
-                city: city || null,
-                state: state || null,
-                zipCode: zipCode || null,
-
-                // Contact Information
-                email: email || null,
-                phone: phone || null,
-                website: website || null,
-
-                // Business Hours
-                businessHours: businessHours || null,
-
-                // Theme
-                activeThemeId: selectedTheme || null,
-
-                // Create default categories only if provided
-                ...(categories && categories.length > 0
-                    ? {
-                        categories: {
-                            create: categories.map((categoryName: string, index: number) => ({
-                                name: categoryName,
-                                slug: categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                                displayOrder: index,
-                                isActive: true,
-                                isFeatured: index < 3,
-                            })),
-                        },
-                    }
-                    : {}),
-            },
-        });
-
-        console.log(`✅ Tenant created: ${tenant.slug} (${tenant.id})`);
-
-        // 2. Create the Admin User
-        if (password && email) {
-            const hashedPassword = await bcrypt.hash(password, 10);
-            await prisma.user.create({
+        // Create the store, its admin and its theme together, so a failure never
+        // leaves a store without an owner.
+        const tenant = await prisma.$transaction(async (tx) => {
+            const created = await tx.tenant.create({
                 data: {
-                    tenantId: tenant.id,
-                    email: email,
+                    name,
+                    slug,
+                    businessType: businessType || null,
+                    country: region.name,
+                    currency: region.currency,
+                    timezone: region.timezone,
+                    language: language || "en",
+                    email: normalizedEmail,
+                    phone: typeof phone === "string" && phone.trim() ? phone.trim() : null,
+                    activeThemeId: theme?.id || null,
+                    ...(categoryNames.length > 0
+                        ? {
+                            categories: {
+                                create: categoryNames.map((categoryName, index) => ({
+                                    name: categoryName,
+                                    slug: slugify(categoryName) || `category-${index + 1}`,
+                                    displayOrder: index,
+                                    isActive: true,
+                                    isFeatured: index < 3,
+                                })),
+                            },
+                        }
+                        : {}),
+                },
+            });
+
+            await tx.user.create({
+                data: {
+                    tenantId: created.id,
+                    email: normalizedEmail,
                     password: hashedPassword,
                     name: "Admin",
                     role: "TENANT_ADMIN",
-                    status: "active"
-                }
+                    status: "active",
+                },
             });
-            console.log(`✅ Admin user created for: ${email}`);
-        }
 
-        // ✅ Create TenantTheme relationship if theme was selected
-        if (selectedTheme) {
-            try {
-                // Find theme by slug if selectedTheme is a slug (case in frontend)
-                const themeRecord = await prisma.theme.findUnique({
-                    where: { slug: selectedTheme }
+            if (theme) {
+                await tx.tenantTheme.create({
+                    data: { tenantId: created.id, themeId: theme.id, isActive: true },
                 });
-
-                if (themeRecord) {
-                    await prisma.tenantTheme.create({
-                        data: {
-                            tenantId: tenant.id,
-                            themeId: themeRecord.id,
-                            isActive: true,
-                        },
-                    });
-                    console.log(`✅ Created TenantTheme relationship for theme: ${themeRecord.slug}`);
-                } else {
-                    console.warn(`⚠️ Theme not found in DB: ${selectedTheme}`);
-                }
-
-                // ✅ Auto-initialize default 'Home' page
-                await prisma.page.create({
-                    data: {
-                        tenantId: tenant.id,
-                        title: "Home",
-                        slug: "home",
-                        isActive: true,
-                        content: JSON.stringify({
-                            sections: [
-                                {
-                                    id: `hero-${Date.now()}`,
-                                    type: "hero",
-                                    enabled: true,
-                                    settings: {
-                                        slides: [{
-                                            title: `Welcome to ${tenant.name}`,
-                                            subtitle: "Experience premium commerce redefined.",
-                                            image: ""
-                                        }]
-                                    }
-                                }
-                            ]
-                        })
-                    }
-                });
-                console.log(`✅ Initialized default Home page for tenant: ${tenant.id}`);
-
-            } catch (error) {
-                console.error("Warning: Could not initialize tenant resources:", error);
-                // Don't fail the whole request
             }
-        }
+
+            return created;
+        });
 
         return NextResponse.json({
             success: true,
-            tenant,
+            tenant: { id: tenant.id, slug: tenant.slug, name: tenant.name },
             message: "Store created successfully!",
         });
     } catch (error: any) {
         console.error("Error creating tenant:", error);
 
-        // Handle unique constraint violations
         if (error.code === "P2002") {
             return NextResponse.json(
-                { error: "Store slug or domain already exists. Please choose a different name." },
-                { status: 400 }
-            );
-        }
-
-        // Handle other Prisma errors
-        if (error.code) {
-            return NextResponse.json(
-                { error: `Database error: ${error.message}` },
-                { status: 500 }
+                { error: "That store link or email is already in use. Please choose another." },
+                { status: 409 }
             );
         }
 
         return NextResponse.json(
-            { error: error.message || "Failed to create store" },
+            { error: "We could not create your store. Please try again." },
             { status: 500 }
         );
     }
