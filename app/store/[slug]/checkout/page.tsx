@@ -73,6 +73,7 @@ export default function CheckoutPage() {
         city: "",
         state: "",
         zipCode: "",
+        note: "",
         paymentMethod: "COD" as PaymentChoice,
     });
 
@@ -205,6 +206,7 @@ export default function CheckoutPage() {
                 },
                 items,
                 total,
+                note: formData.note,
                 paymentMethod: formData.paymentMethod,
             };
             if (customer) orderData.customerId = customer.id;
@@ -452,6 +454,20 @@ export default function CheckoutPage() {
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            {/* Note for the seller */}
+                            <div className="border border-gray-200 rounded-xl p-5 sm:p-8">
+                                <label className="block text-lg font-bold text-gray-900 mb-2">Order note (optional)</label>
+                                <p className="text-sm text-gray-500 mb-4">Delivery date and time, message on the cake, size or anything the seller should know.</p>
+                                <textarea
+                                    rows={3}
+                                    maxLength={500}
+                                    value={formData.note}
+                                    onChange={(e) => setFormData({ ...formData, note: e.target.value })}
+                                    className={inputClass}
+                                    placeholder="e.g. Deliver on 14 Feb by 6 pm. Write 'Happy Birthday Riya' on the cake."
+                                />
                             </div>
 
                             {/* Payment */}

@@ -19,7 +19,8 @@ export async function GET(
         const tenant = await prisma.tenant.findUnique({
             where: { slug },
             include: {
-                themes: true,
+                // Include the theme slug so the catalog page can style itself.
+                themes: { include: { theme: { select: { slug: true, name: true } } } },
             },
         });
 

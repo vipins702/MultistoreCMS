@@ -447,6 +447,16 @@ export default function OrderDetailPage() {
                         </div>
                     </div>
 
+                    {/* Buyer note and payment notes */}
+                    {order.notes && (
+                        <div className="magic-card-glass p-6">
+                            <h3 className="font-black text-[var(--text-primary)] mb-4 flex items-center gap-2">
+                                <span className="text-xl">📝</span> Notes
+                            </h3>
+                            <p className="text-sm text-[var(--text-secondary)] whitespace-pre-line">{order.notes}</p>
+                        </div>
+                    )}
+
                     {/* Payment Info */}
                     <div className="magic-card-glass p-6">
                         <h3 className="font-black text-[var(--text-primary)] mb-4 flex items-center gap-2">
