@@ -15,6 +15,7 @@ import {
     Building2, Cpu, LogOut, ExternalLink,
     Menu, Search, ChevronDown
 } from "lucide-react";
+import { InstagramIcon } from "@/components/icons/InstagramIcon";
 
 interface TenantData {
     id: string;
@@ -68,6 +69,7 @@ export default function AdminLayoutClient({ children, allTenants }: AdminLayoutC
             category: "Operations",
             items: [
                 { name: "Products", href: "/admin/products", Icon: Package },
+                { name: "Instagram Import", href: "/admin/instagram", Icon: InstagramIcon },
                 { name: "Categories", href: "/admin/categories", Icon: FolderOpen },
                 { name: "Orders", href: "/admin/orders", Icon: ShoppingCart },
                 { name: "Customers", href: "/admin/customers", Icon: Users },
