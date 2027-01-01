@@ -3,6 +3,8 @@ export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import ProductDetailClient from "./ProductDetailClient";
+import StoreProductDetail from "./StoreProductDetail";
+import { fallbackThemeRecord } from "@/lib/builtin-theme-configs";
 
 interface ProductPageProps {
     params: Promise<{ slug: string; productSlug: string }>;
@@ -51,6 +53,33 @@ export default async function ProductPage({ params }: ProductPageProps) {
         },
         take: 4
     });
+
+    // The healthcare theme keeps its own product page; every other theme uses
+    // a simple page in the store's own colours and fonts.
+    const activeTenantTheme = await prisma.tenantTheme.findFirst({
+        where: { tenantId: tenant.id, isActive: true },
+        include: { theme: true },
+    });
+    const theme = activeTenantTheme?.theme || fallbackThemeRecord();
+    if (!theme.slug.includes("healthcare")) {
+        let config: any = {};
+        try {
+            const base = JSON.parse(theme.configJson || "{}");
+            const overrides = activeTenantTheme?.customConfig ? JSON.parse(activeTenantTheme.customConfig) : {};
+            config = { colors: { ...(base.colors || {}), ...(overrides.colors || {}) }, fonts: { ...(base.fonts || {}), ...(overrides.fonts || {}) } };
+        } catch {
+            config = { colors: {}, fonts: {} };
+        }
+        return (
+            <StoreProductDetail
+                product={product}
+                tenant={tenant}
+                relatedProducts={relatedProducts}
+                colors={config.colors || {}}
+                fonts={config.fonts || {}}
+            />
+        );
+    }
 
     return (
         <ProductDetailClient

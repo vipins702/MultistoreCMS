@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { ensureBuiltinTheme } from "@/lib/builtin-themes";
+import { ensureBuiltinTheme, getBuiltinTheme } from "@/lib/builtin-themes";
 
 // Country codes the onboarding form sends, mapped to the names stored on the tenant.
 const COUNTRIES: Record<string, { name: string; currency: string; timezone: string }> = {
@@ -31,6 +31,7 @@ export async function POST(request: NextRequest) {
             selectedTheme,
             categories,
             password,
+            addSampleProducts,
         } = body;
 
         const name = typeof storeName === "string" ? storeName.trim() : "";
@@ -69,9 +70,12 @@ export async function POST(request: NextRequest) {
         const region = COUNTRIES[country] || COUNTRIES[DEFAULT_COUNTRY];
         const theme = selectedTheme ? await ensureBuiltinTheme(selectedTheme) : await ensureBuiltinTheme("starter");
         const hashedPassword = await bcrypt.hash(password, 10);
-        const categoryNames: string[] = Array.isArray(categories)
-            ? Array.from(new Set(categories.map((c: unknown) => String(c).trim()).filter(Boolean)))
+        const userCategories: string[] = Array.isArray(categories)
+            ? categories.map((c: unknown) => String(c).trim()).filter(Boolean)
             : [];
+        // Niche themes can start the store with a few sample products.
+        const sampleCatalog = addSampleProducts ? getBuiltinTheme(theme?.slug || "")?.sampleCatalog : undefined;
+        const categoryNames: string[] = Array.from(new Set([...userCategories, ...(sampleCatalog?.categories || [])]));
 
         // Create the store, its admin and its theme together, so a failure never
         // leaves a store without an owner.
@@ -119,6 +123,29 @@ export async function POST(request: NextRequest) {
                 await tx.tenantTheme.create({
                     data: { tenantId: created.id, themeId: theme.id, isActive: true },
                 });
+            }
+
+            if (sampleCatalog) {
+                const cats = await tx.category.findMany({ where: { tenantId: created.id }, select: { id: true, name: true } });
+                for (const [index, product] of sampleCatalog.products.entries()) {
+                    const category = cats.find((c) => c.name === product.category) || cats[0];
+                    if (!category) break;
+                    await tx.product.create({
+                        data: {
+                            tenantId: created.id,
+                            categoryId: category.id,
+                            name: product.name,
+                            slug: slugify(product.name) || `sample-${index + 1}`,
+                            description: product.description,
+                            shortDesc: product.description,
+                            price: product.price,
+                            status: "published",
+                            isActive: true,
+                            isFeatured: true,
+                            trackInventory: false, // made to order
+                        },
+                    });
+                }
             }
 
             return created;

@@ -63,7 +63,7 @@ export default function StoreProductsPage() {
 
             // Fetch active theme
             // NOTE: We're finding the theme from the tenant themes array or default
-            const activeTheme = currentTenant.themes?.find((t: any) => t.isActive)?.theme || { slug: 'healthcare' };
+            const activeTheme = currentTenant.themes?.find((t: any) => t.isActive)?.theme || { slug: 'starter' };
             setTheme(activeTheme);
 
             // Fetch products
@@ -93,7 +93,7 @@ export default function StoreProductsPage() {
         }
     };
 
-    const isHealthcare = theme?.slug === 'healthcare';
+    const isHealthcare = Boolean(theme?.slug?.includes('healthcare'));
 
     // Theme Colors
     const colors = isHealthcare ? {
@@ -175,7 +175,7 @@ export default function StoreProductsPage() {
                             <h1 className={`text-lg font-bold ${isHealthcare ? 'text-gray-900' : 'text-white'}`}>
                                 {tenant?.name}
                             </h1>
-                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Medical Catalog</p>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">{isHealthcare ? 'Medical Catalog' : 'Catalog'}</p>
                         </div>
                     </Link>
 

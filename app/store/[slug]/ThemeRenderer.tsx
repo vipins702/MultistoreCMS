@@ -54,6 +54,16 @@ const HealthcareFooter = dynamic(() => import('./themes/healthcare').then(mod =>
 
 const CakeScrollytelling = dynamic(() => import('./themes/scrollytelling/CakeScrollytelling'));
 
+// Niche themes for Instagram sellers (Bakery, Jewellery)
+const NicheHeader = dynamic(() => import('./themes/niche').then(mod => mod.NicheHeader));
+const NicheHero = dynamic(() => import('./themes/niche').then(mod => mod.NicheHero));
+const NicheCategories = dynamic(() => import('./themes/niche').then(mod => mod.NicheCategories));
+const NicheProducts = dynamic(() => import('./themes/niche').then(mod => mod.NicheProducts));
+const NichePromises = dynamic(() => import('./themes/niche').then(mod => mod.NichePromises));
+const NicheOrderSteps = dynamic(() => import('./themes/niche').then(mod => mod.NicheOrderSteps));
+const NicheAbout = dynamic(() => import('./themes/niche').then(mod => mod.NicheAbout));
+const NicheFooter = dynamic(() => import('./themes/niche').then(mod => mod.NicheFooter));
+
 export function DynamicSectionRenderer({ section, tenant, products, categories, slug, navigationMenus = [] }: any) {
     if (!section.enabled) return null;
 
@@ -133,6 +143,31 @@ export function DynamicSectionRenderer({ section, tenant, products, categories, 
         case 'healthcare-footer':
             const hFooterMenu = navigationMenus.find((m: any) => m.handle === (section.settings.menuHandle || 'footer-main'));
             return <HealthcareFooter key={section.id} config={section.settings} tenant={tenant} menu={hFooterMenu} />;
+
+        // ============ Niche Theme Sections (Bakery, Jewellery) ============
+        case 'niche-header':
+            return <NicheHeader key={section.id} settings={section.settings} tenant={tenant} slug={slug} />;
+
+        case 'niche-hero':
+            return <NicheHero key={section.id} settings={section.settings} tenant={tenant} products={products} slug={slug} />;
+
+        case 'niche-categories':
+            return <NicheCategories key={section.id} settings={section.settings} categories={categories} slug={slug} />;
+
+        case 'niche-products':
+            return <NicheProducts key={section.id} settings={section.settings} products={products} categories={categories} slug={slug} />;
+
+        case 'niche-promises':
+            return <NichePromises key={section.id} settings={section.settings} />;
+
+        case 'niche-order-steps':
+            return <NicheOrderSteps key={section.id} settings={section.settings} tenant={tenant} />;
+
+        case 'niche-about':
+            return <NicheAbout key={section.id} settings={section.settings} />;
+
+        case 'niche-footer':
+            return <NicheFooter key={section.id} settings={section.settings} tenant={tenant} slug={slug} />;
 
         default:
             console.warn(`Unknown section type: ${section.type}`);
@@ -220,7 +255,15 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
                     --color-background: ${colors.background || '#ffffff'};
                     --color-text: ${colors.text || '#000000'};
                     --color-text-secondary: ${colors.textSecondary || '#666666'};
+                    --font-heading: '${fonts.heading || 'Jost'}', serif;
+                    --font-body: '${fonts.body || 'Poppins'}', sans-serif;
                 }
+
+                /* Soft tints of the primary colour, used by the niche themes */
+                .niche-border-soft { border-color: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+                .niche-border { border-color: color-mix(in srgb, var(--color-primary) 20%, transparent); }
+                .niche-border-strong { border-color: color-mix(in srgb, var(--color-primary) 35%, transparent); }
+                .niche-tint { background-color: color-mix(in srgb, var(--color-primary) 10%, transparent); }
                 
                 .theme-container {
                     font-family: '${fonts.body || 'Poppins'}', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

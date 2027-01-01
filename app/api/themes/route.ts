@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireTenant } from "@/lib/api-auth";
+import { BUILTIN_THEMES, ensureBuiltinTheme } from "@/lib/builtin-themes";
 
 export async function GET(request: NextRequest) {
     try {
@@ -8,6 +9,10 @@ export async function GET(request: NextRequest) {
         const auth = await requireTenant(searchParams.get("tenantId"));
         if ("error" in auth) return auth.error;
         const { tenantId } = auth.ctx;
+
+        // Make sure the themes that ship with the code (Starter, Bakery,
+        // Jewellery) are in the library so existing stores can switch to them.
+        await Promise.all(BUILTIN_THEMES.map((t) => ensureBuiltinTheme(t.slug).catch(() => null)));
 
         // Fetch all available themes
         const allThemes = await prisma.theme.findMany({

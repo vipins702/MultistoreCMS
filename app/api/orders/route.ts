@@ -62,6 +62,7 @@ export async function POST(request: NextRequest) {
             customerPhone,
             shippingAddress,
             addressFields,
+            note,
             items,
             total,
             paymentMethod,
@@ -248,6 +249,7 @@ export async function POST(request: NextRequest) {
                         subtotal: subtotal,
                         shippingAddressId: shippingAddr.id,
                         paymentMethod: requestedMethod,
+                        notes: typeof note === "string" && note.trim() ? `Buyer note: ${note.trim().slice(0, 500)}` : null,
                         paymentStatus: "PENDING",
                         items: {
                             create: orderItemsData,

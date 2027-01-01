@@ -16,6 +16,8 @@ const steps = [
 ];
 
 const themes = [
+    { id: "bakery", name: "Bakery", description: "Warm and friendly, for home bakers and cake shops.", colors: ["#B4533C", "#FFF1E6"], industry: "Home bakers", isPremium: false },
+    { id: "jewellery", name: "Jewellery", description: "Elegant and minimal, for jewellery and accessories.", colors: ["#2B2420", "#F3E3C3"], industry: "Jewellers", isPremium: false },
     { id: "starter", name: "Starter", description: "Clean and simple. Works for any product.", colors: ["#111111", "#F5F5F5"], industry: "Any shop", isPremium: false },
     { id: "cake-scrollytelling", name: "Storyteller", description: "Scroll-driven showcase made for cake shops.", colors: ["#E11D48", "#1C1917"], industry: "Bakery", isPremium: false },
 ];
@@ -49,12 +51,13 @@ export default function PremiumOnboarding() {
         country: "IN",
         currency: "INR",
         language: "en",
-        selectedTheme: "starter",
+        selectedTheme: "bakery",
+        addSampleProducts: true,
         categories: [] as string[],
         newCategory: ""
     });
 
-    const updateForm = (key: string, value: string | string[]) => {
+    const updateForm = (key: string, value: string | string[] | boolean) => {
         setFormData(prev => ({ ...prev, [key]: value }));
         if (key === 'storeName' && !formData.storeSlug) {
             setFormData(prev => ({
@@ -261,6 +264,20 @@ export default function PremiumOnboarding() {
                                 </div>
                             ))}
                         </div>
+                        {(formData.selectedTheme === "bakery" || formData.selectedTheme === "jewellery") && (
+                            <label className="flex items-start gap-3 p-4 border border-white/[0.06] rounded-xl bg-white/[0.02] cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.addSampleProducts}
+                                    onChange={(e) => updateForm("addSampleProducts", e.target.checked)}
+                                    className="mt-0.5 w-4 h-4 accent-indigo-500"
+                                />
+                                <span className="text-sm text-slate-300">
+                                    Add 4 sample products so my store doesn&apos;t look empty
+                                    <span className="block text-xs text-slate-500 mt-1">You can edit or delete them any time.</span>
+                                </span>
+                            </label>
+                        )}
                     </div>
                 );
             case 4:
