@@ -1,20 +1,68 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useCart } from "@/contexts/CartContext";
 import { useCustomerSession } from "@/contexts/CustomerSessionContext";
 import Link from "next/link";
+
+declare global {
+    interface Window {
+        Razorpay?: any;
+    }
+}
+
+type PaymentChoice = "RAZORPAY" | "COD";
+
+interface CheckoutOptions {
+    cod: boolean;
+    razorpay: { keyId: string } | null;
+}
+
+interface PlacedOrder {
+    id: string;
+    orderNumber: string;
+    total: number;
+    paymentMethod: PaymentChoice;
+    paid: boolean;
+}
+
+const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
+
+function loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve) => {
+        if (window.Razorpay) return resolve(true);
+        const existing = document.querySelector(`script[src="${RAZORPAY_SCRIPT}"]`);
+        if (existing) {
+            existing.addEventListener("load", () => resolve(true));
+            existing.addEventListener("error", () => resolve(false));
+            return;
+        }
+        const script = document.createElement("script");
+        script.src = RAZORPAY_SCRIPT;
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+    });
+}
+
+const inputClass =
+    "w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent";
+const labelClass = "block text-sm font-semibold text-gray-700 mb-2";
 
 export default function CheckoutPage() {
     const router = useRouter();
     const params = useParams();
     const slug = params.slug as string;
     const { items, total, clearCart } = useCart();
-    const { customer, isAuthenticated, isLoading: sessionLoading } = useCustomerSession();
+    const { customer, isLoading: sessionLoading } = useCustomerSession();
 
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const [tenant, setTenant] = useState<any>(null);
+    const [options, setOptions] = useState<CheckoutOptions | null>(null);
+    const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
+    const [paymentMessage, setPaymentMessage] = useState<string | null>(null);
     const [formData, setFormData] = useState({
         customerName: "",
         customerEmail: "",
@@ -23,32 +71,44 @@ export default function CheckoutPage() {
         city: "",
         state: "",
         zipCode: "",
-        paymentMethod: "COD",
+        paymentMethod: "COD" as PaymentChoice,
     });
 
-    // Load tenant info
+    // Load store info and the payment options it accepts
     useEffect(() => {
-        const loadTenant = async () => {
-            const res = await fetch(`/api/tenants/by-slug?slug=${slug}`);
-            const data = await res.json();
-            if (data.tenant) {
-                setTenant(data.tenant);
+        const load = async () => {
+            try {
+                const [tenantRes, optionsRes] = await Promise.all([
+                    fetch(`/api/tenants/by-slug?slug=${slug}`),
+                    fetch(`/api/store/${slug}/checkout-options`),
+                ]);
+                const tenantData = await tenantRes.json();
+                if (tenantData.tenant) setTenant(tenantData.tenant);
+                if (optionsRes.ok) {
+                    const opts: CheckoutOptions = await optionsRes.json();
+                    setOptions(opts);
+                    setFormData((prev) => ({ ...prev, paymentMethod: opts.razorpay ? "RAZORPAY" : "COD" }));
+                } else {
+                    setOptions({ cod: true, razorpay: null });
+                }
+            } catch {
+                setOptions({ cod: true, razorpay: null });
             }
         };
-        loadTenant();
+        load();
     }, [slug]);
 
-    // Redirect if cart is empty
+    // Send buyers back to the cart if it is empty (but not after an order is placed)
     useEffect(() => {
-        if (items.length === 0 && !sessionLoading) {
+        if (items.length === 0 && !sessionLoading && !placedOrder) {
             router.push(`/store/${slug}/cart`);
         }
-    }, [items.length, slug, router, sessionLoading]);
+    }, [items.length, slug, router, sessionLoading, placedOrder]);
 
-    // Pre-fill form with customer data when authenticated
+    // Pre-fill details for signed-in customers
     useEffect(() => {
         if (customer) {
-            setFormData(prev => ({
+            setFormData((prev) => ({
                 ...prev,
                 customerName: customer.name || prev.customerName,
                 customerEmail: customer.email || prev.customerEmail,
@@ -57,267 +117,320 @@ export default function CheckoutPage() {
         }
     }, [customer]);
 
+    const startOnlinePayment = useCallback(async (order: PlacedOrder) => {
+        setPaymentMessage(null);
+        setLoading(true);
+        try {
+            const ready = await loadRazorpayScript();
+            if (!ready) throw new Error("Could not load the payment window. Please check your internet and try again.");
+
+            const res = await fetch("/api/payments/razorpay/order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ orderId: order.id }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Could not start the payment");
+
+            const rzp = new window.Razorpay({
+                key: data.keyId,
+                order_id: data.razorpayOrderId,
+                amount: data.amount,
+                currency: data.currency,
+                name: data.storeName,
+                image: data.storeLogo || undefined,
+                description: `Order ${data.orderNumber}`,
+                prefill: data.prefill,
+                theme: { color: "#111111" },
+                handler: async (response: any) => {
+                    try {
+                        const verifyRes = await fetch("/api/payments/razorpay/verify", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ orderId: order.id, ...response }),
+                        });
+                        const verifyData = await verifyRes.json();
+                        if (!verifyRes.ok) throw new Error(verifyData.error || "Payment could not be verified");
+                        setPlacedOrder({ ...order, paid: true });
+                        setPaymentMessage(null);
+                    } catch (err: any) {
+                        setPaymentMessage(
+                            `${err.message}. If money was taken from your account, the store will confirm your order once the payment reaches them.`
+                        );
+                    } finally {
+                        setLoading(false);
+                    }
+                },
+                modal: {
+                    ondismiss: () => {
+                        setLoading(false);
+                        setPaymentMessage("Payment was not completed. Your order is saved, and you can try paying again.");
+                    },
+                },
+            });
+            rzp.on("payment.failed", (resp: any) => {
+                setPaymentMessage(resp?.error?.description || "The payment failed. You can try again.");
+            });
+            rzp.open();
+        } catch (err: any) {
+            setLoading(false);
+            setPaymentMessage(err.message || "Could not start the payment");
+        }
+    }, []);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError(null);
+
+        if (!tenant) {
+            setError("Store information is still loading. Please try again in a moment.");
+            return;
+        }
+
         setLoading(true);
-
         try {
-            if (!tenant) {
-                alert("Tenant information not loaded. Please try again.");
-                setLoading(false);
-                return;
-            }
-
             const orderData: any = {
                 tenantId: tenant.id,
                 customerName: formData.customerName,
                 customerEmail: formData.customerEmail,
                 customerPhone: formData.customerPhone,
                 shippingAddress: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`,
+                addressFields: {
+                    line1: formData.address,
+                    city: formData.city,
+                    state: formData.state,
+                    zipCode: formData.zipCode,
+                },
                 items,
                 total,
                 paymentMethod: formData.paymentMethod,
             };
-
-            // If authenticated, include customerId for proper linking
-            if (customer) {
-                orderData.customerId = customer.id;
-            }
+            if (customer) orderData.customerId = customer.id;
 
             const res = await fetch("/api/orders", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(orderData),
             });
-
             const data = await res.json();
 
-            if (res.ok && data.success && data.order) {
-                clearCart();
-                alert(`✅ Order placed successfully! Order Number: ${data.order.orderNumber}`);
-                window.location.href = `/store/${slug}`;
-            } else {
-                alert(`Error: ${data.error || "Failed to create order"}`);
+            if (!res.ok || !data.success || !data.order) {
+                throw new Error(data.error || "Failed to place the order");
             }
-        } catch (err) {
-            console.error("Error placing order:", err);
-            alert(`Failed to place order: ${err instanceof Error ? err.message : "Unknown error"}`);
-        } finally {
+
+            const order: PlacedOrder = {
+                id: data.order.id,
+                orderNumber: data.order.orderNumber,
+                total: data.order.total,
+                paymentMethod: formData.paymentMethod,
+                paid: false,
+            };
+            setPlacedOrder(order);
+            clearCart();
+
+            if (order.paymentMethod === "RAZORPAY") {
+                await startOnlinePayment(order);
+            } else {
+                setLoading(false);
+            }
+        } catch (err: any) {
+            setError(err.message || "Failed to place the order");
             setLoading(false);
         }
     };
 
-    // Show loading while checking session
-    if (sessionLoading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-white">
-                <div className="text-center">
-                    <div className="w-10 h-10 border-4 border-gray-200 border-t-black rounded-full animate-spin mx-auto mb-4" />
-                    <p className="text-gray-500">Loading...</p>
+    const header = (
+        <header className="bg-white border-b border-gray-100">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex items-center justify-between gap-4 h-16">
+                    <Link href={`/store/${slug}`} className="text-xl font-bold tracking-wide truncate">
+                        {tenant?.name || "Store"}
+                    </Link>
+                    <span className="text-sm text-gray-500 truncate">
+                        {customer ? (
+                            <>Signed in as <strong className="text-gray-900">{customer.email}</strong></>
+                        ) : (
+                            <Link
+                                href={`/store/${slug}/login?callbackUrl=${encodeURIComponent(`/store/${slug}/checkout`)}`}
+                                className="underline hover:text-black"
+                            >
+                                Sign in (optional)
+                            </Link>
+                        )}
+                    </span>
                 </div>
             </div>
-        );
-    }
+        </header>
+    );
 
-    // Show login prompt if not authenticated
-    if (!isAuthenticated) {
+    // ---------- After the order is placed ----------
+    if (placedOrder) {
+        const awaitingPayment = placedOrder.paymentMethod === "RAZORPAY" && !placedOrder.paid;
         return (
             <div className="min-h-screen bg-white">
-                {/* Header */}
-                <header className="bg-white border-b border-gray-100">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <div className="flex items-center justify-between h-16 lg:h-20">
-                            <Link href={`/store/${slug}`} className="flex-shrink-0">
-                                <h1 className="text-2xl lg:text-3xl font-bold tracking-[0.3em]">
-                                    {tenant?.name || 'STORE'}
-                                </h1>
-                            </Link>
-                        </div>
+                {header}
+                <div className="max-w-lg mx-auto px-4 py-16 text-center">
+                    <div className="w-20 h-20 rounded-full flex items-center justify-center text-4xl mx-auto mb-6 bg-gray-100">
+                        {awaitingPayment ? "⏳" : "✅"}
                     </div>
-                </header>
-
-                {/* Login Required */}
-                <div className="max-w-md mx-auto px-4 py-20 text-center">
-                    <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
-                        🔐
-                    </div>
-                    <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                        Login Required
-                    </h2>
-                    <p className="text-gray-600 mb-8">
-                        Please sign in to your account to complete your purchase. This helps us keep track of your orders and provide a better experience.
+                    <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                        {awaitingPayment ? "Complete your payment" : "Thank you, your order is placed!"}
+                    </h1>
+                    <p className="text-gray-600 mb-6">
+                        Order number <strong className="text-gray-900">{placedOrder.orderNumber}</strong> · ₹
+                        {placedOrder.total.toLocaleString("en-IN")}
                     </p>
-                    <Link
-                        href={`/store/${slug}/login?callbackUrl=${encodeURIComponent(`/store/${slug}/checkout`)}`}
-                        className="block w-full bg-black text-white py-4 text-sm uppercase tracking-wide font-semibold hover:bg-gray-800 transition-colors mb-4"
-                    >
-                        Sign In to Continue
-                    </Link>
-                    <Link
-                        href={`/store/${slug}/cart`}
-                        className="block text-gray-600 hover:text-black transition-colors"
-                    >
-                        ← Back to Cart
+                    <p className="text-sm text-gray-600 mb-8">
+                        {placedOrder.paymentMethod === "COD"
+                            ? "Please keep the amount ready to pay on delivery."
+                            : placedOrder.paid
+                                ? "Your payment was received."
+                                : "Your order is saved. Pay now to confirm it."}
+                    </p>
+
+                    {paymentMessage && (
+                        <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 text-left">
+                            {paymentMessage}
+                        </div>
+                    )}
+
+                    {awaitingPayment && (
+                        <button
+                            onClick={() => startOnlinePayment(placedOrder)}
+                            disabled={loading}
+                            className="w-full mb-4 bg-black text-white py-4 rounded-lg text-sm font-semibold hover:bg-gray-800 disabled:opacity-50"
+                        >
+                            {loading ? "Opening payment..." : `Pay ₹${placedOrder.total.toLocaleString("en-IN")} now`}
+                        </button>
+                    )}
+
+                    <Link href={`/store/${slug}`} className="block text-gray-600 hover:text-black underline">
+                        Continue shopping
                     </Link>
                 </div>
             </div>
         );
     }
+
+    if (sessionLoading || !options) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-white">
+                <div className="w-10 h-10 border-4 border-gray-200 border-t-black rounded-full animate-spin" />
+            </div>
+        );
+    }
+
+    const noPaymentOptions = !options.cod && !options.razorpay;
 
     return (
         <div className="min-h-screen bg-white">
-            {/* Google Fonts */}
-            <style jsx global>{`
-                @import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
-                
-                * {
-                    font-family: 'Poppins', sans-serif;
-                }
-                
-                h1, h2, h3, h4, h5, h6, .heading-font {
-                    font-family: 'Jost', sans-serif;
-                }
-            `}</style>
+            {header}
 
-            {/* Header */}
-            <header className="bg-white border-b border-gray-100">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-16 lg:h-20">
-                        <Link href={`/store/${slug}`} className="flex-shrink-0">
-                            <h1 className="text-2xl lg:text-3xl font-bold tracking-[0.3em] heading-font">
-                                {tenant?.name || 'LUXE'}
-                            </h1>
-                        </Link>
-                        <div className="flex items-center gap-4 text-sm">
-                            <span className="text-gray-500">
-                                Signed in as <strong className="text-gray-900">{customer?.email}</strong>
-                            </span>
-                            <span className="text-gray-900 font-semibold">Checkout</span>
-                        </div>
-                    </div>
-                </div>
-            </header>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14">
+                <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-                <div className="mb-12">
-                    <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-2 heading-font uppercase tracking-wide">
-                        Checkout
-                    </h1>
-                    <p className="text-gray-600">Complete your order</p>
-                </div>
-
-                <div className="grid lg:grid-cols-3 gap-12">
-                    <div className="lg:col-span-2">
-                        <form onSubmit={handleSubmit} className="space-y-8">
-                            {/* Contact Information - Pre-filled */}
-                            <div className="bg-white border border-gray-200 p-8">
-                                <div className="flex items-center justify-between mb-6">
-                                    <h2 className="text-xl font-bold text-gray-900 heading-font uppercase tracking-wide">
-                                        Contact Information
-                                    </h2>
-                                    <span className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-semibold">
-                                        ✓ Signed In
-                                    </span>
-                                </div>
-                                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
+                    <div className="lg:col-span-2 order-2 lg:order-1">
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            {/* Contact */}
+                            <div className="border border-gray-200 rounded-xl p-5 sm:p-8">
+                                <h2 className="text-lg font-bold text-gray-900 mb-5">Your details</h2>
+                                <div className="grid sm:grid-cols-2 gap-5">
                                     <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                            Full Name *
-                                        </label>
+                                        <label className={labelClass}>Full name *</label>
                                         <input
                                             type="text"
                                             required
+                                            autoComplete="name"
                                             value={formData.customerName}
                                             onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                                            className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-                                            placeholder="John Doe"
+                                            className={inputClass}
+                                            placeholder="Priya Sharma"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                            Email Address *
-                                        </label>
+                                        <label className={labelClass}>Phone (WhatsApp) *</label>
                                         <input
-                                            type="email"
+                                            type="tel"
                                             required
-                                            value={formData.customerEmail}
-                                            readOnly
-                                            className="w-full px-4 py-3 border border-gray-300 bg-gray-50 text-gray-600 cursor-not-allowed"
+                                            inputMode="tel"
+                                            autoComplete="tel"
+                                            value={formData.customerPhone}
+                                            onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
+                                            className={inputClass}
+                                            placeholder="+91 98765 43210"
                                         />
-                                        <p className="text-xs text-gray-500 mt-1">Email from your account</p>
                                     </div>
                                 </div>
-                                <div className="mt-6">
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                        Phone Number *
-                                    </label>
+                                <div className="mt-5">
+                                    <label className={labelClass}>Email *</label>
                                     <input
-                                        type="tel"
+                                        type="email"
                                         required
-                                        value={formData.customerPhone}
-                                        onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
-                                        className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-                                        placeholder="+91 98765 43210"
+                                        autoComplete="email"
+                                        value={formData.customerEmail}
+                                        readOnly={Boolean(customer)}
+                                        onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
+                                        className={`${inputClass} ${customer ? "bg-gray-50 text-gray-600" : ""}`}
+                                        placeholder="you@example.com"
                                     />
+                                    <p className="text-xs text-gray-500 mt-1">We use this to send your order details.</p>
                                 </div>
                             </div>
 
-                            {/* Shipping Address */}
-                            <div className="bg-white border border-gray-200 p-8">
-                                <h2 className="text-xl font-bold text-gray-900 mb-6 heading-font uppercase tracking-wide">
-                                    Shipping Address
-                                </h2>
-                                <div className="space-y-6">
+                            {/* Address */}
+                            <div className="border border-gray-200 rounded-xl p-5 sm:p-8">
+                                <h2 className="text-lg font-bold text-gray-900 mb-5">Delivery address</h2>
+                                <div className="space-y-5">
                                     <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                            Street Address *
-                                        </label>
+                                        <label className={labelClass}>House, street, area *</label>
                                         <input
                                             type="text"
                                             required
+                                            autoComplete="street-address"
                                             value={formData.address}
                                             onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                                            className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-                                            placeholder="123 Main Street"
+                                            className={inputClass}
+                                            placeholder="Flat 12, Green Park, Andheri West"
                                         />
                                     </div>
-                                    <div className="grid md:grid-cols-3 gap-6">
-                                        <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                                City *
-                                            </label>
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
+                                        <div className="col-span-2 sm:col-span-1">
+                                            <label className={labelClass}>City *</label>
                                             <input
                                                 type="text"
                                                 required
+                                                autoComplete="address-level2"
                                                 value={formData.city}
                                                 onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                                                className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+                                                className={inputClass}
                                                 placeholder="Mumbai"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                                State *
-                                            </label>
+                                            <label className={labelClass}>State *</label>
                                             <input
                                                 type="text"
                                                 required
+                                                autoComplete="address-level1"
                                                 value={formData.state}
                                                 onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                                                className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+                                                className={inputClass}
                                                 placeholder="Maharashtra"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                                Postal Code *
-                                            </label>
+                                            <label className={labelClass}>PIN code *</label>
                                             <input
                                                 type="text"
                                                 required
+                                                inputMode="numeric"
+                                                pattern="[0-9]{6}"
+                                                maxLength={6}
+                                                autoComplete="postal-code"
                                                 value={formData.zipCode}
-                                                onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
-                                                className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+                                                onChange={(e) => setFormData({ ...formData, zipCode: e.target.value.replace(/\D/g, "") })}
+                                                className={inputClass}
                                                 placeholder="400001"
                                             />
                                         </div>
@@ -325,98 +438,100 @@ export default function CheckoutPage() {
                                 </div>
                             </div>
 
-                            {/* Payment Method */}
-                            <div className="bg-white border border-gray-200 p-8">
-                                <h2 className="text-xl font-bold text-gray-900 mb-6 heading-font uppercase tracking-wide">
-                                    Payment Method
-                                </h2>
-                                <div className="grid md:grid-cols-2 gap-4">
-                                    <label className={`flex items-center gap-4 p-6 border-2 cursor-pointer transition-all ${formData.paymentMethod === "COD"
-                                        ? "border-black bg-gray-50"
-                                        : "border-gray-200 hover:border-gray-400"
-                                        }`}>
-                                        <input
-                                            type="radio"
-                                            name="payment"
-                                            value="COD"
-                                            checked={formData.paymentMethod === "COD"}
-                                            onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
-                                            className="w-4 h-4"
-                                        />
-                                        <div>
-                                            <span className="block font-semibold text-gray-900">Cash on Delivery</span>
-                                            <span className="text-sm text-gray-600">Pay when you receive</span>
-                                        </div>
-                                    </label>
-                                    <label className={`flex items-center gap-4 p-6 border-2 cursor-pointer transition-all ${formData.paymentMethod === "STRIPE"
-                                        ? "border-black bg-gray-50"
-                                        : "border-gray-200 hover:border-gray-400"
-                                        }`}>
-                                        <input
-                                            type="radio"
-                                            name="payment"
-                                            value="STRIPE"
-                                            checked={formData.paymentMethod === "STRIPE"}
-                                            onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
-                                            className="w-4 h-4"
-                                        />
-                                        <div>
-                                            <span className="block font-semibold text-gray-900">Card Payment</span>
-                                            <span className="text-sm text-gray-600">Secure online payment</span>
-                                        </div>
-                                    </label>
-                                </div>
+                            {/* Payment */}
+                            <div className="border border-gray-200 rounded-xl p-5 sm:p-8">
+                                <h2 className="text-lg font-bold text-gray-900 mb-5">Payment</h2>
+                                {noPaymentOptions ? (
+                                    <p className="text-sm text-gray-600">
+                                        This store is not taking orders online right now. Please contact the store directly.
+                                    </p>
+                                ) : (
+                                    <div className="grid gap-3">
+                                        {options.razorpay && (
+                                            <label
+                                                className={`flex items-start gap-4 p-5 border-2 rounded-xl cursor-pointer transition-all ${formData.paymentMethod === "RAZORPAY" ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-400"}`}
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    name="payment"
+                                                    value="RAZORPAY"
+                                                    checked={formData.paymentMethod === "RAZORPAY"}
+                                                    onChange={() => setFormData({ ...formData, paymentMethod: "RAZORPAY" })}
+                                                    className="w-4 h-4 mt-1"
+                                                />
+                                                <div>
+                                                    <span className="block font-semibold text-gray-900">Pay online: UPI, cards, netbanking</span>
+                                                    <span className="text-sm text-gray-600">Google Pay, PhonePe, Paytm and more, through Razorpay</span>
+                                                </div>
+                                            </label>
+                                        )}
+                                        {options.cod && (
+                                            <label
+                                                className={`flex items-start gap-4 p-5 border-2 rounded-xl cursor-pointer transition-all ${formData.paymentMethod === "COD" ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-400"}`}
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    name="payment"
+                                                    value="COD"
+                                                    checked={formData.paymentMethod === "COD"}
+                                                    onChange={() => setFormData({ ...formData, paymentMethod: "COD" })}
+                                                    className="w-4 h-4 mt-1"
+                                                />
+                                                <div>
+                                                    <span className="block font-semibold text-gray-900">Cash on delivery</span>
+                                                    <span className="text-sm text-gray-600">Pay when you receive your order</span>
+                                                </div>
+                                            </label>
+                                        )}
+                                    </div>
+                                )}
                             </div>
+
+                            {error && (
+                                <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{error}</div>
+                            )}
 
                             <button
                                 type="submit"
-                                disabled={loading}
-                                className="w-full bg-black text-white py-4 text-sm uppercase tracking-wide font-semibold hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                disabled={loading || noPaymentOptions}
+                                className="w-full bg-black text-white py-4 rounded-xl text-sm font-semibold hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                {loading ? "Processing..." : "Place Order"}
+                                {loading
+                                    ? "Processing..."
+                                    : formData.paymentMethod === "RAZORPAY"
+                                        ? `Pay ₹${total.toLocaleString("en-IN")}`
+                                        : "Place order"}
                             </button>
                         </form>
                     </div>
 
-                    {/* Order Summary */}
-                    <div className="lg:col-span-1">
-                        <div className="bg-gray-50 p-8 sticky top-24">
-                            <h2 className="text-xl font-bold text-gray-900 mb-6 heading-font uppercase tracking-wide">
-                                Order Summary
-                            </h2>
+                    {/* Order summary */}
+                    <div className="lg:col-span-1 order-1 lg:order-2">
+                        <div className="bg-gray-50 rounded-xl p-5 sm:p-8 lg:sticky lg:top-24">
+                            <h2 className="text-lg font-bold text-gray-900 mb-5">Order summary</h2>
                             <div className="space-y-4 mb-6">
                                 {items.map((item) => (
                                     <div key={item.id} className="flex gap-4">
-                                        <div className="w-16 h-16 bg-white border border-gray-200 flex items-center justify-center flex-shrink-0">
-                                            {item.image.startsWith('http') || item.image.startsWith('/') ? (
+                                        <div className="w-14 h-14 bg-white border border-gray-200 rounded-lg overflow-hidden flex items-center justify-center flex-shrink-0">
+                                            {item.image?.startsWith("http") || item.image?.startsWith("/") ? (
                                                 <img src={item.image} className="w-full h-full object-cover" alt={item.name} />
                                             ) : (
                                                 <div className="text-2xl">{item.image}</div>
                                             )}
                                         </div>
-                                        <div className="flex-1">
+                                        <div className="flex-1 min-w-0">
                                             <p className="text-sm font-semibold text-gray-900 line-clamp-1">{item.name}</p>
                                             <p className="text-xs text-gray-600">Qty: {item.quantity}</p>
                                         </div>
-                                        <div className="text-right">
-                                            <p className="text-sm font-semibold text-gray-900">₹{(item.price * item.quantity).toFixed(2)}</p>
-                                        </div>
+                                        <p className="text-sm font-semibold text-gray-900">
+                                            ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+                                        </p>
                                     </div>
                                 ))}
                             </div>
-                            <div className="border-t border-gray-300 pt-6 space-y-3">
-                                <div className="flex justify-between text-gray-700">
-                                    <span>Subtotal</span>
-                                    <span className="font-semibold">₹{total.toFixed(2)}</span>
-                                </div>
-                                <div className="flex justify-between text-gray-700">
-                                    <span>Shipping</span>
-                                    <span className="font-semibold text-green-600">Free</span>
-                                </div>
-                                <div className="border-t border-gray-300 pt-3 flex justify-between text-lg font-bold text-gray-900">
-                                    <span>Total</span>
-                                    <span>₹{total.toFixed(2)}</span>
-                                </div>
+                            <div className="border-t border-gray-300 pt-4 flex justify-between text-lg font-bold text-gray-900">
+                                <span>Total</span>
+                                <span>₹{total.toLocaleString("en-IN")}</span>
                             </div>
                         </div>
                     </div>

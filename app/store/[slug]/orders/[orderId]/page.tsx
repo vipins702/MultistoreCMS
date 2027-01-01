@@ -194,7 +194,7 @@ export default function OrderConfirmationPage() {
                         <div className="flex items-center justify-between text-sm">
                             <span className="text-gray-600">Payment Method:</span>
                             <span className="font-semibold text-gray-900">
-                                {order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Card Payment'}
+                                {order.paymentMethod === 'COD' ? 'Cash on Delivery' : order.paymentMethod === 'RAZORPAY' ? 'Paid online (UPI / card)' : 'Card Payment'}
                             </span>
                         </div>
                         <div className="flex items-center justify-between text-sm mt-2">
