@@ -121,14 +121,14 @@ export default function LandingPage() {
       <section className="relative pt-36 pb-20 lg:pt-48 lg:pb-32">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-5xl mx-auto">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+            <motion.div initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.6 }}>
               <span className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-[13px] font-medium text-slate-400 mb-8 backdrop-blur-sm">
                 <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                 StoreFleet 2.0 — Now with AI Theme Engine
               </span>
             </motion.div>
             
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
+            <motion.h1 initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}
               className="text-[clamp(2.5rem,6vw,5.5rem)] font-extrabold tracking-tight text-white leading-[1.05] mb-8"
               style={{ fontFamily: "'Outfit', sans-serif" }}
             >
@@ -139,13 +139,13 @@ export default function LandingPage() {
               <br />in an afternoon.
             </motion.h1>
             
-            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
+            <motion.p initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-12 leading-relaxed font-normal"
             >
               The white-label, multi-tenant e-commerce platform for agencies. Visual builder, AI-powered themes, and a powerful administration dashboard.
             </motion.p>
 
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
+            <motion.div initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
               <Link href="/onboarding" className="group w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-indigo-500 to-violet-500 text-white text-base font-semibold rounded-2xl hover:from-indigo-400 hover:to-violet-400 transition-all duration-300 shadow-xl shadow-indigo-500/20 hover:shadow-indigo-500/40 hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
@@ -161,7 +161,7 @@ export default function LandingPage() {
           </div>
 
           {/* Dashboard Preview */}
-          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.5 }}
+          <motion.div initial={{ y: 40 }} animate={{ y: 0 }} transition={{ duration: 0.8, delay: 0.5 }}
             className="relative max-w-5xl mx-auto mt-20"
           >
             <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/20 via-violet-500/20 to-pink-500/20 rounded-[2rem] blur-3xl opacity-40" />
@@ -185,7 +185,7 @@ export default function LandingPage() {
       <section id="features" className="py-32 relative">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
           <div className="text-center mb-20">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <motion.div initial={{ y: 20 }} whileInView={{ y: 0 }} viewport={{ once: true }}>
               <span className="text-sm font-semibold text-indigo-400 uppercase tracking-widest mb-4 block">Platform</span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6" style={{ fontFamily: "'Outfit', sans-serif" }}>
                 Everything agencies need.
@@ -198,7 +198,7 @@ export default function LandingPage() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {features.map((feature, idx) => (
-              <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: idx * 0.08 }}
+              <motion.div key={idx} initial={{ y: 20 }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ delay: idx * 0.08 }}
                 className="group relative bg-white/[0.02] backdrop-blur-sm p-8 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition-all duration-500 hover:-translate-y-1"
               >
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-5 shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}
@@ -213,7 +213,7 @@ export default function LandingPage() {
           </div>
 
           {/* Features Illustration */}
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 1 }}
+          <motion.div initial={false} viewport={{ once: true }} transition={{ duration: 1 }}
             className="mt-20 relative max-w-4xl mx-auto"
           >
             <div className="absolute -inset-8 bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-pink-500/10 rounded-3xl blur-3xl" />
@@ -234,7 +234,7 @@ export default function LandingPage() {
       <section className="py-32 relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/8 rounded-full blur-[200px]" />
         <div className="max-w-3xl mx-auto px-6 lg:px-8 text-center relative z-10">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+          <motion.div initial={{ y: 20 }} whileInView={{ y: 0 }} viewport={{ once: true }}>
             <h2 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-6" style={{ fontFamily: "'Outfit', sans-serif" }}>
               Ready to claim your{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">independence?</span>
