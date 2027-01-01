@@ -22,6 +22,7 @@ export default function AdminDashboard() {
     }, []);
     const [recentOrders, setRecentOrders] = useState<any[]>([]);
     const [topProducts, setTopProducts] = useState<any[]>([]);
+    const [igCount, setIgCount] = useState(0);
 
     useEffect(() => {
         if (selectedTenantId) {
@@ -69,6 +70,7 @@ export default function AdminDashboard() {
             });
             setRecentOrders(orders.slice(0, 3));
             setTopProducts(products.slice(0, 3));
+            setIgCount(products.filter((p: any) => typeof p.sku === "string" && p.sku.startsWith("ig-")).length);
 
         } catch (err) {
             console.error("Error loading stats:", err);
@@ -115,6 +117,7 @@ export default function AdminDashboard() {
     };
 
     const quickActions = [
+        { name: "Import from Instagram", href: "/admin/instagram", icon: "📸" },
         { name: "Add Product", href: "/admin/products/new", icon: "➕" },
         { name: "View Orders", href: "/admin/orders", icon: "📋" },
         { name: "Theme Lab", href: "/admin/ai-studio", icon: "🎨" },
@@ -158,6 +161,52 @@ export default function AdminDashboard() {
                     </button>
                 </div>
             )}
+            {/* Getting started: the steps that take an Instagram seller to a first order */}
+            {selectedTenant && !loading && stats.totalOrders === 0 && (
+                <div className="relative overflow-hidden rounded-3xl bg-[#14110F] text-white p-6 sm:p-10">
+                    <div className="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF] opacity-25 blur-3xl" />
+                    <div className="relative grid lg:grid-cols-[1fr_1.4fr] gap-8 items-center">
+                        <div>
+                            <p className="text-[11px] tracking-[0.25em] uppercase text-white/50 mb-3">Get your store ready</p>
+                            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">Four steps to your first order</h2>
+                            <p className="text-white/60 text-sm mt-3 max-w-sm">Most sellers finish these in ten minutes. Start with your Instagram posts.</p>
+                        </div>
+                        <ol className="grid sm:grid-cols-2 gap-3">
+                            {[
+                                { done: igCount > 0, title: "Import your Instagram posts", text: igCount > 0 ? `${igCount} products imported` : "Posts become products in a tap", href: "/admin/instagram" },
+                                { done: false, title: "Turn on UPI payments", text: "Connect your Razorpay account", href: "/admin/settings/payment" },
+                                { done: false, title: "Preview your store", text: "See it the way buyers will", href: storeUrl, external: true },
+                                { done: false, title: "Add the link to your bio", text: "Copy your store link", onClick: copyStoreLink },
+                            ].map((step, i) => {
+                                const body = (
+                                    <>
+                                        <span className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-xs font-semibold ${step.done ? "bg-emerald-400 text-emerald-950" : "bg-white/10 text-white"}`}>
+                                            {step.done ? "✓" : i + 1}
+                                        </span>
+                                        <span className="min-w-0">
+                                            <span className="block text-sm font-medium">{step.title}</span>
+                                            <span className="block text-xs text-white/50 mt-0.5">{step.text}</span>
+                                        </span>
+                                    </>
+                                );
+                                const cls = "flex items-start gap-3 p-4 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 transition text-left w-full";
+                                return (
+                                    <li key={i}>
+                                        {step.onClick ? (
+                                            <button onClick={step.onClick} className={cls}>{body}</button>
+                                        ) : step.external ? (
+                                            <a href={step.href} target="_blank" rel="noopener noreferrer" className={cls}>{body}</a>
+                                        ) : (
+                                            <Link href={step.href || "/admin"} className={cls}>{body}</Link>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </div>
+                </div>
+            )}
+
             {/* Standard Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {statCards.map((stat, i) => (

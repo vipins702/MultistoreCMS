@@ -6,18 +6,27 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ArrowRight, ArrowLeft, Loader2, Building2, MapPin, Palette, LayoutGrid, Rocket } from "lucide-react";
+import { themeHero } from "@/lib/storefront-media";
+
+/** Suggest a theme from the store name, e.g. "Sweet Crumbs Bakery" -> bakery. */
+function suggestTheme(name: string): string | null {
+    const n = name.toLowerCase();
+    if (/(bake|cake|brownie|cookie|dessert|pastry|patisserie|sweet|choco)/.test(n)) return "bakery";
+    if (/(jewel|jewe?lry|jhumka|earring|necklace|gold|silver|kundan|ring|bangle|accessor)/.test(n)) return "jewellery";
+    return null;
+}
 
 const steps = [
-    { id: 1, name: "Business", icon: Building2 },
+    { id: 1, name: "Store", icon: Building2 },
     { id: 2, name: "Region", icon: MapPin },
-    { id: 3, name: "Theme", icon: Palette },
+    { id: 3, name: "Look", icon: Palette },
     { id: 4, name: "Categories", icon: LayoutGrid },
-    { id: 5, name: "Deploy", icon: Rocket },
+    { id: 5, name: "Launch", icon: Rocket },
 ];
 
 const themes = [
-    { id: "bakery", name: "Bakery", description: "Warm and friendly, for home bakers and cake shops.", colors: ["#B4533C", "#FFF1E6"], industry: "Home bakers", isPremium: false },
-    { id: "jewellery", name: "Jewellery", description: "Elegant and minimal, for jewellery and accessories.", colors: ["#2B2420", "#F3E3C3"], industry: "Jewellers", isPremium: false },
+    { id: "bakery", name: "Bakery", description: "Warm boutique look for home bakers and cake shops.", colors: ["#2E1C14", "#B0603F"], industry: "Cakes & bakes", isPremium: false, photo: themeHero("bakery", 800) },
+    { id: "jewellery", name: "Jewellery", description: "Editorial look for jewellery and accessories.", colors: ["#181614", "#A88453"], industry: "Jewellery", isPremium: false, photo: themeHero("jewellery", 800) },
     { id: "starter", name: "Starter", description: "Clean and simple. Works for any product.", colors: ["#111111", "#F5F5F5"], industry: "Any shop", isPremium: false },
     { id: "cake-scrollytelling", name: "Storyteller", description: "Scroll-driven showcase made for cake shops.", colors: ["#E11D48", "#1C1917"], industry: "Bakery", isPremium: false },
 ];
@@ -36,6 +45,7 @@ export default function PremiumOnboarding() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [origin, setOrigin] = useState("");
+    const [themeTouched, setThemeTouched] = useState(false);
 
     useEffect(() => {
         setOrigin(window.location.host);
@@ -52,6 +62,7 @@ export default function PremiumOnboarding() {
         currency: "INR",
         language: "en",
         selectedTheme: "bakery",
+        instagram: "",
         addSampleProducts: true,
         categories: [] as string[],
         newCategory: ""
@@ -83,6 +94,10 @@ export default function PremiumOnboarding() {
             }
         }
         setError("");
+        if (currentStep === 2 && !themeTouched) {
+            const suggested = suggestTheme(formData.storeName);
+            if (suggested) setFormData(prev => ({ ...prev, selectedTheme: suggested }));
+        }
         setCurrentStep(prev => Math.min(prev + 1, steps.length));
     };
 
@@ -139,8 +154,8 @@ export default function PremiumOnboarding() {
                 return (
                     <div className="space-y-8 max-w-md mx-auto">
                         <div>
-                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Create your workspace</h2>
-                            <p className="text-sm text-slate-500">Define your store identity and secure admin access.</p>
+                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Create your store</h2>
+                            <p className="text-sm text-slate-500">Takes about a minute. You can change everything later.</p>
                         </div>
                         
                         <div className="space-y-5">
@@ -175,20 +190,12 @@ export default function PremiumOnboarding() {
                             </div>
                             
                             <div>
-                                <label className={labelClasses}>Business Type</label>
-                                <div className="grid grid-cols-2 gap-3">
-                                    {["B2C", "B2B"].map(type => (
-                                        <button
-                                            key={type}
-                                            onClick={() => updateForm("businessType", type)}
-                                            className={`py-3.5 border rounded-xl text-center transition-all duration-300 font-medium text-sm ${formData.businessType === type 
-                                                ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-300 shadow-[0_0_20px_rgba(99,102,241,0.1)]" 
-                                                : "border-white/[0.06] bg-white/[0.02] text-slate-400 hover:border-white/[0.12]"}`}
-                                        >
-                                            {type === "B2C" ? "B2C Retail" : "B2B Wholesale"}
-                                        </button>
-                                    ))}
+                                <label className={labelClasses}>Instagram handle (optional)</label>
+                                <div className="flex bg-white/[0.03] border border-white/[0.08] rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500/30 focus-within:border-indigo-500/50 transition-all">
+                                    <div className="px-4 py-3.5 bg-white/[0.03] text-slate-500 font-medium border-r border-white/[0.06] select-none text-sm">@</div>
+                                    <input type="text" value={formData.instagram} onChange={(e) => updateForm("instagram", e.target.value.replace(/^@/, "").replace(/\s/g, ""))} className="flex-1 px-4 py-3.5 bg-transparent outline-none text-white font-medium placeholder-slate-600 text-sm" placeholder="sweetcrumbs.bakes" />
                                 </div>
+                                <p className="text-xs text-slate-500 mt-2">Shown on your store so buyers can follow you. You can import your posts as products after signup.</p>
                             </div>
                         </div>
                     </div>
@@ -197,8 +204,8 @@ export default function PremiumOnboarding() {
                 return (
                     <div className="space-y-8 max-w-md mx-auto">
                         <div>
-                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Regional settings</h2>
-                            <p className="text-sm text-slate-500">Configure operating currency and localization.</p>
+                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Where do you sell?</h2>
+                            <p className="text-sm text-slate-500">We&apos;ll set your currency and time zone.</p>
                         </div>
                         
                         <div className="space-y-3">
@@ -224,22 +231,26 @@ export default function PremiumOnboarding() {
                 return (
                     <div className="space-y-8 max-w-2xl mx-auto">
                         <div className="text-center">
-                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Choose a theme</h2>
-                            <p className="text-sm text-slate-500">Select a design system. Fully customizable later.</p>
+                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>What do you sell?</h2>
+                            <p className="text-sm text-slate-500">Pick the look that fits your products. You can change it any time.</p>
                         </div>
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {themes.map((theme) => (
                                 <div
                                     key={theme.id}
-                                    onClick={() => updateForm("selectedTheme", theme.id)}
+                                    onClick={() => { setThemeTouched(true); updateForm("selectedTheme", theme.id); }}
                                     className={`relative cursor-pointer rounded-2xl border transition-all duration-500 overflow-hidden group hover:-translate-y-1 ${
                                         formData.selectedTheme === theme.id 
                                             ? "border-indigo-500/50 shadow-[0_0_30px_rgba(99,102,241,0.12)]" 
                                             : "border-white/[0.06] hover:border-white/[0.12]"
                                     }`}
                                 >
-                                    <div className="h-28 p-5 flex items-start justify-between relative" style={{ background: `linear-gradient(135deg, ${theme.colors[0]}20, ${theme.colors[1]}20)` }}>
+                                    {"photo" in theme && theme.photo && (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img src={theme.photo as string} alt="" className="absolute inset-0 w-full h-28 object-cover opacity-60 group-hover:opacity-75 transition-opacity" />
+                                    )}
+                                    <div className="h-28 p-5 flex items-start justify-between relative" style={{ background: "photo" in theme && theme.photo ? "linear-gradient(to top, rgba(6,6,10,0.85), rgba(6,6,10,0.15))" : `linear-gradient(135deg, ${theme.colors[0]}20, ${theme.colors[1]}20)` }}>
                                         <div>
                                             {theme.isPremium && (
                                                 <span className="px-2.5 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 text-[10px] font-bold uppercase tracking-wider rounded-full mb-2 inline-block">Premium</span>
@@ -284,8 +295,8 @@ export default function PremiumOnboarding() {
                 return (
                     <div className="space-y-8 max-w-md mx-auto">
                         <div>
-                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Product categories</h2>
-                            <p className="text-sm text-slate-500">Define your initial store navigation structure.</p>
+                            <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Your categories</h2>
+                            <p className="text-sm text-slate-500">Optional. They become the round highlights at the top of your store.</p>
                         </div>
                         
                         <div className="space-y-4">

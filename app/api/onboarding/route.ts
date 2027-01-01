@@ -17,6 +17,15 @@ const DEFAULT_COUNTRY = "IN";
 const slugify = (value: string) =>
     value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
 
+function instagramUrl(value: unknown): string | null {
+    const handle = String(value || "")
+        .trim()
+        .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+        .replace(/^@/, "")
+        .replace(/[/?#].*$/, "");
+    return /^[a-zA-Z0-9._]{1,30}$/.test(handle) ? `https://instagram.com/${handle}` : null;
+}
+
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
@@ -32,6 +41,7 @@ export async function POST(request: NextRequest) {
             categories,
             password,
             addSampleProducts,
+            instagram,
         } = body;
 
         const name = typeof storeName === "string" ? storeName.trim() : "";
@@ -91,6 +101,8 @@ export async function POST(request: NextRequest) {
                     language: language || "en",
                     email: normalizedEmail,
                     phone: typeof phone === "string" && phone.trim() ? phone.trim() : null,
+                    // The store's Instagram, shown in its header, footer and photo grid.
+                    website: instagramUrl(instagram),
                     activeThemeId: theme?.id || null,
                     ...(categoryNames.length > 0
                         ? {

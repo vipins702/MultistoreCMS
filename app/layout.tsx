@@ -26,19 +26,19 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "StoreFleet - Manage Multiple E-Commerce Stores in One Platform",
-  description: "The ultimate multi-tenant e-commerce platform. Build, manage, and scale unlimited online stores and websites for your clients from a single dashboard.",
-  keywords: ["website builder", "multi-store platform", "ecommerce platform for agencies", "create online store", "multi-tenant saas", "StoreFleet"],
+  title: "StoreFleet - Turn your Instagram into a store",
+  description: "Online stores for Instagram sellers. Import your posts as products, take UPI, cash on delivery and WhatsApp orders.",
+  keywords: ["instagram store", "online store for instagram sellers", "home bakery website", "jewellery store website", "create online store", "StoreFleet"],
   openGraph: {
-    title: "StoreFleet - Manage Multiple E-Commerce Stores",
-    description: "Build, manage, and scale unlimited online stores from a single dashboard.",
+    title: "StoreFleet - Turn your Instagram into a store",
+    description: "Import your Instagram posts as products and take orders by UPI, cash on delivery or WhatsApp.",
     type: "website",
     siteName: "StoreFleet",
   },
   twitter: {
     card: "summary_large_image",
-    title: "StoreFleet - Manage Multiple E-Commerce Stores",
-    description: "Build, manage, and scale unlimited online stores from a single dashboard.",
+    title: "StoreFleet - Turn your Instagram into a store",
+    description: "Import your Instagram posts as products and take orders by UPI, cash on delivery or WhatsApp.",
   }
 };
 

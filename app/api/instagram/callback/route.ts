@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireTenant } from "@/lib/api-auth";
+import prisma from "@/lib/prisma";
 import { exchangeCode, getProfile, IG_COOKIE, IG_STATE_COOKIE, IgSession, openValue, sealValue } from "@/lib/instagram";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,12 @@ export async function GET(request: NextRequest) {
             username: profile.username,
             expiresAt: Date.now() + expiresIn * 1000,
         };
+        // Show the store's Instagram on the storefront if the seller hasn't set a website yet.
+        if (profile.username && /^[a-zA-Z0-9._]{1,30}$/.test(profile.username)) {
+            await prisma.tenant
+                .updateMany({ where: { id: auth.ctx.tenantId, OR: [{ website: null }, { website: "" }] }, data: { website: `https://instagram.com/${profile.username}` } })
+                .catch(() => undefined);
+        }
         const res = back("connected=1");
         res.cookies.set(IG_COOKIE, sealValue(session), {
             httpOnly: true,
