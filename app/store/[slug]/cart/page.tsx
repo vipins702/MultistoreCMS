@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCart } from "@/contexts/CartContext";
+import { WhatsAppOrderButton } from "@/components/storefront/WhatsAppButton";
+import { toWhatsAppNumber, cartMessage } from "@/lib/whatsapp";
 
 export default function CartPage() {
     const params = useParams();
@@ -198,6 +200,17 @@ export default function CartPage() {
                                 Proceed to Checkout
                             </Link>
 
+                            <WhatsAppOrderButton
+                                number={toWhatsAppNumber(tenant?.phone)}
+                                className="w-full py-4 mb-4 text-sm"
+                                message={cartMessage({
+                                    storeName: tenant?.name || "",
+                                    lines: items.map((item) => ({ name: item.name, quantity: item.quantity, price: item.price })),
+                                    total,
+                                    link: typeof window !== "undefined" ? `${window.location.origin}/store/${slug}` : undefined,
+                                })}
+                            />
+
                             <Link
                                 href={`/store/${slug}`}
                                 className="block w-full border border-gray-300 text-gray-700 py-4 text-center text-sm uppercase tracking-wide font-semibold hover:bg-gray-100 transition-colors"
@@ -205,21 +218,6 @@ export default function CartPage() {
                                 Continue Shopping
                             </Link>
 
-                            {/* Features */}
-                            <div className="mt-8 pt-8 border-t border-gray-300 space-y-3">
-                                <div className="flex items-center gap-3 text-sm text-gray-600">
-                                    <span className="text-green-600">✓</span>
-                                    <span>Free delivery on orders above ₹499</span>
-                                </div>
-                                <div className="flex items-center gap-3 text-sm text-gray-600">
-                                    <span className="text-green-600">✓</span>
-                                    <span>Easy 30-day returns</span>
-                                </div>
-                                <div className="flex items-center gap-3 text-sm text-gray-600">
-                                    <span className="text-green-600">✓</span>
-                                    <span>Secure checkout</span>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>

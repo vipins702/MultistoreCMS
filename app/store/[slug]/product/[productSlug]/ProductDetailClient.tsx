@@ -4,6 +4,8 @@ import { useState, useRef } from "react";
 import Link from "next/link";
 import { useCart } from "@/contexts/CartContext";
 import { useRouter } from "next/navigation";
+import { WhatsAppOrderButton } from "@/components/storefront/WhatsAppButton";
+import { toWhatsAppNumber, cartMessage } from "@/lib/whatsapp";
 
 interface ProductDetailClientProps {
     product: any;
@@ -303,6 +305,16 @@ export default function ProductDetailClient({ product, tenant, relatedProducts }
                                 <i className="fas fa-bolt mr-2"></i>
                                 Instant Checkout
                             </button>
+                            <WhatsAppOrderButton
+                                number={toWhatsAppNumber(tenant.phone)}
+                                className="w-full h-14 text-sm"
+                                message={cartMessage({
+                                    storeName: tenant.name,
+                                    lines: [{ name: product.name, variantName: selectedVariant?.name, quantity, price: currentPrice }],
+                                    total: currentPrice * quantity,
+                                    link: typeof window !== "undefined" ? window.location.href : undefined,
+                                })}
+                            />
                         </div>
 
                         {/* Technical Specifications Table */}
