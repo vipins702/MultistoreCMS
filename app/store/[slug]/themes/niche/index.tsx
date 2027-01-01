@@ -236,7 +236,7 @@ export function NicheHero({ settings = {}, tenant, products = [] }: any) {
         <section className="relative">
             <div className="relative h-[82svh] min-h-[520px] md:h-[88vh] md:max-h-[860px] overflow-hidden bg-[color:var(--color-accent)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image} alt="" className="absolute inset-0 w-full h-full object-cover" fetchPriority="high" />
+                <img src={image} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: settings.imagePosition || "center 22%" }} fetchPriority="high" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
                 <div className="relative h-full max-w-7xl mx-auto px-5 md:px-8 flex flex-col justify-end pb-12 md:pb-20">
                     <div className="max-w-2xl text-white">
