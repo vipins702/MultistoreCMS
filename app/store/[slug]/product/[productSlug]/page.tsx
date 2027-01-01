@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import ProductDetailClient from "./ProductDetailClient";
 import StoreProductDetail from "./StoreProductDetail";
-import { fallbackThemeRecord } from "@/lib/builtin-theme-configs";
+import { fallbackThemeRecord, getBuiltinTheme } from "@/lib/builtin-theme-configs";
 
 interface ProductPageProps {
     params: Promise<{ slug: string; productSlug: string }>;
@@ -64,7 +64,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     if (!theme.slug.includes("healthcare")) {
         let config: any = {};
         try {
-            const base = JSON.parse(theme.configJson || "{}");
+            const base: any = getBuiltinTheme(theme.slug)?.config || JSON.parse(theme.configJson || "{}");
             const overrides = activeTenantTheme?.customConfig ? JSON.parse(activeTenantTheme.customConfig) : {};
             config = { colors: { ...(base.colors || {}), ...(overrides.colors || {}) }, fonts: { ...(base.fonts || {}), ...(overrides.fonts || {}) } };
         } catch {
@@ -77,6 +77,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 relatedProducts={relatedProducts}
                 colors={config.colors || {}}
                 fonts={config.fonts || {}}
+                variant={theme.slug === "jewellery" ? "jewellery" : theme.slug === "bakery" ? "bakery" : undefined}
             />
         );
     }

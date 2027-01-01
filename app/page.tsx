@@ -17,8 +17,8 @@ const features = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
       </svg>
     ),
-    title: "Multi-Tenant Architecture",
-    desc: "Run many independent stores, each with its own products, theme and orders, from one dashboard.",
+    title: "Import from Instagram",
+    desc: "Connect your Instagram, tap the posts you sell, and they become products with photos, names and prices.",
     gradient: "from-indigo-500 to-violet-500",
   },
   {
@@ -27,8 +27,8 @@ const features = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
       </svg>
     ),
-    title: "Visual Page Builder",
-    desc: "A drag-and-drop canvas editor giving your clients Webflow-level design control.",
+    title: "Boutique themes",
+    desc: "Premium Bakery and Jewellery designs with an Instagram-style grid, made for phones first.",
     gradient: "from-violet-500 to-pink-500",
   },
   {
@@ -37,7 +37,7 @@ const features = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
       </svg>
     ),
-    title: "Instant Commerce",
+    title: "UPI and cash on delivery",
     desc: "UPI, cards and netbanking through each seller's own Razorpay account, plus cash on delivery.",
     gradient: "from-pink-500 to-rose-500",
   },
@@ -47,8 +47,8 @@ const features = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
       </svg>
     ),
-    title: "AI Theme Engine",
-    desc: "Describe your brand and watch the AI generate an entire premium storefront in seconds.",
+    title: "Orders on WhatsApp",
+    desc: "Every product has an Order on WhatsApp button, so buyers who like to chat can still order in one tap.",
     gradient: "from-indigo-500 to-cyan-500",
   },
   {
@@ -57,8 +57,8 @@ const features = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
       </svg>
     ),
-    title: "Global Edge CDN",
-    desc: "Rendered dynamically at the edge. Blazing page speeds for maximum SEO and conversions.",
+    title: "One link for your bio",
+    desc: "Put your store link in your Instagram bio. Buyers browse, pick and pay without a DM back-and-forth.",
     gradient: "from-emerald-500 to-teal-500",
   },
   {
@@ -67,8 +67,8 @@ const features = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
       </svg>
     ),
-    title: "Built-in Security",
-    desc: "Role-based access, data kept separate for every store, and theme snapshots you can restore.",
+    title: "Your own dashboard",
+    desc: "See orders, add products from your phone, and change your store's look whenever you like.",
     gradient: "from-amber-500 to-orange-500",
   },
 ];
@@ -127,7 +127,7 @@ export default function LandingPage() {
             <motion.div initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.6 }}>
               <span className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-[13px] font-medium text-slate-400 mb-8 backdrop-blur-sm">
                 <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                StoreFleet 2.0 — Now with AI Theme Engine
+                New: import products from Instagram
               </span>
             </motion.div>
             
@@ -135,24 +135,24 @@ export default function LandingPage() {
               className="text-[clamp(2.5rem,6vw,5.5rem)] font-extrabold tracking-tight text-white leading-[1.05] mb-8"
               style={{ fontFamily: "'Outfit', sans-serif" }}
             >
-              Build your own{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-violet-400 to-pink-400 animate-gradient">
-                Shopify competitor
+              Turn your{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-400 to-violet-400 animate-gradient">
+                Instagram
               </span>
-              <br />in an afternoon.
+              <br />into a real store.
             </motion.h1>
             
             <motion.p initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-12 leading-relaxed font-normal"
             >
-              The white-label, multi-tenant e-commerce platform for agencies. Visual builder, AI-powered themes, and a powerful administration dashboard.
+              Import your posts as products, get a boutique store that looks great on phones, and take UPI, cash on delivery or WhatsApp orders. Made for home bakers, jewellery sellers and small brands.
             </motion.p>
 
             <motion.div initial={{ y: 20 }} animate={{ y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
               <Link href="/onboarding" className="group w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-indigo-500 to-violet-500 text-white text-base font-semibold rounded-2xl hover:from-indigo-400 hover:to-violet-400 transition-all duration-300 shadow-xl shadow-indigo-500/20 hover:shadow-indigo-500/40 hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
-                Deploy Your First Store
+                Create your store
                 <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
@@ -191,10 +191,10 @@ export default function LandingPage() {
             <motion.div initial={{ y: 20 }} whileInView={{ y: 0 }} viewport={{ once: true }}>
               <span className="text-sm font-semibold text-indigo-400 uppercase tracking-widest mb-4 block">Platform</span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6" style={{ fontFamily: "'Outfit', sans-serif" }}>
-                Everything agencies need.
+                Everything an Instagram seller needs.
               </h2>
               <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-                We abstracted away the complex backend infrastructure so you can focus on building beautiful storefronts.
+                From your first post to your first paid order, without a developer.
               </p>
             </motion.div>
           </div>
@@ -239,11 +239,11 @@ export default function LandingPage() {
         <div className="max-w-3xl mx-auto px-6 lg:px-8 text-center relative z-10">
           <motion.div initial={{ y: 20 }} whileInView={{ y: 0 }} viewport={{ once: true }}>
             <h2 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-6" style={{ fontFamily: "'Outfit', sans-serif" }}>
-              Ready to claim your{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">independence?</span>
+              Ready for your{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-pink-400">first order?</span>
             </h2>
             <p className="text-lg text-slate-400 mb-10 max-w-xl mx-auto">
-              Stop paying high monthly subscriptions per client store. Consolidate your ecommerce empire today.
+              Set up your store in a few minutes and put the link in your Instagram bio.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/onboarding" className="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 text-white text-base font-semibold rounded-2xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-300 shadow-xl shadow-indigo-500/20">
@@ -271,7 +271,7 @@ export default function LandingPage() {
                 </span>
               </div>
               <p className="text-sm text-slate-500 leading-relaxed">
-                The multi-tenant e-commerce platform built for agencies and enterprise.
+                Online stores for Instagram sellers.
               </p>
             </div>
             <div>

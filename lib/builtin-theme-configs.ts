@@ -37,30 +37,31 @@ const SAMPLE_NOTE = "Sample product: change the name, price and photo, or delete
 const bakeryConfig = {
     version: 1,
     colors: {
-        primary: "#B4533C",
-        secondary: "#FFFFFF",
-        accent: "#FFF1E6",
-        background: "#FFFBF7",
-        text: "#3B2A24",
-        textSecondary: "#7A6259",
+        primary: "#2E1C14", // cocoa
+        secondary: "#FBF5EE",
+        accent: "#F3E9DF", // almond
+        background: "#FFFCF8",
+        text: "#2A1A12",
+        textSecondary: "#7D6A5E",
+        highlight: "#B0603F", // caramel
     },
-    fonts: { heading: "Fraunces", body: "Nunito" },
+    fonts: { heading: "Fraunces", body: "Jost" },
     sections: [
-        { id: "header", type: "niche-header", enabled: true, settings: { variant: "bakery", announcement: "Order 24 hours ahead for custom cakes" } },
+        { id: "header", type: "niche-header", enabled: true, settings: { variant: "bakery", announcement: "Freshly baked to order · Custom cakes need 24 hours" } },
         {
             id: "hero",
             type: "niche-hero",
             enabled: true,
             settings: {
                 variant: "bakery",
-                eyebrow: "Home baked with love",
-                title: "Cakes and bakes, made fresh for you",
-                subtitle: "Pick your favourite, choose a date, and we'll bake it to order.",
-                buttonText: "See the menu",
+                eyebrow: "Small-batch home bakery",
+                title: "Baked fresh, made to celebrate",
+                subtitle: "Cakes, brownies and little treats, baked the day you need them.",
+                buttonText: "Explore the menu",
             },
         },
-        { id: "categories", type: "niche-categories", enabled: false, settings: { variant: "bakery" } },
-        { id: "products", type: "niche-products", enabled: true, settings: { variant: "bakery", title: "Our menu" } },
+        { id: "categories", type: "niche-categories", enabled: true, settings: { variant: "bakery" } },
+        { id: "products", type: "niche-products", enabled: true, settings: { variant: "bakery", eyebrow: "The menu", title: "Made for every occasion", subtitle: "Order online or on WhatsApp. Add your date and message in the order note." } },
         {
             id: "promises",
             type: "niche-promises",
@@ -68,57 +69,59 @@ const bakeryConfig = {
             settings: {
                 variant: "bakery",
                 items: [
-                    { icon: "🧁", title: "Baked to order" },
-                    { icon: "✍️", title: "Custom message on request" },
-                    { icon: "📲", title: "Pay by UPI or cash" },
-                    { icon: "💬", title: "Order on WhatsApp" },
+                    { icon: "bake", title: "Baked fresh to order" },
+                    { icon: "gift", title: "Custom message on request" },
+                    { icon: "pay", title: "Pay by UPI or cash" },
+                    { icon: "whatsapp", title: "Order on WhatsApp" },
                 ],
             },
         },
+        { id: "about", type: "niche-about", enabled: true, settings: { variant: "bakery", eyebrow: "From our kitchen", title: "Real butter, good chocolate, no shortcuts", text: "Every order is baked in small batches, the day it goes out. Tell us the occasion and we'll make it feel special." } },
+        { id: "instagram", type: "niche-instagram", enabled: true, settings: { variant: "bakery" } },
         {
             id: "order-steps",
             type: "niche-order-steps",
             enabled: true,
             settings: {
                 variant: "bakery",
-                title: "How to order",
-                steps: ["Choose your cake or treats", "Add the date and message in the order note", "Pay by UPI or on delivery"],
+                title: "Ordering is easy",
+                steps: ["Choose your cake or treats", "Add the date and message in the order note", "Pay by UPI, or in cash on delivery"],
                 whatsappText: "Ask for a custom cake",
                 whatsappMessage: "Hi! I would like a custom cake. Can you help?",
             },
         },
-        { id: "about", type: "niche-about", enabled: true, settings: { variant: "bakery", title: "From our kitchen", text: "We are a home bakery making small batches with good ingredients. Tell us your occasion and we'll make it special." } },
-        { id: "footer", type: "niche-footer", enabled: true, settings: { variant: "bakery" } },
+        { id: "footer", type: "niche-footer", enabled: true, settings: { variant: "bakery", tagline: "Home-baked cakes and treats, made fresh to order." } },
     ],
 };
 
 const jewelleryConfig = {
     version: 1,
     colors: {
-        primary: "#2B2420",
-        secondary: "#F3E3C3",
-        accent: "#F7F2EA",
+        primary: "#181614", // ink
+        secondary: "#F4EFE6",
+        accent: "#F2ECE3", // ivory
         background: "#FFFFFF",
-        text: "#1F1A17",
-        textSecondary: "#6F6259",
+        text: "#181614",
+        textSecondary: "#736B61",
+        highlight: "#A88453", // antique gold
     },
-    fonts: { heading: "Cormorant Garamond", body: "Montserrat" },
+    fonts: { heading: "Cormorant Garamond", body: "Jost" },
     sections: [
-        { id: "header", type: "niche-header", enabled: true, settings: { variant: "jewellery", announcement: "New designs every week on our Instagram" } },
+        { id: "header", type: "niche-header", enabled: true, settings: { variant: "jewellery", announcement: "New designs every week · Pay by UPI or cash on delivery" } },
         {
             id: "hero",
             type: "niche-hero",
             enabled: true,
             settings: {
                 variant: "jewellery",
-                eyebrow: "New collection",
-                title: "Jewellery for every occasion",
+                eyebrow: "The festive edit",
+                title: "Heirloom looks, everyday prices",
                 subtitle: "Handpicked earrings, necklaces and rings, ready to gift.",
-                buttonText: "Shop the collection",
+                buttonText: "Shop the edit",
             },
         },
-        { id: "categories", type: "niche-categories", enabled: false, settings: { variant: "jewellery", title: "Shop by category" } },
-        { id: "products", type: "niche-products", enabled: true, settings: { variant: "jewellery", title: "Shop the collection" } },
+        { id: "categories", type: "niche-categories", enabled: true, settings: { variant: "jewellery" } },
+        { id: "products", type: "niche-products", enabled: true, settings: { variant: "jewellery", eyebrow: "New in", title: "The collection" } },
         {
             id: "promises",
             type: "niche-promises",
@@ -126,13 +129,15 @@ const jewelleryConfig = {
             settings: {
                 variant: "jewellery",
                 items: [
-                    { title: "Pay by UPI or COD" },
-                    { title: "Order on WhatsApp" },
-                    { title: "Ask for more photos" },
-                    { title: "Gift note on request" },
+                    { icon: "pay", title: "UPI or cash on delivery" },
+                    { icon: "whatsapp", title: "Order on WhatsApp" },
+                    { icon: "photo", title: "Ask for more photos" },
+                    { icon: "gift", title: "Gift note on request" },
                 ],
             },
         },
+        { id: "about", type: "niche-about", enabled: true, settings: { variant: "jewellery", eyebrow: "Our story", title: "Pieces we'd wear ourselves", text: "We pick every design by hand and check each piece before it's packed, so it arrives ready to wear or gift." } },
+        { id: "instagram", type: "niche-instagram", enabled: true, settings: { variant: "jewellery" } },
         {
             id: "order-steps",
             type: "niche-order-steps",
@@ -140,13 +145,12 @@ const jewelleryConfig = {
             settings: {
                 variant: "jewellery",
                 title: "How to order",
-                steps: ["Pick your favourite pieces", "Add your address at checkout", "Pay by UPI or cash on delivery"],
+                steps: ["Pick your favourite pieces", "Add your address at checkout", "Pay by UPI, or in cash on delivery"],
                 whatsappText: "Ask about a design",
                 whatsappMessage: "Hi! I saw a design on your store and have a question.",
             },
         },
-        { id: "about", type: "niche-about", enabled: false, settings: { variant: "jewellery", title: "Our story", text: "" } },
-        { id: "footer", type: "niche-footer", enabled: true, settings: { variant: "jewellery" } },
+        { id: "footer", type: "niche-footer", enabled: true, settings: { variant: "jewellery", tagline: "Handpicked jewellery for every occasion." } },
     ],
 };
 
