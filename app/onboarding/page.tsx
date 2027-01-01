@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,16 +16,15 @@ const steps = [
 ];
 
 const themes = [
-    { id: "luxe-beauty", name: "Luxe Beauty", description: "Premium cosmetics and high-end fashion.", colors: ["#D4AF37", "#000000"], industry: "Beauty", isPremium: true },
-    { id: "healthcare", name: "MedEquip Pro", description: "Clean, trustworthy medical aesthetics.", colors: ["#00A6A6", "#0066B3"], industry: "Healthcare", isPremium: false },
-    { id: "cake-scrollytelling", name: "Storyteller", description: "Immersive scroll-driven experience.", colors: ["#E11D48", "#1C1917"], industry: "Creative", isPremium: true },
-    { id: "minimal-clean", name: "Minimal Core", description: "Stripped back, focus on the product.", colors: ["#171717", "#FAFAFA"], industry: "General", isPremium: false },
+    { id: "starter", name: "Starter", description: "Clean and simple. Works for any product.", colors: ["#111111", "#F5F5F5"], industry: "Any shop", isPremium: false },
+    { id: "cake-scrollytelling", name: "Storyteller", description: "Scroll-driven showcase made for cake shops.", colors: ["#E11D48", "#1C1917"], industry: "Bakery", isPremium: false },
 ];
 
 const countries = [
+    { code: "IN", name: "India", currency: "INR", flag: "🇮🇳" },
+    { code: "AE", name: "United Arab Emirates", currency: "AED", flag: "🇦🇪" },
     { code: "US", name: "United States", currency: "USD", flag: "🇺🇸" },
     { code: "GB", name: "United Kingdom", currency: "GBP", flag: "🇬🇧" },
-    { code: "IN", name: "India", currency: "INR", flag: "🇮🇳" },
     { code: "CA", name: "Canada", currency: "CAD", flag: "🇨🇦" },
     { code: "AU", name: "Australia", currency: "AUD", flag: "🇦🇺" },
 ];
@@ -33,18 +33,23 @@ export default function PremiumOnboarding() {
     const [currentStep, setCurrentStep] = useState(1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [origin, setOrigin] = useState("");
+
+    useEffect(() => {
+        setOrigin(window.location.host);
+    }, []);
 
     const [formData, setFormData] = useState({
         storeName: "",
         storeSlug: "",
         email: "",
         password: "",
+        phone: "",
         businessType: "B2C",
-        country: "US",
-        currency: "USD",
-        timezone: "UTC",
+        country: "IN",
+        currency: "INR",
         language: "en",
-        selectedTheme: "minimal-clean",
+        selectedTheme: "starter",
         categories: [] as string[],
         newCategory: ""
     });
@@ -60,9 +65,19 @@ export default function PremiumOnboarding() {
     };
 
     const handleNext = () => {
-        if (currentStep === 1 && (!formData.storeName || !formData.storeSlug || !formData.email || !formData.password)) {
-            setError("All fields are required.");
-            return;
+        if (currentStep === 1) {
+            if (!formData.storeName || !formData.storeSlug || !formData.email || !formData.password) {
+                setError("Store name, store link, email and password are required.");
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+                setError("Please enter a valid email address.");
+                return;
+            }
+            if (formData.password.length < 8) {
+                setError("Password must be at least 8 characters.");
+                return;
+            }
         }
         setError("");
         setCurrentStep(prev => Math.min(prev + 1, steps.length));
@@ -80,10 +95,15 @@ export default function PremiumOnboarding() {
                 body: JSON.stringify(formData),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Failed to create tenant");
-            setTimeout(() => {
-                window.location.href = `/admin?tenantId=${data.tenant.id}`;
-            }, 1500);
+            if (!res.ok) throw new Error(data.error || "Failed to create your store");
+
+            // Sign the new owner in so they land on their dashboard, not the login page.
+            const login = await signIn("credentials", {
+                email: formData.email.toLowerCase().trim(),
+                password: formData.password,
+                redirect: false,
+            });
+            window.location.href = login?.ok ? "/admin" : "/login?callbackUrl=/admin";
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : "Failed to create tenant");
             setLoading(false);
@@ -114,7 +134,7 @@ export default function PremiumOnboarding() {
         switch (currentStep) {
             case 1:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-md mx-auto">
+                    <div className="space-y-8 max-w-md mx-auto">
                         <div>
                             <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Create your workspace</h2>
                             <p className="text-sm text-slate-500">Define your store identity and secure admin access.</p>
@@ -123,28 +143,32 @@ export default function PremiumOnboarding() {
                         <div className="space-y-5">
                             <div>
                                 <label className={labelClasses}>Store Name</label>
-                                <input type="text" value={formData.storeName} onChange={(e) => updateForm("storeName", e.target.value)} className={inputClasses} placeholder="Acme Luxury Goods" />
+                                <input type="text" value={formData.storeName} onChange={(e) => updateForm("storeName", e.target.value)} className={inputClasses} placeholder="Sweet Crumbs Bakery" />
                             </div>
                             
                             <div>
                                 <label className={labelClasses}>Store URL</label>
                                 <div className="flex bg-white/[0.03] border border-white/[0.08] rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500/30 focus-within:border-indigo-500/50 transition-all">
                                     <div className="px-4 py-3.5 bg-white/[0.03] text-slate-500 font-medium border-r border-white/[0.06] select-none text-sm">
-                                        store.com/
+                                        <span className="hidden sm:inline">{origin.replace(/^https?:\/\//, "")}</span>/store/
                                     </div>
                                     <input type="text" value={formData.storeSlug} onChange={(e) => updateForm("storeSlug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} className="flex-1 px-4 py-3.5 bg-transparent outline-none text-white font-medium placeholder-slate-600 text-sm" placeholder="acme" />
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className={labelClasses}>Email</label>
-                                    <input type="email" value={formData.email} onChange={(e) => updateForm("email", e.target.value)} className={inputClasses} placeholder="you@acme.com" />
+                                    <input type="email" value={formData.email} onChange={(e) => updateForm("email", e.target.value)} className={inputClasses} placeholder="you@example.com" />
                                 </div>
                                 <div>
                                     <label className={labelClasses}>Password</label>
-                                    <input type="password" value={formData.password} onChange={(e) => updateForm("password", e.target.value)} className={inputClasses} placeholder="••••••••" />
+                                    <input type="password" value={formData.password} onChange={(e) => updateForm("password", e.target.value)} className={inputClasses} placeholder="At least 8 characters" />
                                 </div>
+                            </div>
+                            <div>
+                                <label className={labelClasses}>WhatsApp number (for orders)</label>
+                                <input type="tel" inputMode="tel" value={formData.phone} onChange={(e) => updateForm("phone", e.target.value)} className={inputClasses} placeholder="+91 98765 43210" />
                             </div>
                             
                             <div>
@@ -164,11 +188,11 @@ export default function PremiumOnboarding() {
                                 </div>
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
                 );
             case 2:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-md mx-auto">
+                    <div className="space-y-8 max-w-md mx-auto">
                         <div>
                             <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Regional settings</h2>
                             <p className="text-sm text-slate-500">Configure operating currency and localization.</p>
@@ -191,11 +215,11 @@ export default function PremiumOnboarding() {
                                 </button>
                             ))}
                         </div>
-                    </motion.div>
+                    </div>
                 );
             case 3:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-2xl mx-auto">
+                    <div className="space-y-8 max-w-2xl mx-auto">
                         <div className="text-center">
                             <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Choose a theme</h2>
                             <p className="text-sm text-slate-500">Select a design system. Fully customizable later.</p>
@@ -237,11 +261,11 @@ export default function PremiumOnboarding() {
                                 </div>
                             ))}
                         </div>
-                    </motion.div>
+                    </div>
                 );
             case 4:
                 return (
-                    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8 max-w-md mx-auto">
+                    <div className="space-y-8 max-w-md mx-auto">
                         <div>
                             <h2 className="text-2xl font-bold text-white tracking-tight mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Product categories</h2>
                             <p className="text-sm text-slate-500">Define your initial store navigation structure.</p>
@@ -255,7 +279,7 @@ export default function PremiumOnboarding() {
                                     onChange={(e) => updateForm("newCategory", e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && addCategory()}
                                     className={inputClasses}
-                                    placeholder="e.g. Apparel, Cosmetics..."
+                                    placeholder="e.g. Cakes, Cookies, Earrings..."
                                 />
                                 <button
                                     onClick={addCategory}
@@ -290,11 +314,11 @@ export default function PremiumOnboarding() {
                                 )}
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
                 );
             case 5:
                 return (
-                    <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8 text-center max-w-md mx-auto">
+                    <div className="space-y-8 text-center max-w-md mx-auto">
                         <div className="relative w-20 h-20 mx-auto">
                             <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-2xl blur-xl opacity-40" />
                             <div className="relative w-20 h-20 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-2xl flex items-center justify-center text-white shadow-xl">
@@ -311,7 +335,7 @@ export default function PremiumOnboarding() {
                         
                         <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6 text-left space-y-4">
                             {[
-                                { label: "URL", value: `store.com/${formData.storeSlug}`, highlight: true },
+                                { label: "Store link", value: `${origin}/store/${formData.storeSlug}`, highlight: true },
                                 { label: "Region", value: `${formData.country} (${formData.currency})` },
                                 { label: "Admin", value: formData.email },
                                 { label: "Theme", value: themes.find(t => t.id === formData.selectedTheme)?.name || "", highlight: true },
@@ -328,7 +352,7 @@ export default function PremiumOnboarding() {
                                 {error}
                             </div>
                         )}
-                    </motion.div>
+                    </div>
                 );
         }
     };
@@ -428,7 +452,7 @@ export default function PremiumOnboarding() {
                 {/* Form Content */}
                 <div className="flex-1 flex flex-col justify-center px-6 lg:px-12 py-8 relative z-10">
                     <div className="max-w-2xl mx-auto w-full">
-                        <AnimatePresence mode="wait">
+                        <AnimatePresence mode="wait" initial={false}>
                             <motion.div
                                 key={currentStep}
                                 initial={{ opacity: 0, x: 20 }}
@@ -482,11 +506,11 @@ export default function PremiumOnboarding() {
                                 {loading ? (
                                     <>
                                         <Loader2 className="w-4 h-4 animate-spin" />
-                                        Deploying...
+                                        Creating your store...
                                     </>
                                 ) : (
                                     <>
-                                        Deploy <Rocket className="w-4 h-4" />
+                                        Create my store <Rocket className="w-4 h-4" />
                                     </>
                                 )}
                             </button>

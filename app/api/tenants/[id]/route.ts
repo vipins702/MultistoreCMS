@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireTenant } from "@/lib/api-auth";
+import { KNOWN_PROVIDERS, prepareForSave, toAdminView } from "@/lib/payment-methods";
+
+function withSafePaymentMethods(tenant: any) {
+    return { ...tenant, paymentMethods: (tenant.paymentMethods || []).map(toAdminView) };
+}
 
 export async function GET(
     request: NextRequest,
@@ -8,6 +14,11 @@ export async function GET(
     try {
         const params = await props.params;
         const { id } = params;
+
+        // Store settings include payment details, so only that store's admins
+        // (or a super admin) may read them.
+        const auth = await requireTenant(id);
+        if ("error" in auth) return auth.error;
 
         const tenant = await prisma.tenant.findUnique({
             where: { id },
@@ -26,7 +37,7 @@ export async function GET(
             );
         }
 
-        return NextResponse.json({ success: true, tenant });
+        return NextResponse.json({ success: true, tenant: withSafePaymentMethods(tenant) });
     } catch (error: any) {
         console.error("Error fetching tenant:", error);
         return NextResponse.json(
@@ -43,6 +54,10 @@ export async function PATCH(
     try {
         const params = await props.params;
         const { id } = params;
+
+        const auth = await requireTenant(id);
+        if ("error" in auth) return auth.error;
+
         const body = await request.json();
 
         // White-list fields to update
@@ -55,6 +70,23 @@ export async function PATCH(
             shippingZones,
             taxRates
         } = body;
+
+        // Payment secrets are encrypted before saving; blank or masked values
+        // ("••••1234") keep whatever is already stored.
+        let preparedPaymentMethods: { provider: string; data: any }[] | null = null;
+        if (Array.isArray(paymentMethods)) {
+            const existing = await prisma.paymentMethod.findMany({ where: { tenantId: id } });
+            try {
+                preparedPaymentMethods = paymentMethods
+                    .filter((pm: any) => (KNOWN_PROVIDERS as readonly string[]).includes(pm?.provider))
+                    .map((pm: any) => ({
+                        provider: pm.provider,
+                        data: prepareForSave(pm, existing.find((e) => e.provider === pm.provider) as any),
+                    }));
+            } catch (err: any) {
+                return NextResponse.json({ error: err.message }, { status: 400 });
+            }
+        }
 
         const updatedTenant = await prisma.tenant.update({
             where: { id },
@@ -72,12 +104,12 @@ export async function PATCH(
                 ...(domain !== undefined && { domain: domain || null }),
 
                 // Handle Payment Methods (Upsert logic)
-                ...(paymentMethods && {
+                ...(preparedPaymentMethods && {
                     paymentMethods: {
-                        upsert: paymentMethods.map((pm: any) => ({
-                            where: { tenantId_provider: { tenantId: id, provider: pm.provider } },
-                            update: { isEnabled: pm.isEnabled, apiKey: pm.apiKey, publicKey: pm.publicKey, config: pm.config },
-                            create: { provider: pm.provider, isEnabled: pm.isEnabled, apiKey: pm.apiKey, publicKey: pm.publicKey, config: pm.config }
+                        upsert: preparedPaymentMethods.map(({ provider, data }) => ({
+                            where: { tenantId_provider: { tenantId: id, provider } },
+                            update: data,
+                            create: { provider, ...data }
                         }))
                     }
                 }),
@@ -129,7 +161,7 @@ export async function PATCH(
 
         return NextResponse.json({
             success: true,
-            tenant: updatedTenant,
+            tenant: withSafePaymentMethods(updatedTenant),
             message: "Tenant updated successfully"
         });
     } catch (error: any) {

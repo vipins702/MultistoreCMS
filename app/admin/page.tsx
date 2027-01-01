@@ -14,6 +14,12 @@ export default function AdminDashboard() {
         totalCustomers: 0,
     });
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [origin, setOrigin] = useState("");
+
+    useEffect(() => {
+        setOrigin(window.location.origin);
+    }, []);
     const [recentOrders, setRecentOrders] = useState<any[]>([]);
     const [topProducts, setTopProducts] = useState<any[]>([]);
 
@@ -28,12 +34,25 @@ export default function AdminDashboard() {
     const loadStats = async () => {
         if (!selectedTenantId) return;
 
+        // Never leave the dashboard on the spinner: give up after 15 seconds.
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+
         try {
             setLoading(true);
+            setLoadError(null);
             const [productsRes, ordersRes] = await Promise.all([
-                fetch(`/api/products?tenantId=${selectedTenantId}`),
-                fetch(`/api/orders?tenantId=${selectedTenantId}`),
+                fetch(`/api/products?tenantId=${selectedTenantId}`, { signal: controller.signal }),
+                fetch(`/api/orders?tenantId=${selectedTenantId}`, { signal: controller.signal }),
             ]);
+
+            if (productsRes.status === 401 || ordersRes.status === 401) {
+                window.location.href = "/login?callbackUrl=/admin";
+                return;
+            }
+            if (!productsRes.ok || !ordersRes.ok) {
+                setLoadError("Some dashboard data could not be loaded.");
+            }
 
             const productsData = productsRes.ok ? await productsRes.json() : { products: [] };
             const ordersData = ordersRes.ok ? await ordersRes.json() : { orders: [] };
@@ -53,8 +72,10 @@ export default function AdminDashboard() {
 
         } catch (err) {
             console.error("Error loading stats:", err);
+            setLoadError("The dashboard took too long to load.");
             showToast('error', 'Failed to load dashboard data');
         } finally {
+            clearTimeout(timeout);
             setLoading(false);
         }
     };
@@ -64,27 +85,34 @@ export default function AdminDashboard() {
             title: "Total Revenue",
             value: `₹${stats.totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
             icon: <span className="text-xl">💰</span>,
-            change: "+12.5%"
         },
         {
             title: "Total Orders",
             value: stats.totalOrders.toString(),
             icon: <span className="text-xl">🛒</span>,
-            change: "+8.2%"
         },
         {
             title: "Inventory",
             value: stats.totalProducts.toString(),
             icon: <span className="text-xl">📦</span>,
-            change: "+3 new"
         },
         {
             title: "Customers",
             value: stats.totalCustomers.toString(),
             icon: <span className="text-xl">👥</span>,
-            change: "+15.3%"
         }
     ];
+
+    const selectedTenant = (allTenants || []).find((t: any) => t.id === selectedTenantId);
+    const storeUrl = selectedTenant ? `${origin}/store/${selectedTenant.slug}` : "";
+    const copyStoreLink = async () => {
+        try {
+            await navigator.clipboard.writeText(storeUrl);
+            showToast('success', 'Store link copied');
+        } catch {
+            showToast('error', 'Could not copy the link');
+        }
+    };
 
     const quickActions = [
         { name: "Add Product", href: "/admin/products/new", icon: "➕" },
@@ -122,6 +150,14 @@ export default function AdminDashboard() {
 
     return (
         <div className="space-y-10 animate-in fade-in duration-700">
+            {loadError && (
+                <div className="flex items-center justify-between gap-4 p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800">
+                    <span>{loadError}</span>
+                    <button onClick={loadStats} className="px-4 py-2 bg-white border border-amber-200 rounded-lg font-semibold hover:bg-amber-100">
+                        Try again
+                    </button>
+                </div>
+            )}
             {/* Standard Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {statCards.map((stat, i) => (
@@ -133,9 +169,6 @@ export default function AdminDashboard() {
                             <div className={`w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-indigo-600 shadow-sm`}>
                                 {stat.icon}
                             </div>
-                            <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-800 uppercase tracking-wider border border-emerald-100">
-                                {stat.change}
-                            </span>
                         </div>
                         <div>
                             <p className="text-[10px] font-800 text-slate-400 uppercase tracking-widest mb-1">{stat.title}</p>
@@ -192,21 +225,29 @@ export default function AdminDashboard() {
                         </div>
                     </div>
 
-                    {/* Platform Insight Card */}
-                    <div className="relative group rounded-2xl overflow-hidden shadow-lg">
-                        <div className="absolute inset-0 bg-slate-900" />
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl -mr-16 -mt-16" />
-                        <div className="relative z-10 p-8 text-white">
-                            <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-xl mb-6 border border-white/20">💡</div>
-                            <h3 className="text-lg font-800 tracking-tight mb-3">Growth Insight</h3>
-                            <p className="text-indigo-100/70 text-xs font-500 leading-relaxed mb-8 tracking-wide">
-                                Your fashion categories are projected to see a 12% increase in traffic this weekend based on seasonal trends.
-                            </p>
-                            <button className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-800 rounded-xl text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-lg">
-                                Optimize Inventory
-                            </button>
+                    {/* Share store card: the link sellers put in their Instagram bio */}
+                    {selectedTenant && (
+                        <div className="relative group rounded-2xl overflow-hidden shadow-lg">
+                            <div className="absolute inset-0 bg-slate-900" />
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl -mr-16 -mt-16" />
+                            <div className="relative z-10 p-8 text-white">
+                                <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-xl mb-6 border border-white/20">🔗</div>
+                                <h3 className="text-lg font-800 tracking-tight mb-3">Your store link</h3>
+                                <p className="text-indigo-100/70 text-xs font-500 leading-relaxed mb-4 tracking-wide break-all">
+                                    {storeUrl}
+                                </p>
+                                <p className="text-indigo-100/50 text-[11px] leading-relaxed mb-6">
+                                    Add this link to your Instagram bio so buyers can order directly.
+                                </p>
+                                <button
+                                    onClick={copyStoreLink}
+                                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-800 rounded-xl text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-lg"
+                                >
+                                    Copy link
+                                </button>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
         </div>
