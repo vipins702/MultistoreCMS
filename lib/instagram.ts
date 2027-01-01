@@ -9,8 +9,9 @@ import crypto from "crypto";
  *   INSTAGRAM_APP_SECRET   - the Instagram app secret
  *   INSTAGRAM_REDIRECT_URI - optional; defaults to <site>/api/instagram/callback
  *
- * No token is stored in the database: after a seller connects, their
- * long-lived token is kept encrypted in an httpOnly cookie on their browser.
+ * After a seller connects, their long-lived token is kept encrypted in an
+ * httpOnly cookie on their browser. It is stored (encrypted) on the server only
+ * if they turn on auto sync; see lib/instagram-sync.ts.
  */
 
 const GRAPH = "https://graph.instagram.com";

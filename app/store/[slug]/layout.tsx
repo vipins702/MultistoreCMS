@@ -3,6 +3,7 @@ import { CustomerSessionProvider } from "@/contexts/CustomerSessionContext";
 import prisma from "@/lib/prisma";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
 import { WhatsAppFloatingButton } from "@/components/storefront/WhatsAppButton";
+import { InstagramSyncPing } from "@/components/storefront/InstagramSyncPing";
 
 export default async function StoreLayout({
     children,
@@ -21,6 +22,7 @@ export default async function StoreLayout({
         <CustomerSessionProvider>
             <CartProvider>
                 {children}
+                {tenant && <InstagramSyncPing slug={slug} />}
                 {tenant && <WhatsAppFloatingButton number={whatsappNumber} storeName={tenant.name} />}
             </CartProvider>
         </CustomerSessionProvider>

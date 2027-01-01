@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireTenant } from "@/lib/api-auth";
 import prisma from "@/lib/prisma";
+import { getSyncConfig, saveSyncConfig } from "@/lib/instagram-sync";
 import { exchangeCode, getProfile, IG_COOKIE, IG_STATE_COOKIE, IgSession, openValue, sealValue } from "@/lib/instagram";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,11 @@ export async function GET(request: NextRequest) {
             await prisma.tenant
                 .updateMany({ where: { id: auth.ctx.tenantId, OR: [{ website: null }, { website: "" }] }, data: { website: `https://instagram.com/${profile.username}` } })
                 .catch(() => undefined);
+        }
+        // If auto sync is on, give it the new token too.
+        const sync = await getSyncConfig(auth.ctx.tenantId).catch(() => null);
+        if (sync) {
+            await saveSyncConfig({ ...sync, token, tokenRefreshedAt: Date.now(), expiresAt: session.expiresAt, username: profile.username || sync.username, lastError: null }).catch(() => undefined);
         }
         const res = back("connected=1");
         res.cookies.set(IG_COOKIE, sealValue(session), {

@@ -7,6 +7,7 @@ import { Check, ImagePlus, Layers, Loader2, LogOut, Play, Sparkles, Upload, X } 
 import { InstagramIcon as Instagram } from "@/components/icons/InstagramIcon";
 import { useTenant } from "@/contexts/TenantContext";
 import { showToast } from "@/components/ToastProvider";
+import { AutoSyncCard } from "@/components/instagram/AutoSyncCard";
 
 interface Post {
     id: string;
@@ -213,6 +214,8 @@ function InstagramImport() {
                     <Link href="/admin/products" className="text-sm font-medium text-emerald-800 underline underline-offset-4">View products</Link>
                 </div>
             )}
+
+            {!loading && configured && selectedTenantId && <AutoSyncCard tenantId={selectedTenantId} connected={connected} />}
 
             {loading ? (
                 <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-1 sm:gap-2">
