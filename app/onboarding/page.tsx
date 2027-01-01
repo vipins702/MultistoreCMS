@@ -150,7 +150,7 @@ export default function PremiumOnboarding() {
                                 <label className={labelClasses}>Store URL</label>
                                 <div className="flex bg-white/[0.03] border border-white/[0.08] rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500/30 focus-within:border-indigo-500/50 transition-all">
                                     <div className="px-4 py-3.5 bg-white/[0.03] text-slate-500 font-medium border-r border-white/[0.06] select-none text-sm">
-                                        {origin ? `${origin}/store/` : "/store/"}
+                                        <span className="hidden sm:inline">{origin.replace(/^https?:\/\//, "")}</span>/store/
                                     </div>
                                     <input type="text" value={formData.storeSlug} onChange={(e) => updateForm("storeSlug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} className="flex-1 px-4 py-3.5 bg-transparent outline-none text-white font-medium placeholder-slate-600 text-sm" placeholder="acme" />
                                 </div>
