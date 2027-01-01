@@ -114,6 +114,9 @@ export default function LandingPage() {
               Start Free Trial
             </Link>
           </div>
+          <Link href="/onboarding" className="md:hidden px-4 py-2 text-sm font-semibold bg-gradient-to-r from-indigo-500 to-violet-500 text-white rounded-xl shadow-lg shadow-indigo-500/20">
+            Start Free Trial
+          </Link>
         </div>
       </nav>
 
