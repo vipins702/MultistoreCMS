@@ -6,6 +6,10 @@ import { motion } from 'framer-motion';
 import StorefrontElementRenderer from '@/components/storefront/StorefrontElementRenderer';
 import { BUILTIN_THEMES } from '@/lib/builtin-theme-configs';
 
+// Display faces known to ship italics on Google Fonts (asking for italics a
+// font lacks makes Google Fonts reject the whole stylesheet).
+const ITALIC_FONTS = new Set(['Fraunces', 'Cormorant Garamond', 'Playfair Display', 'Cormorant']);
+
 // A reusable premium fade-in wrapper for theme sections
 function AnimatedSection({ children, index }: { children: React.ReactNode, index: number }) {
     // We do not animate headers/footers aggressively to prevent layout shift
@@ -63,6 +67,7 @@ const NichePromises = dynamic(() => import('./themes/niche').then(mod => mod.Nic
 const NicheOrderSteps = dynamic(() => import('./themes/niche').then(mod => mod.NicheOrderSteps));
 const NicheAbout = dynamic(() => import('./themes/niche').then(mod => mod.NicheAbout));
 const NicheFooter = dynamic(() => import('./themes/niche').then(mod => mod.NicheFooter));
+const NicheInstagram = dynamic(() => import('./themes/niche').then(mod => mod.NicheInstagram));
 
 export function DynamicSectionRenderer({ section, tenant, products, categories, slug, navigationMenus = [] }: any) {
     if (!section.enabled) return null;
@@ -146,13 +151,13 @@ export function DynamicSectionRenderer({ section, tenant, products, categories, 
 
         // ============ Niche Theme Sections (Bakery, Jewellery) ============
         case 'niche-header':
-            return <NicheHeader key={section.id} settings={section.settings} tenant={tenant} slug={slug} />;
+            return <NicheHeader key={section.id} settings={section.settings} tenant={tenant} slug={slug} categories={categories.filter((c: any) => products.some((p: any) => p.categoryId === c.id))} />;
 
         case 'niche-hero':
             return <NicheHero key={section.id} settings={section.settings} tenant={tenant} products={products} slug={slug} />;
 
         case 'niche-categories':
-            return <NicheCategories key={section.id} settings={section.settings} categories={categories} slug={slug} />;
+            return <NicheCategories key={section.id} settings={section.settings} categories={categories} products={products} slug={slug} />;
 
         case 'niche-products':
             return <NicheProducts key={section.id} settings={section.settings} products={products} categories={categories} slug={slug} />;
@@ -164,7 +169,10 @@ export function DynamicSectionRenderer({ section, tenant, products, categories, 
             return <NicheOrderSteps key={section.id} settings={section.settings} tenant={tenant} />;
 
         case 'niche-about':
-            return <NicheAbout key={section.id} settings={section.settings} />;
+            return <NicheAbout key={section.id} settings={section.settings} products={products} />;
+
+        case 'niche-instagram':
+            return <NicheInstagram key={section.id} settings={section.settings} tenant={tenant} products={products} slug={slug} />;
 
         case 'niche-footer':
             return <NicheFooter key={section.id} settings={section.settings} tenant={tenant} slug={slug} />;
@@ -194,7 +202,10 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
         const starter = { ...BUILTIN_THEMES[0].config, version: 1 } as any;
         try {
             const parse = (value: any) => (typeof value === 'string' ? JSON.parse(value || '{}') : value || {});
-            const baseConfig = parse(theme?.configJson);
+            // Built-in themes (Starter, Bakery, Jewellery) always use the layout
+            // that ships with the code, so design updates reach existing stores.
+            const builtin = BUILTIN_THEMES.find((t) => t.slug === theme?.slug);
+            const baseConfig = builtin ? builtin.config : parse(theme?.configJson);
             const overrides = parse(customConfig);
 
             const mergedConfig: any = {
@@ -241,7 +252,7 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
             <link rel="preconnect" href="https://fonts.googleapis.com" />
             <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
             <link
-                href={`https://fonts.googleapis.com/css2?family=${fonts.heading?.replace(/ /g, '+')}:wght@300;400;500;600;700&family=${fonts.body?.replace(/ /g, '+')}:wght@300;400;500;600&display=swap`}
+                href={`https://fonts.googleapis.com/css2?family=${fonts.heading?.replace(/ /g, '+')}:${ITALIC_FONTS.has(fonts.heading) ? 'ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500' : 'wght@300;400;500;600;700'}&family=${fonts.body?.replace(/ /g, '+')}:wght@300;400;500;600&display=swap`}
                 rel="stylesheet"
             />
 
@@ -255,6 +266,7 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
                     --color-background: ${colors.background || '#ffffff'};
                     --color-text: ${colors.text || '#000000'};
                     --color-text-secondary: ${colors.textSecondary || '#666666'};
+                    --color-highlight: ${colors.highlight || colors.primary || '#000000'};
                     --font-heading: '${fonts.heading || 'Jost'}', serif;
                     --font-body: '${fonts.body || 'Poppins'}', sans-serif;
                 }
@@ -264,6 +276,8 @@ export default function ThemeRenderer({ tenant, theme, products = [], categories
                 .niche-border { border-color: color-mix(in srgb, var(--color-primary) 20%, transparent); }
                 .niche-border-strong { border-color: color-mix(in srgb, var(--color-primary) 35%, transparent); }
                 .niche-tint { background-color: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+                .no-scrollbar { scrollbar-width: none; }
+                .no-scrollbar::-webkit-scrollbar { display: none; }
                 
                 .theme-container {
                     font-family: '${fonts.body || 'Poppins'}', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

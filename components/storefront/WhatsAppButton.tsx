@@ -35,10 +35,11 @@ export function WhatsAppOrderButton({
     );
 }
 
-/** Round chat button fixed to the corner of every store page except checkout. */
+/** Round chat button fixed to the corner of store pages (not checkout or product pages). */
 export function WhatsAppFloatingButton({ number, storeName }: { number: string | null; storeName: string }) {
     const pathname = usePathname();
-    if (!number || pathname?.includes("/checkout")) return null;
+    // Product pages have their own WhatsApp button in the bottom bar.
+    if (!number || pathname?.includes("/checkout") || pathname?.includes("/product/")) return null;
     return (
         <a
             href={whatsappLink(number, `Hi ${storeName}, I have a question.`)}
