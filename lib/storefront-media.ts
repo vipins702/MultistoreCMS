@@ -15,7 +15,7 @@ export const THEME_PHOTOS = {
     },
     jewellery: {
         hero: "1795504471634-bfa66e46a63d",
-        about: "1714733831162-0a6e849141be",
+        about: "1762162089047-97e09435984d",
     },
 } as const;
 

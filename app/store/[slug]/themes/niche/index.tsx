@@ -461,9 +461,10 @@ export function NicheInstagram({ settings = {}, tenant, products = [], slug }: a
     const handle = instagramHandle(settings, tenant);
     const tiles = products
         .map((p: any) => ({ p, url: productPhoto(p, 0, 600) }))
-        .filter((t: any) => t.url)
-        .slice(0, 6);
-    if (tiles.length < 3) return null;
+        .filter((t: any) => t.url);
+    // Keep full rows of three, like an Instagram profile grid.
+    const shown = tiles.slice(0, tiles.length >= 6 ? 6 : 3);
+    if (shown.length < 3) return null;
 
     return (
         <section className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
@@ -472,7 +473,7 @@ export function NicheInstagram({ settings = {}, tenant, products = [], slug }: a
                 <h2 className={`${display} text-[30px] md:text-5xl text-[color:var(--color-text)] ${isJewellery(variant) ? "font-light" : ""}`}>{handle ? `@${handle}` : settings.title || "From our feed"}</h2>
             </div>
             <div className="grid grid-cols-3 gap-1 md:gap-3">
-                {tiles.map(({ p, url }: any) => (
+                {shown.map(({ p, url }: any) => (
                     <Link key={p.id} href={`/store/${slug}/product/${p.slug || p.id}`} className="relative aspect-square overflow-hidden group bg-[color:var(--color-accent)]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={url} alt={p.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
@@ -592,11 +593,6 @@ export function NicheFooter({ settings = {}, tenant, slug }: any) {
                         {handle && (
                             <a href={`https://instagram.com/${handle}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 opacity-85 hover:opacity-100">
                                 <Icon.instagram className="w-4 h-4" /> @{handle}
-                            </a>
-                        )}
-                        {tenant.email && (
-                            <a href={`mailto:${tenant.email}`} className="block opacity-85 hover:opacity-100 break-all">
-                                {tenant.email}
                             </a>
                         )}
                     </div>
